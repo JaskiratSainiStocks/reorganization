@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { BookmarkPlus, Calculator, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Activity, BarChart3, BookmarkPlus, Briefcase, Calculator, Search, Trash2 } from 'lucide-react';
 import {
   computeBsmGreeks,
   solveBsmIv,
@@ -67,7 +67,9 @@ export function QuantWorkbench({
   const [seriesY, setSeriesY] = useState('98, 100, 101, 101, 104, 105');
   const [presetName, setPresetName] = useState('My calculation');
   const [presets, setPresets] = useState<QuantPreset[]>(loadSavedQuantPresets);
+  const [selectedPresetId, setSelectedPresetId] = useState('');
   const [runId, setRunId] = useState('');
+  const [toolSearch, setToolSearch] = useState('');
   const [toast, setToast] = useState('');
 
   const options = snapshot?.chain_sample || [];
@@ -134,8 +136,13 @@ export function QuantWorkbench({
     };
     const next = [preset, ...presets].slice(0, 40);
     setPresets(next);
-    localStorage.setItem(PRESETS_KEY, JSON.stringify(next));
-    setToast(`Saved “${preset.name}”.`);
+    setSelectedPresetId(preset.id);
+    try {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(next));
+      setToast(`Saved “${preset.name}”.`);
+    } catch {
+      setToast('Browser storage is unavailable. This preset could not be saved.');
+    }
   };
 
   const loadPreset = (preset: QuantPreset) => {
@@ -154,26 +161,77 @@ export function QuantWorkbench({
   const deletePreset = (id: string) => {
     const next = presets.filter((preset) => preset.id !== id);
     setPresets(next);
-    localStorage.setItem(PRESETS_KEY, JSON.stringify(next));
+    setSelectedPresetId((current) => current === id ? '' : current);
+    try {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(next));
+      setToast('Preset deleted.');
+    } catch {
+      setToast('Browser storage is unavailable. The preset could not be deleted.');
+    }
   };
 
-  const sections: Array<{ id: QuantSection; label: string }> = [
-    { id: 'options', label: 'Options & Volatility' },
-    { id: 'risk', label: 'Portfolio & Risk' },
-    { id: 'statistics', label: 'Statistics' },
-    { id: 'strategy', label: 'Strategy Metrics' },
+  const sections: Array<{ id: QuantSection; label: string; description: string; tools: string; Icon: typeof Calculator }> = [
+    { id: 'options', label: 'Options & Volatility', description: 'Price contracts and inspect volatility sensitivities.', tools: 'Pricing · IV · Greeks · Expected move · Skew · Parity · Scenario P&L', Icon: Activity },
+    { id: 'risk', label: 'Portfolio & Risk', description: 'Review exposure and historical loss tails.', tools: 'Net Greeks · GEX / DEX · VaR · Expected shortfall · Drawdown', Icon: Briefcase },
+    { id: 'statistics', label: 'Statistics', description: 'Measure return behavior and relationships between series.', tools: 'Returns · Volatility · Z-score · Correlation · Regression', Icon: BarChart3 },
+    { id: 'strategy', label: 'Strategy Metrics', description: 'Compare realized performance from saved backtests.', tools: 'Sharpe · Sortino · Profit factor · Expectancy · Costs', Icon: Calculator },
   ];
+  const visibleSections = sections.filter((item) => `${item.label} ${item.description} ${item.tools}`.toLowerCase().includes(toolSearch.trim().toLowerCase()));
+  const selectedPreset = presets.find((preset) => preset.id === selectedPresetId);
+  useEffect(() => {
+    if (visibleSections.length && !visibleSections.some((item) => item.id === section)) setSection(visibleSections[0].id);
+  }, [section, visibleSections]);
 
   return (
     <div className="space-y-4">
-      <section className="dc-panel p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h2 className="text-sm font-semibold text-slate-100">Quant Workbench</h2><p className="mt-1 text-[11px] text-slate-500">Reusable calculations using live chain data and saved backtest runs.</p></div>
-          <div className="flex items-center gap-2"><input value={presetName} onChange={(event) => setPresetName(event.target.value)} className="w-36 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-xs text-slate-200" aria-label="Calculation preset name" /><button type="button" onClick={savePreset} className="inline-flex items-center gap-1 rounded bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white"><BookmarkPlus className="h-3.5 w-3.5" /> Save preset</button></div>
+      <section className="dc-panel p-4 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-100">Quant Workbench</h2>
+            <p className="mt-1 text-[11px] text-slate-500">Find a tool, choose its inputs, and reuse saved setups from one workspace.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input value={presetName} onChange={(event) => setPresetName(event.target.value)} className="w-36 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-xs text-slate-200" aria-label="Calculation preset name" />
+            <button type="button" onClick={savePreset} className="inline-flex items-center gap-1 rounded bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"><BookmarkPlus className="h-3.5 w-3.5" /> Save setup</button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-1.5">{sections.map((item) => <button key={item.id} type="button" onClick={() => setSection(item.id)} className={`rounded px-2.5 py-1.5 text-[11px] font-medium ${section === item.id ? 'bg-sky-600 text-white' : 'dc-subpanel text-slate-400 hover:text-slate-100'}`}>{item.label}</button>)}</div>
-        {toast && <div className="text-[10px] text-emerald-400">{toast}</div>}
-        {presets.length > 0 && <div className="flex flex-wrap items-center gap-1.5"><span className="mr-1 text-[10px] text-slate-500">Saved:</span>{presets.map((preset) => <span key={preset.id} className="inline-flex items-center gap-1 rounded border border-[var(--dc-border)] px-1.5 py-1"><button type="button" onClick={() => loadPreset(preset)} className="max-w-[160px] truncate text-[10px] text-sky-300">{preset.name}</button><button type="button" onClick={() => deletePreset(preset.id)} aria-label={`Delete ${preset.name}`} className="text-slate-500 hover:text-rose-400"><Trash2 className="h-3 w-3" /></button></span>)}</div>}
+
+        <div className="grid gap-2 lg:grid-cols-[minmax(220px,0.8fr)_minmax(0,1.4fr)]">
+          <label className="flex items-center gap-2 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2.5">
+            <Search className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+            <input value={toolSearch} onChange={(event) => setToolSearch(event.target.value)} placeholder="Find a calculator or metric" aria-label="Find Quant tools" className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-100 outline-none placeholder:text-slate-600" />
+          </label>
+          <div className="flex min-w-0 items-center gap-2 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2.5 py-1.5">
+            <span className="shrink-0 text-[10px] text-slate-500">Saved setups</span>
+            <select value={selectedPresetId} onChange={(event) => { const preset = presets.find((item) => item.id === event.target.value); setSelectedPresetId(event.target.value); if (preset) loadPreset(preset); }} disabled={!presets.length} className="min-w-0 flex-1 bg-transparent text-xs text-slate-200 outline-none disabled:text-slate-600" aria-label="Load a saved Quant setup">
+              <option value="">{presets.length ? 'Choose a setup…' : 'No saved setups yet'}</option>
+              {presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name} · {sections.find((item) => item.id === preset.section)?.label}</option>)}
+            </select>
+            <button type="button" onClick={() => selectedPreset && deletePreset(selectedPreset.id)} disabled={!selectedPreset} aria-label="Delete selected setup" title="Delete selected setup" className="rounded p-1 text-slate-500 hover:text-rose-400 disabled:opacity-30"><Trash2 className="h-3.5 w-3.5" /></button>
+          </div>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label="Quant calculator categories">
+          {visibleSections.map((item) => {
+            const Icon = item.Icon;
+            return <button key={item.id} type="button" aria-pressed={section === item.id} onClick={() => setSection(item.id)} className={`rounded border p-3 text-left transition-colors ${section === item.id ? 'border-sky-500/60 bg-sky-500/10 ring-1 ring-sky-500/20' : 'border-[var(--dc-border)] dc-subpanel hover:border-slate-500'}`}>
+              <span className="flex items-center gap-2 text-xs font-semibold text-slate-100"><Icon className={`h-4 w-4 ${section === item.id ? 'text-sky-300' : 'text-slate-500'}`} />{item.label}</span>
+              <span className="mt-1.5 block text-[10px] leading-relaxed text-slate-500">{item.description}</span>
+              <span className="mt-2 block text-[9px] leading-relaxed text-slate-400">{item.tools}</span>
+            </button>;
+          })}
+        </div>
+        {!visibleSections.length && <p className="rounded border border-dashed border-[var(--dc-border)] p-4 text-center text-xs text-slate-500">No Quant category matches “{toolSearch}”. Try Greeks, risk, volatility, statistics, or strategy.</p>}
+        {toast && <div role="status" className="text-[10px] text-emerald-400">{toast}</div>}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--dc-border)] pt-2 text-[10px] text-slate-500">
+          <span>{symbol} · {options.length} option contracts in current snapshot</span>
+          <span>{runs.length} saved backtest{runs.length === 1 ? '' : 's'}</span>
+          {run && <label className="ml-auto flex items-center gap-2">Active vault run
+            <select value={run.id} onChange={(event) => setRunId(event.target.value)} className="max-w-[260px] rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1 text-[10px] text-slate-200">
+              {runs.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.symbol}</option>)}
+            </select>
+          </label>}
+        </div>
       </section>
 
       {section === 'options' && (
@@ -211,7 +269,7 @@ export function QuantWorkbench({
 
       {section === 'risk' && (
         <section className="dc-panel p-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-xs font-semibold text-slate-200">Portfolio &amp; risk calculations</h3><p className="mt-1 text-[10px] text-slate-500">Live contract exposures use the selected option; tail metrics use the selected saved backtest’s trade P&amp;L.</p></div><select value={run?.id || ''} onChange={(event) => setRunId(event.target.value)} className="max-w-[340px] rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-xs text-slate-100"><option value="">Select a vault run</option>{runs.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.symbol}</option>)}</select></div>
+          <div><h3 className="text-xs font-semibold text-slate-200">Portfolio &amp; risk calculations</h3><p className="mt-1 text-[10px] text-slate-500">Live contract exposures use the selected option; tail metrics use the active vault run above.</p></div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             <Metric label="Net delta shares" value={optionMetrics ? (optionMetrics.greeks.delta * quantity * 100).toFixed(1) : '—'} note="Selected option × contract multiplier" />
             <Metric label="Net gamma" value={optionMetrics ? (optionMetrics.greeks.gamma * quantity * 100).toFixed(5) : '—'} />
@@ -242,7 +300,7 @@ export function QuantWorkbench({
 
       {section === 'strategy' && (
         <section className="dc-panel p-4 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-xs font-semibold text-slate-200">Strategy metrics</h3><p className="mt-1 text-[10px] text-slate-500">Metrics reuse the backtest’s realized trades, costs, and equity curve.</p></div><select value={run?.id || ''} onChange={(event) => setRunId(event.target.value)} className="max-w-[340px] rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-xs text-slate-100"><option value="">Select a vault run</option>{runs.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.symbol}</option>)}</select></div>
+          <div><h3 className="text-xs font-semibold text-slate-200">Strategy metrics</h3><p className="mt-1 text-[10px] text-slate-500">Metrics reuse the active vault run’s realized trades, costs, and equity curve.</p></div>
           {!run ? <p className="py-6 text-center text-xs text-slate-500">Save a manual or PineScript run in the Backtest Vault to see strategy metrics.</p> : <>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"><Metric label="Net P&amp;L" value={money(run.netPnl)} /><Metric label="Return" value={`${run.returnPct.toFixed(2)}%`} /><Metric label="Sharpe" value={run.sharpeRatio.toFixed(3)} /><Metric label="Sortino" value={run.sortinoRatio.toFixed(3)} /><Metric label="Profit factor" value={Number.isFinite(run.profitFactor) ? run.profitFactor.toFixed(3) : '∞'} /><Metric label="Expectancy / trade" value={money(run.expectancyDollars)} /></div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4"><Metric label="Win rate" value={`${run.winRatePct.toFixed(1)}%`} /><Metric label="Average win" value={money(run.avgWin)} /><Metric label="Average loss" value={money(-run.avgLoss)} /><Metric label="Recorded commissions" value={money(run.trades.reduce((sum, trade) => sum + (trade.commissionPaid || 0), 0))} /></div>

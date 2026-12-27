@@ -1597,4 +1597,861 @@ function DeepGexTerminalApp() {
                           val: fmtPrice(activeCallWall),
                           sub: hasStrikeReplay
                             ? `${snapshot?.dealer_exposure.underlying || 'OPT'} ${activeCallWall ?? '—'}`
-                            : `${cwLevel?.confidence_pct ?? snapshot?.dealer_exposure.
+                            : `${cwLevel?.confidence_pct ?? snapshot?.dealer_exposure.cw_confidence_pct ?? 0}% acc`,
+                          tone: 'text-emerald-400',
+                        },
+                        {
+                          label: `${selectedSymbol} Gamma Flip`,
+                          val: fmtPrice(activeFlip),
+                          sub: hasStrikeReplay
+                            ? `${snapshot?.dealer_exposure.underlying || 'OPT'} ${activeFlip ?? '—'}`
+                            : `${flipLevel?.confidence_pct ?? snapshot?.dealer_exposure.flip_confidence_pct ?? 0}% acc`,
+                          tone: 'text-amber-400',
+                        },
+                        {
+                          label: `${selectedSymbol} Put Wall`,
+                          val: fmtPrice(activePutWall),
+                          sub: hasStrikeReplay
+                            ? `${snapshot?.dealer_exposure.underlying || 'OPT'} ${activePutWall ?? '—'}`
+                            : `${pwLevel?.confidence_pct ?? snapshot?.dealer_exposure.pw_confidence_pct ?? 0}% acc`,
+                          tone: 'text-rose-400',
+                        },
+                        {
+                          label: 'Net GEX / DEX',
+                          val:
+                            activeNetGex !== null && activeNetGex !== undefined
+                              ? `${activeNetGex >= 0 ? '+' : ''}${(activeNetGex / 1_000_000).toFixed(1)}M`
+                              : '—',
+                          sub: `DEX ${
+                            activeNetDex !== null && activeNetDex !== undefined
+                              ? `${activeNetDex >= 0 ? '+' : ''}${(activeNetDex / 1_000_000).toFixed(1)}M`
+                              : '—'
+                          }`,
+                          tone: (activeNetGex ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400',
+                        },
+                      ].map((cell) => (
+                        <div key={cell.label} className="px-3 py-2.5 min-w-0">
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{cell.label}</div>
+                          <div className={`text-xs font-semibold mt-0.5 font-mono tabular-nums truncate ${cell.tone}`}>
+                            {cell.val}
+                          </div>
+                          <div
+                            className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate font-mono tabular-nums"
+                            title={cell.sub}
+                          >
+                            {cell.sub}
+                          </div>
+                        </div>
+                      ))}
+                    </section>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {!hasStrikeReplay && (
+                          <div className="flex items-center gap-0.5 p-0.5 dc-subpanel border border-[var(--dc-border)] rounded mr-1">
+                            {(
+                              [
+                                { id: 'static', label: 'Static OI' },
+                                { id: 'delayed', label: '15m · 1s' },
+                                { id: 'both', label: 'Both' },
+                              ] as const
+                            ).map((opt) => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setGexFeedMode(opt.id)}
+                                className={`px-2 py-1 text-[11px] font-mono rounded transition-colors whitespace-nowrap ${
+                                  gexFeedMode === opt.id
+                                    ? opt.id === 'static'
+                                      ? 'bg-amber-500/20 text-amber-300 font-semibold'
+                                      : opt.id === 'both'
+                                        ? 'bg-violet-500/20 text-violet-300 font-semibold'
+                                        : 'bg-sky-500/20 text-sky-300 font-semibold'
+                                    : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {!hasStrikeReplay && (
+                          <div className="flex items-center gap-0.5 p-0.5 dc-subpanel border border-[var(--dc-border)] rounded mr-1">
+                            {(
+                              [
+                                { id: 'all', label: 'All Exp' },
+                                { id: '0dte', label: '0DTE' },
+                                { id: 'weekly', label: 'Weekly' },
+                              ] as const
+                            ).map((exp) => (
+                              <button
+                                key={exp.id}
+                                type="button"
+                                onClick={() => setGexExpiry(exp.id)}
+                                className={`px-2 py-1 text-[11px] font-mono rounded transition-colors ${
+                                  gexExpiry === exp.id
+                                    ? 'bg-amber-500/20 text-amber-300 font-semibold'
+                                    : 'text-slate-400 hover:text-slate-200'
+                                }`}
+                              >
+                                {exp.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {[
+                          { id: 'histgex', label: 'Historical GEX & Vol', active: showHistGex, toggle: () => setShowHistGex((v) => !v) },
+                          { id: '3d', label: '3D GEX Map', active: show3dGex, toggle: () => setShow3dGex((v) => !v) },
+                          { id: 'split', label: 'GEX & DEX Profile', active: showGexSplit, toggle: () => setShowGexSplit((v) => !v) },
+                          { id: 'vix', label: 'VIX Correlation', active: showVixCorr, toggle: () => setShowVixCorr((v) => !v) },
+                          { id: 'chain', label: 'Options Chain', active: showChain, toggle: () => setShowChain((v) => !v) },
+                        ].map((mod) => (
+                          <button
+                            key={mod.id}
+                            type="button"
+                            onClick={mod.toggle}
+                            className={`px-2.5 py-1.5 text-xs font-medium rounded border transition-colors whitespace-nowrap shrink-0 ${
+                              mod.active
+                                ? 'border-sky-500/60 bg-sky-500/15 text-sky-400'
+                                : 'border-[var(--dc-border)] dc-panel text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                            }`}
+                          >
+                            {mod.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                        {selectedSymbol} · {activeFeedBadge} · {gexExpiry.toUpperCase()} · {activeGexSurface.length} 3D Nodes
+                      </span>
+                    </div>
+
+                    {showHistGex && (
+                      <HistoricalGexPanel
+                        symbol={selectedSymbol}
+                        activeReplay={historicalGexReplay}
+                        onSelectReplay={setHistoricalGexReplay}
+                        timezone={timezone}
+                      />
+                    )}
+
+                    {show3dGex && (
+                      <GexHeatmap3D
+                        surface={activeGexSurface}
+                        nqSpot={activeMappedSpot}
+                        callWallNq={activeCallWall}
+                        putWallNq={activePutWall}
+                        gammaFlipNq={activeFlip}
+                        symbolLabel={hasStrikeReplay ? `${selectedSymbol} (REPLAY)` : selectedSymbol}
+                        priceTrail={hasStrikeReplay ? undefined : snapshot?.price_trail}
+                        netGex={activeNetGex}
+                        netDex={activeNetDex}
+                        vixSpot={activeVix ?? null}
+                        feedModeBadge={activeFeedBadge}
+                        feedReason={hasStrikeReplay ? historicalGexReplay?.source_label : correlatedGex.reasonSummary}
+                      />
+                    )}
+
+                    {showGexSplit && (
+                      <GexProfileChart
+                        rows={activeGexRows}
+                        nqSpot={activeMappedSpot}
+                        callWallNq={activeCallWall}
+                        putWallNq={activePutWall}
+                        gammaFlipNq={activeFlip}
+                        chain={hasStrikeReplay ? [] : snapshot?.chain_sample || []}
+                        underlyingSpot={hasStrikeReplay ? activeMappedSpot : underlyingSpot}
+                        symbolLabel={hasStrikeReplay ? `${selectedSymbol} (REPLAY)` : selectedSymbol}
+                        feedModeBadge={activeFeedBadge}
+                      />
+                    )}
+
+                    {showVixCorr && (
+                      <VixCorrelationChart
+                        symbol={selectedSymbol}
+                        liveAssetPrice={mappedSpot}
+                        liveVix={snapshot?.volatility.vix || 0}
+                        liveAssetIvPct={snapshot?.volatility.vxn_proxy || 0}
+                      />
+                    )}
+
+                    {showChain && (
+                      <OptionsChainMatrix
+                        chain={snapshot?.chain_sample || []}
+                        underlying={snapshot?.dealer_exposure.underlying || 'QQQ'}
+                        symbolLabel={selectedSymbol}
+                        underlyingSpot={underlyingSpot}
+                        mappedSpot={mappedSpot}
+                        ratio={snapshot?.basis.ratio || 1}
+                        basis={snapshot?.basis.basis || 0}
+                      />
+                    )}
+                  </div>
+                );
+              })()}
+          </div>
+        )}
+
+        {/* ==================== MAIN TAB 2: GREEKS ==================== */}
+        {activeTab === 'market_feed' && marketFeedSubTab === 'greeks' && (
+          <GreeksWorkspace
+            symbol={selectedSymbol}
+            snapshot={snapshot}
+            timezone={timezone}
+            gexFeedMode={gexFeedMode}
+            onGexFeedModeChange={setGexFeedMode}
+            gexExpiry={gexExpiry}
+            onGexExpiryChange={setGexExpiry}
+            pinnedStrikes={pinnedGammaStrikesBySym[selectedSymbol] || EMPTY_ARRAY}
+            onTogglePinStrike={handleTogglePinGammaStrike}
+            onClearPinnedStrikes={handleClearPinnedGammaStrikes}
+            cloudPrefs={cloudPrefs}
+            onCloudPrefsChange={handleCloudPrefsChange}
+          />
+        )}
+
+        {activeTab === 'live' && liveSubTab === 'multiscreen' && (
+          <MultiWorkspaceGrid
+            autoRefresh={autoRefresh}
+            defaultSymbol={selectedSymbol}
+            timezone={timezone}
+            onTimezoneChange={setTimezone}
+            cloudTemplates={cloudMultiTemplates}
+            onSaveCloudTemplate={handleSaveMultiTemplateToCloud}
+            onDeleteCloudTemplate={handleDeleteMultiTemplateFromCloud}
+            pinnedGammaStrikesBySym={pinnedGammaStrikesBySym}
+            cloudDrawingsBySym={cloudDrawingsBySym}
+            cloudFixedVpBySym={cloudFixedVpBySym}
+            onCloudChartStateChange={handleCloudChartStateChange}
+            cloudPrefs={cloudPrefs}
+            onCloudPrefsChange={handleCloudPrefsChange}
+          />
+        )}
+
+        {/* ==================== MAIN TAB: PAPER TRADE ==================== */}
+        {activeTab === 'papertrade' && (
+          <PapertradeWorkspace
+            symbol={selectedSymbol}
+            snapshot={snapshot}
+            autoRefresh={autoRefresh}
+            onSymbolChange={setSelectedSymbol}
+            timezone={timezone}
+            onTimezoneChange={setTimezone}
+            cloudSessions={cloudPaperSessions}
+            onSyncSessionToCloud={handleSyncPaperSessionToCloud}
+            onDeleteSessionFromCloud={handleDeletePaperSessionFromCloud}
+            cloudDrawingsBySym={cloudDrawingsBySym}
+            cloudFixedVpBySym={cloudFixedVpBySym}
+            onCloudChartStateChange={handleCloudChartStateChange}
+            cloudPrefs={cloudPrefs}
+            onCloudPrefsChange={handleCloudPrefsChange}
+          />
+        )}
+
+        {/* ==================== MAIN TAB: BACKTEST ==================== */}
+        {activeTab === 'backtest' && (
+          <BacktestingWorkspace
+            symbol={selectedSymbol}
+            onSymbolChange={setSelectedSymbol}
+            timezone={timezone}
+            onTimezoneChange={setTimezone}
+            cloudRuns={cloudBacktestRuns}
+            onSaveRunToCloud={handleSaveBacktestRunToCloud}
+            onDeleteRunFromCloud={handleDeleteBacktestRunFromCloud}
+            cloudDrawingsBySym={cloudDrawingsBySym}
+            cloudFixedVpBySym={cloudFixedVpBySym}
+            onCloudChartStateChange={handleCloudChartStateChange}
+            cloudPrefs={cloudPrefs}
+            onCloudPrefsChange={handleCloudPrefsChange}
+          />
+        )}
+
+        {activeTab === 'monte_carlo' && (
+          <BacktestingWorkspace
+            symbol={selectedSymbol}
+            onSymbolChange={setSelectedSymbol}
+            timezone={timezone}
+            onTimezoneChange={setTimezone}
+            cloudRuns={cloudBacktestRuns}
+            onSaveRunToCloud={handleSaveBacktestRunToCloud}
+            onDeleteRunFromCloud={handleDeleteBacktestRunFromCloud}
+            cloudDrawingsBySym={cloudDrawingsBySym}
+            cloudFixedVpBySym={cloudFixedVpBySym}
+            onCloudChartStateChange={handleCloudChartStateChange}
+            cloudPrefs={cloudPrefs}
+            onCloudPrefsChange={handleCloudPrefsChange}
+            initialSubTab="monte_carlo"
+            showSubTabNav={false}
+          />
+        )}
+
+        {activeTab === 'market_feed' && marketFeedSubTab === 'news' && <NewsScanner defaultSymbol={selectedSymbol} />}
+
+        {activeTab === 'risk_engine' && <RiskEngineWorkspace cloudRuns={cloudBacktestRuns} />}
+
+        {activeTab === 'quant' && (
+          <QuantWorkbench symbol={selectedSymbol} snapshot={snapshot} cloudRuns={cloudBacktestRuns} />
+        )}
+
+        {/* ==================== MAIN TAB 5: SETTINGS ==================== */}
+        {activeTab === 'settings' && (
+          <div className="space-y-4">
+            <div className="dc-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'health' as const, label: 'Data & Archive' },
+                  { id: 'files' as const, label: 'Files & Downloads' },
+                  { id: 'memory' as const, label: 'Sync & Storage' },
+                ].map((sub) => (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => setSettingsSubTab(sub.id)}
+                    className={`px-3 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      settingsSubTab === sub.id
+                        ? 'bg-sky-600 text-white shadow-sm'
+                        : 'dc-subpanel text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {sub.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+                <span>TZ: {timezone}</span>
+                <span className="text-slate-600">·</span>
+                <span>{authUser ? `Cloud Sync: ${authUser.email}` : 'Local Storage Mode'}</span>
+              </div>
+            </div>
+
+            {settingsSubTab === 'health' && (
+              <div className="space-y-4">
+                <section className="dc-panel p-4 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        Historical Archive Coverage
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Inspect verified historical day counts across every dataset for any supported market.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="inline-flex items-center rounded border border-[var(--dc-border)] overflow-hidden">
+                        {(['NQ', 'ES', 'GC', 'BTC'] as const).map((sym, i) => (
+                          <button
+                            key={sym}
+                            type="button"
+                            onClick={() => setArchiveSymbol(sym)}
+                            className={`px-2.5 py-1.5 text-xs font-mono font-semibold transition-colors ${i > 0 ? 'border-l border-[var(--dc-border)]' : ''} ${
+                              archiveSymbol === sym
+                                ? 'bg-sky-600 text-white'
+                                : 'dc-subpanel text-slate-400 hover:text-slate-100'
+                            }`}
+                          >
+                            {sym}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={archiveAvailLoading}
+                        onClick={() => void loadArchiveCoverage(archiveSymbol)}
+                        className="p-1.5 rounded border border-[var(--dc-border)] dc-subpanel text-slate-300 hover:text-white disabled:opacity-50"
+                        title="Refresh archive coverage"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${archiveAvailLoading ? 'animate-spin' : ''}`} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={archiveSyncing}
+                        onClick={() => void handleSync1YArchive(archiveSymbol)}
+                        className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium disabled:opacity-50"
+                      >
+                        {archiveSyncing ? `Syncing ${archiveSymbol}...` : `Sync 1Y ${archiveSymbol}`}
+                      </button>
+                    </div>
+                  </div>
+
+                  {archiveSyncNote && (
+                    <div className="text-xs font-mono text-emerald-400">{archiveSyncNote}</div>
+                  )}
+
+                  {(() => {
+                    const orderflowDays = archiveAvail?.orderflow_days?.length ?? 0;
+                    const footprintCachedDays =
+                      archiveAvail?.footprint_cached_days ??
+                      Math.max(
+                        archiveFootprintDays?.count ?? 0,
+                        archiveAvail?.cached_backtest_days?.length ?? 0,
+                      );
+                    const footprintAvailableDays =
+                      archiveAvail?.footprint_available_days ?? orderflowDays;
+                    const gexDays = archiveAvail?.vault_days?.length ?? 0;
+                    const greeksDays = archiveAvail?.greeks_days?.length ?? 0;
+                    const dexDays = archiveAvail?.greeks_days?.length ?? archiveAvail?.vault_days?.length ?? 0;
+                    const volumeDays = archiveAvail?.volume_days?.length ?? 0;
+                    const candleDays = archiveAvail?.available_days?.length ?? 0;
+                    const matchedDays = archiveAvail?.matched_count ?? archiveAvail?.matched_days?.length ?? 0;
+                    const earliestRange =
+                      archiveAvail?.earliest_date && archiveAvail?.latest_date
+                        ? `${archiveAvail.earliest_date} → ${archiveAvail.latest_date}`
+                        : '—';
+
+                    const cards = [
+                      {
+                        label: 'Orderflow',
+                        days: orderflowDays,
+                        accent: 'text-sky-300',
+                        note: archiveAvail?.orderflow_earliest_date ? `From ${archiveAvail.orderflow_earliest_date}` : 'No days synced',
+                      },
+                      {
+                        label: 'Orderflow Footprint',
+                        days: footprintAvailableDays,
+                        accent: 'text-cyan-300',
+                        note: `${footprintCachedDays.toLocaleString()}d cached · from ${archiveAvail?.footprint_earliest_date || archiveFootprintDays?.earliest || '—'}`,
+                      },
+                      {
+                        label: 'GEX',
+                        days: gexDays,
+                        accent: 'text-emerald-400',
+                        note: gexDays > 0 && archiveAvail?.vault_days?.[0] ? `From ${archiveAvail.vault_days[0]}` : 'Vault snapshots',
+                      },
+                      {
+                        label: 'DEX',
+                        days: dexDays,
+                        accent: 'text-teal-300',
+                        note: archiveAvail?.greeks_earliest_date ? `From ${archiveAvail.greeks_earliest_date}` : 'Options delta exposure',
+                      },
+                      {
+                        label: archiveAvail?.iv_index_days ? `Greeks + ${archiveAvail.symbol === 'GC' ? 'GVZ' : 'DVOL'}` : 'Greeks',
+                        days: archiveAvail?.iv_index_days ? Math.max(greeksDays, archiveAvail.iv_index_days) : greeksDays,
+                        accent: 'text-violet-300',
+                        note: archiveAvail?.iv_index_days
+                          ? `${greeksDays}d OI · ${archiveAvail.iv_index_days.toLocaleString()}d IV (${archiveAvail.iv_index_latest || '—'})`
+                          : archiveAvail?.greeks_earliest_date
+                            ? `From ${archiveAvail.greeks_earliest_date}`
+                            : 'IV · Vanna · Charm',
+                      },
+                      {
+                        label: 'Volume',
+                        days: volumeDays,
+                        accent: 'text-amber-300',
+                        note: archiveAvail?.volume_earliest_date ? `From ${archiveAvail.volume_earliest_date}` : 'Cboe / options vol',
+                      },
+                      {
+                        label: 'Candles',
+                        days: candleDays,
+                        accent: 'text-slate-100',
+                        note: earliestRange,
+                      },
+                      {
+                        label: 'Matched (GEX + Vol)',
+                        days: matchedDays,
+                        accent: 'text-emerald-300',
+                        note: 'Aligned replay days',
+                      },
+                    ];
+
+                    return (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                        {cards.map((card) => (
+                          <div key={card.label} className="p-3 rounded-lg border border-[var(--dc-border)] dc-subpanel">
+                            <div className="text-[10px] uppercase tracking-wider text-slate-400">{card.label}</div>
+                            <div className={`font-mono text-base font-semibold tabular-nums mt-1 ${card.accent}`}>
+                              {archiveAvailLoading && !archiveAvail ? '…' : `${card.days.toLocaleString()} ${card.days === 1 ? 'day' : 'days'}`}
+                            </div>
+                            <div className="text-[10px] text-slate-400 font-mono mt-0.5 truncate" title={card.note}>
+                              {card.note}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
+                  {archiveAvail?.free_data_note && (
+                    <p className="text-[11px] font-mono text-slate-400 pt-1">
+                      {archiveAvail.free_data_note}
+                    </p>
+                  )}
+                </section>
+
+                {/* CME Futures Feed Connectors (Zero-Key Public Proxy · NinjaTrader Bridge) */}
+                <section className="dc-panel p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        CME Futures Feed Connectors
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Runs zero-key live CME Globex prices + Hyperliquid L2/trades by default, or select an optional NinjaTrader 8 local bridge.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] font-mono">
+                      <span className="px-2 py-1 rounded border border-sky-500/40 bg-sky-500/10 text-sky-300">
+                        Active Source: {cmeStatus?.effectiveSource || 'loading...'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div className="p-3 rounded-lg border border-[var(--dc-border)] dc-subpanel space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-slate-200">Zero-Key Live CME + L2 Orderflow</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">
+                          ACTIVE
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400 font-mono truncate">
+                        {cmeStatus?.fallback.detail || 'CME Globex + Hyperliquid L2 depth + Binance BTCUSDT'}
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-lg border border-[var(--dc-border)] dc-subpanel space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-slate-200">NinjaTrader Bridge</span>
+                        <span
+                          className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                            cmeStatus?.ninjatrader.connected
+                              ? 'bg-emerald-500/15 text-emerald-400'
+                              : 'bg-slate-700/60 text-slate-400'
+                          }`}
+                        >
+                          {cmeStatus?.ninjatrader.connected ? 'INGESTING' : 'STANDBY'}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400 font-mono truncate">
+                        {cmeStatus?.ninjatrader.detail || 'POST /api/feeds/ninjatrader-ingest'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <label className="space-y-1">
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400">Priority Adapter</span>
+                      <select
+                        value={cmeAdapter}
+                        onChange={(e) => setCmeAdapter(e.target.value as CmeFeedAdapterId)}
+                        className="w-full px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#10141c] font-mono text-slate-200"
+                      >
+                        <option value="auto">Auto (Best Available)</option>
+                        <option value="ninjatrader">NinjaTrader Bridge</option>
+                        <option value="hyperliquid">Zero-Key Public Feed</option>
+                      </select>
+                    </label>
+
+                    <label className="space-y-1">
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400">NinjaTrader Host</span>
+                      <input
+                        type="text"
+                        value={cmeNtHost}
+                        onChange={(e) => setCmeNtHost(e.target.value)}
+                        placeholder="127.0.0.1"
+                        className="w-full px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#10141c] font-mono text-slate-200"
+                      />
+                    </label>
+
+                    <label className="space-y-1">
+                      <span className="text-[10px] uppercase tracking-wider text-slate-400">NinjaTrader Port</span>
+                      <input
+                        type="number"
+                        value={cmeNtPort}
+                        onChange={(e) => setCmeNtPort(e.target.value)}
+                        placeholder="36900"
+                        className="w-full px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#10141c] font-mono text-slate-200"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span className="text-[11px] font-mono text-slate-400">
+                      {cmeNote || cmeStatus?.fallback.detail || 'Fallback: Public Yahoo / Hyperliquid / Binance zero-key stream'}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={cmeBusy}
+                        onClick={() => void handleProbeCmeFeed()}
+                        className="px-3 py-1.5 rounded border border-[var(--dc-border)] dc-subpanel hover:text-white text-xs font-medium disabled:opacity-50"
+                      >
+                        Check Status
+                      </button>
+                      <button
+                        type="button"
+                        disabled={cmeBusy}
+                        onClick={() => void handleSaveCmeConfig()}
+                        className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium disabled:opacity-50"
+                      >
+                        Save CME Config
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                {/* #109 Live Feed Telemetry Card */}
+                {(() => {
+                  const telemetry = snapshot?.feed_telemetry || [];
+                  const latest = telemetry[telemetry.length - 1];
+                  const avgRtt = telemetry.length
+                    ? telemetry.reduce((s, p) => s + p.rtt_ms, 0) / telemetry.length
+                    : 0;
+                  const maxRtt = telemetry.length ? Math.max(...telemetry.map((p) => p.rtt_ms), 25) : 100;
+                  const totalReconn = telemetry.reduce((s, p) => Math.max(s, p.reconnects), 0);
+                  const pts = telemetry
+                    .slice(-60)
+                    .map((p, idx, arr) => {
+                      const x = 6 + (idx / Math.max(arr.length - 1, 1)) * 468;
+                      const y = 52 - Math.min(1, p.rtt_ms / Math.max(maxRtt, 1)) * 44;
+                      return `${x.toFixed(1)},${y.toFixed(1)}`;
+                    })
+                    .join(' ');
+                  return (
+                    <section className="dc-panel p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                            Live Feed Telemetry (60m Stream Quality)
+                          </h3>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Server-measured feed RTT latency, jitter variance, and upstream WebSocket reconnect counter.
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
+                          <span>
+                            RTT <strong className="text-emerald-400">{latest ? `${latest.rtt_ms.toFixed(1)} ms` : '—'}</strong>
+                          </span>
+                          <span>
+                            Avg <strong className="text-sky-400">{avgRtt > 0 ? `${avgRtt.toFixed(1)} ms` : '—'}</strong>
+                          </span>
+                          <span>
+                            Jitter <strong className="text-amber-300">{latest ? `${latest.jitter_ms.toFixed(1)} ms` : '—'}</strong>
+                          </span>
+                          <span>
+                            Reconnects <strong className={totalReconn > 0 ? 'text-rose-400' : 'text-slate-200'}>{totalReconn}</strong>
+                          </span>
+                        </div>
+                      </div>
+                      <div className="border border-[var(--dc-border)] rounded bg-[#0b0e14] p-2">
+                        {telemetry.length > 1 ? (
+                          <svg viewBox="0 0 480 58" className="w-full h-14 overflow-visible">
+                            <polyline fill="none" stroke="#10b981" strokeWidth="1.75" points={pts} />
+                          </svg>
+                        ) : (
+                          <div className="py-3 text-center text-[11px] font-mono text-slate-500">
+                            Collecting upstream RTT telemetry samples...
+                          </div>
+                        )}
+                      </div>
+                    </section>
+                  );
+                })()}
+
+                {snapshot && (
+                  <div className="dc-panel overflow-hidden">
+                    <div className="px-4 py-3 border-b border-[var(--dc-border)] flex items-center justify-between">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Collector Feed Health</h3>
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                        {autoRefresh ? 'Streaming WebSocket + Cache' : 'Paused'}
+                      </span>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs text-left border-collapse">
+                        <thead className="bg-slate-100/80 dark:bg-[#151b26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
+                          <tr>
+                            <th className="py-2 px-4 font-medium">Feed</th>
+                            <th className="py-2 px-4 font-medium">Detail</th>
+                            <th className="py-2 px-4 font-medium">State</th>
+                            <th className="py-2 px-4 font-medium text-right">Records</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200/70 dark:divide-[#1e2636] font-mono tabular-nums">
+                          {Object.entries(snapshot.feed_health).map(([name, info]) => (
+                            <tr key={name}>
+                              <td className="py-2 px-4 text-slate-800 dark:text-slate-200 font-medium">{name}</td>
+                              <td className="py-2 px-4 text-slate-500 dark:text-slate-400 font-sans">{info.detail}</td>
+                              <td
+                                className={`py-2 px-4 font-medium ${
+                                  info.status === 'ok' ? 'text-emerald-400' : 'text-rose-400'
+                                }`}
+                              >
+                                {info.status === 'ok' ? 'Active' : 'Error'}
+                              </td>
+                              <td className="py-2 px-4 text-right text-slate-600 dark:text-slate-300">
+                                {info.records.toLocaleString()}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {settingsSubTab === 'files' && <DataFilesPanel />}
+
+            {settingsSubTab === 'memory' && (
+              <div className="space-y-4">
+                <section className="dc-panel p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      Google Cloud Sync Account
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Sync chart drawings, Fixed-Range Volume Profiles, workspace preferences, multi-screen layouts, papertrade sessions, and backtest runs across devices.
+                    </p>
+                  </div>
+                  {authUser ? (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="text-xs font-mono text-emerald-400">
+                        {authUser.email}
+                        {cloudLoading
+                          ? ' · Syncing...'
+                          : cloudSyncedAt
+                            ? ` · Synced ${formatZoneStamp(cloudSyncedAt, timezone)}`
+                            : ''}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={cloudLoading}
+                        onClick={() => void refreshCloudSync(authUser)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-sky-500/40 bg-sky-500/10 text-sky-300 text-xs font-medium hover:bg-sky-500/20 disabled:opacity-50"
+                      >
+                        <RefreshCw className={`w-3 h-3 ${cloudLoading ? 'animate-spin' : ''}`} />
+                        <span>{cloudLoading ? 'Syncing...' : 'Retry Sync'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleGoogleSignOut()}
+                        className="px-3 py-1.5 rounded border border-rose-500/40 bg-rose-500/10 text-rose-300 text-xs font-medium hover:bg-rose-500/20"
+                      >
+                        Sign Out
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => void handleGoogleSignIn()}
+                      className="px-3.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold"
+                    >
+                      Sign In with Google
+                    </button>
+                  )}
+                </section>
+
+                {/* Verified External API & Archive Sources (No Local Collector Storage) */}
+                <section className="dc-panel overflow-hidden">
+                  <div className="px-4 py-3 border-b border-[var(--dc-border)] flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        Verified External Data Sources &amp; Freshness
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Local browser storage caches have been swept from this view. Only verified forever-free APIs and public archives are tracked (target lag: &le; 7 days).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void refreshExternalFreshness()}
+                      disabled={extFreshnessLoading}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-[var(--dc-border)] dc-subpanel text-xs text-slate-700 dark:text-slate-200 hover:text-white disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${extFreshnessLoading ? 'animate-spin' : ''}`} />
+                      <span>{extFreshnessLoading ? 'Checking...' : 'Check Freshness'}</span>
+                    </button>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs text-left border-collapse">
+                      <thead className="bg-slate-100/80 dark:bg-[#151b26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
+                        <tr>
+                          <th className="py-2 px-4 font-medium">Market</th>
+                          <th className="py-2 px-4 font-medium">Source / API</th>
+                          <th className="py-2 px-4 font-medium">Dataset</th>
+                          <th className="py-2 px-4 font-medium text-right">Cached</th>
+                          <th className="py-2 px-4 font-medium text-right">Free Available</th>
+                          <th className="py-2 px-4 font-medium text-right">Latest Date</th>
+                          <th className="py-2 px-4 font-medium text-right">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/70 dark:divide-[#1e2636] font-mono tabular-nums">
+                        {!extFreshness && extFreshnessLoading ? (
+                          <tr>
+                            <td colSpan={7} className="py-8 text-center text-slate-500 font-sans">
+                              Checking external archive freshness...
+                            </td>
+                          </tr>
+                        ) : !extFreshness || extFreshness.sources.length === 0 ? (
+                          <tr>
+                            <td colSpan={7} className="py-8 text-center text-slate-500 font-sans">
+                              Click Check Freshness to query live API and archive dates.
+                            </td>
+                          </tr>
+                        ) : (
+                          extFreshness.sources.map((src) => {
+                            const availCount = src.availableDays ?? src.daysCount;
+                            return (
+                              <tr key={src.id} className="hover:bg-slate-500/5">
+                                <td className="py-2 px-4 font-semibold text-slate-900 dark:text-slate-100">
+                                  {src.market}
+                                </td>
+                                <td className="py-2 px-4 font-sans text-slate-700 dark:text-slate-200">
+                                  {src.provider}
+                                </td>
+                                <td className="py-2 px-4 font-sans text-slate-500 dark:text-slate-400">
+                                  {src.dataset}
+                                </td>
+                                <td className="py-2 px-4 text-right text-slate-600 dark:text-slate-300">
+                                  {src.daysCount > 0 ? `${src.daysCount.toLocaleString()}d` : '0d'}
+                                </td>
+                                <td className="py-2 px-4 text-right text-sky-400 font-semibold">
+                                  {availCount > 0 ? `${availCount.toLocaleString()}d` : '—'}
+                                  {src.upstreamEarliestDate && (
+                                    <span className="ml-1.5 text-[10px] font-normal text-slate-500">
+                                      ({src.upstreamEarliestDate.slice(0, 4)}+)
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-2 px-4 text-right text-slate-700 dark:text-slate-200">
+                                  {src.latestDate || '—'}
+                                </td>
+                                <td className="py-2 px-4 text-right">
+                                  {src.status === 'fresh' ? (
+                                    <span className="text-emerald-400 font-semibold">
+                                      {src.daysBehind === 0 ? 'Current' : `${src.daysBehind}d lag`}
+                                    </span>
+                                  ) : src.status === 'lagging' ? (
+                                    <span className="text-amber-400 font-semibold">
+                                      {src.daysBehind}d lag
+                                    </span>
+                                  ) : (
+                                    <span className="text-slate-500">Syncing</span>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+      <OptionalApisModal open={showOptionalApis} onClose={() => setShowOptionalApis(false)} />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <TerminalErrorBoundary>
+      <DeepGexTerminalApp />
+    </TerminalErrorBoundary>
+  );
+}

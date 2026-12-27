@@ -102,15 +102,6 @@ function loadSavedTemplates(): SavedWorkspaceTemplate[] {
 
 const PANE_TIMEFRAMES: OrderflowTimeframe[] = ['1s', '5s', '15s', '30s', '1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w', '1M'];
 
-const COLORWAY_OPTIONS: Array<{ id: CandleColorway; label: string }> = [
-  { id: 'red_green', label: 'Green / Red' },
-  { id: 'purple_white', label: 'Purple / White' },
-  { id: 'white_black', label: 'White / Black' },
-  { id: 'white_gold', label: 'Gold / White' },
-  { id: 'emerald_coral', label: 'Emerald / Coral' },
-  { id: 'cyan_magenta', label: 'Cyan / Magenta' },
-];
-
 const MODULE_OPTIONS: Array<{ id: PaneModuleId; label: string }> = [
   { id: 'superchart', label: 'Superchart' },
   { id: 'dom', label: 'Vertical DOM' },
@@ -120,10 +111,10 @@ const MODULE_OPTIONS: Array<{ id: PaneModuleId; label: string }> = [
 ];
 
 const DEFAULT_PANES: WorkspacePaneConfig[] = [
-  { id: 'pane-1', symbol: 'NQ', module: 'superchart', timeframe: '1m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
-  { id: 'pane-2', symbol: 'ES', module: 'superchart', timeframe: '5m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
-  { id: 'pane-3', symbol: 'NQ', module: 'dom', timeframe: '1m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
-  { id: 'pane-4', symbol: 'NQ', module: 'gex_dex', timeframe: '1m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
+  { id: 'pane-1', symbol: 'NQ', module: 'superchart', timeframe: '1m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
+  { id: 'pane-2', symbol: 'ES', module: 'superchart', timeframe: '5m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
+  { id: 'pane-3', symbol: 'NQ', module: 'dom', timeframe: '1m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
+  { id: 'pane-4', symbol: 'NQ', module: 'gex_dex', timeframe: '1m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
 ];
 
 function fmtDynamicPrice(px: number | null | undefined): string {
@@ -154,7 +145,7 @@ function loadPersistedWorkspace(defaultSymbol?: string): WorkspaceStatePersisted
           module: MODULE_OPTIONS.some((m) => m.id === p.module) ? p.module : 'superchart',
           timeframe: PANE_TIMEFRAMES.includes(p.timeframe as OrderflowTimeframe) ? p.timeframe : '1m',
           bucketStep: Number.isFinite(Number(p.bucketStep)) ? Number(p.bucketStep) : 0,
-          colorway: COLORWAY_OPTIONS.some((c) => c.id === p.colorway) ? p.colorway : 'red_green',
+          colorway: 'purple_white',
           colSpan: p.colSpan === 2 || p.colSpan === 3 ? p.colSpan : 1,
           syncGroup: p.syncGroup === 'A' || p.syncGroup === 'B' ? p.syncGroup : 'none',
           showFootprint: typeof p.showFootprint === 'boolean' ? p.showFootprint : true,
@@ -535,7 +526,7 @@ export function MultiWorkspaceGrid({
         module: 'superchart',
         timeframe: '5m',
         bucketStep: 0,
-        colorway: 'red_green',
+        colorway: 'purple_white',
         colSpan: 1,
         syncGroup: 'none',
       },
@@ -609,21 +600,21 @@ export function MultiWorkspaceGrid({
       setLayout('3x2');
       setHeightPreset('compact');
       setPanes([
-        { id: 'm-nq', symbol: 'NQ', module: 'superchart', timeframe: '5m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
-        { id: 'm-es', symbol: 'ES', module: 'superchart', timeframe: '5m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
-        { id: 'm-btc', symbol: 'BTC', module: 'superchart', timeframe: '5m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
-        { id: 'm-gc', symbol: 'GC', module: 'superchart', timeframe: '15m', bucketStep: 0, colorway: 'white_gold', colSpan: 1 },
-        { id: 'm-nq-dom', symbol: 'NQ', module: 'dom', timeframe: '1m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
-        { id: 'm-nq-gex', symbol: 'NQ', module: 'gex_dex', timeframe: '1m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
+        { id: 'm-nq', symbol: 'NQ', module: 'superchart', timeframe: '5m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
+        { id: 'm-es', symbol: 'ES', module: 'superchart', timeframe: '5m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
+        { id: 'm-btc', symbol: 'BTC', module: 'superchart', timeframe: '5m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
+        { id: 'm-gc', symbol: 'GC', module: 'superchart', timeframe: '15m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
+        { id: 'm-nq-dom', symbol: 'NQ', module: 'dom', timeframe: '1m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
+        { id: 'm-nq-gex', symbol: 'NQ', module: 'gex_dex', timeframe: '1m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
       ]);
     } else {
       setLayout('3x2');
       setHeightPreset('tall');
       setPanes([
-        { id: 't-chart', symbol: 'NQ', module: 'superchart', timeframe: '1m', bucketStep: 0, colorway: 'red_green', colSpan: 2 },
-        { id: 't-dom', symbol: 'NQ', module: 'dom', timeframe: '1m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
-        { id: 't-tape', symbol: 'NQ', module: 'tape', timeframe: '1m', bucketStep: 0, colorway: 'red_green', colSpan: 2 },
-        { id: 't-gex', symbol: 'NQ', module: 'gex_dex', timeframe: '1m', bucketStep: 0, colorway: 'red_green', colSpan: 1 },
+        { id: 't-chart', symbol: 'NQ', module: 'superchart', timeframe: '1m', bucketStep: 0, colorway: 'purple_white', colSpan: 2 },
+        { id: 't-dom', symbol: 'NQ', module: 'dom', timeframe: '1m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
+        { id: 't-tape', symbol: 'NQ', module: 'tape', timeframe: '1m', bucketStep: 0, colorway: 'purple_white', colSpan: 2 },
+        { id: 't-gex', symbol: 'NQ', module: 'gex_dex', timeframe: '1m', bucketStep: 0, colorway: 'purple_white', colSpan: 1 },
       ]);
     }
   };
@@ -958,21 +949,6 @@ export function MultiWorkspaceGrid({
                     </select>
                   )}
 
-                  {/* Quick Colorway Switcher for Superchart */}
-                  {pane.module === 'superchart' && (
-                    <select
-                      value={pane.colorway}
-                      onChange={(e) => handleUpdatePane(pane.id, { colorway: e.target.value as CandleColorway })}
-                      aria-label={`Screen ${idx + 1} Colorway`}
-                      className="px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-slate-500 dark:text-slate-300 text-[11px] hidden sm:inline-block"
-                    >
-                      {COLORWAY_OPTIONS.map((cw) => (
-                        <option key={cw.id} value={cw.id}>
-                          {cw.label}
-                        </option>
-                      ))}
-                    </select>
-                  )}
 
                   {/* Linked Crosshair & Symbol Sync Group */}
                   <select

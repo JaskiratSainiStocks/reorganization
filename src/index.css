@@ -7,25 +7,23 @@
     --font-body: 'DM Sans', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Light surface tokens */
-    --dc-canvas: #f5f7fa;
-    --dc-panel: #ffffff;
-    --dc-panel-alt: #eef2f6;
-    --dc-border: #dce2ec;
-    --dc-accent: #2563eb;
-    --dc-scroll-track: #eef2f6;
-    --dc-scroll-thumb: #c5cedd;
+    --dc-canvas: #09090b;
+    --dc-panel: #19191f;
+    --dc-panel-alt: #25252d;
+    --dc-border: #383842;
+    --dc-accent: #b69cff;
+    --dc-scroll-track: #19191f;
+    --dc-scroll-thumb: #55545f;
   }
 
   .dark {
-    /* Deepchart Obsidian Terminal tokens */
-    --dc-canvas: #07090d;
-    --dc-panel: #0e131b;
-    --dc-panel-alt: #141a26;
-    --dc-border: #1e2738;
-    --dc-accent: #38bdf8;
-    --dc-scroll-track: #0b0f16;
-    --dc-scroll-thumb: #243047;
+    --dc-canvas: #09090b;
+    --dc-panel: #19191f;
+    --dc-panel-alt: #25252d;
+    --dc-border: #383842;
+    --dc-accent: #b69cff;
+    --dc-scroll-track: #19191f;
+    --dc-scroll-thumb: #55545f;
   }
 
   html {
@@ -93,3 +91,28 @@
   border-radius: 0.375rem;
   box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.02) inset;
 }
+
+/* The QuantLab palette is fixed across every workspace. */
+:root { color-scheme: dark; }
+body { color: #f7f7fa; background: #09090b; }
+[class*="bg-sky-"], [class*="bg-cyan-"], [class*="bg-blue-"],
+[class*="bg-emerald-"], [class*="bg-green-"], [class*="bg-teal-"],
+[class*="bg-red-"], [class*="bg-rose-"], [class*="bg-pink-"],
+[class*="bg-violet-"], [class*="bg-purple-"] { background-color: rgb(182 156 255 / 12%) !important; }
+[class*="bg-orange-"], [class*="bg-amber-"], [class*="bg-yellow-"] { background-color: rgb(217 180 91 / 14%) !important; }
+[class*="text-sky-"], [class*="text-cyan-"], [class*="text-blue-"],
+[class*="text-emerald-"], [class*="text-green-"], [class*="text-teal-"],
+[class*="text-red-"], [class*="text-rose-"], [class*="text-pink-"],
+[class*="text-violet-"], [class*="text-purple-"] { color: #b69cff !important; }
+[class*="text-orange-"], [class*="text-amber-"], [class*="text-yellow-"] { color: #d9b45b !important; }
+[class*="border-sky-"], [class*="border-cyan-"], [class*="border-blue-"],
+[class*="border-emerald-"], [class*="border-green-"], [class*="border-teal-"],
+[class*="border-red-"], [class*="border-rose-"], [class*="border-orange-"],
+[class*="border-amber-"], [class*="border-yellow-"], [class*="border-pink-"],
+[class*="border-violet-"], [class*="border-purple-"] { border-color: rgb(182 156 255 / 55%) !important; }
+[class~="bg-[#07090d]"], [class~="bg-[#090b0f]"], [class~="bg-[#0b0e14]"],
+[class~="bg-[#0b0f17]"], [class~="bg-[#0c1018]"], [class~="bg-[#0d1118]"], [class~="bg-[#0e131b]"],
+[class~="bg-[#10141c]"], [class~="bg-[#111621]"], [class~="bg-[#131a27]"],
+[class~="bg-[#141a26]"], [class~="bg-[#151b26]"], [class~="bg-[#1e2736]"],
+[class~="bg-[#1e2738]"], [class~="bg-[#1e2636]"], [class~="bg-[#090b0f]"] { background-color: #19191f !important; }
+[class~="bg-white"], [class*="bg-white/"], [class~="bg-slate-50"], [class*="bg-slate-50/"] { background-color: #19191f !important; }

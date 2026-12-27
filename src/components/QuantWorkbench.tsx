@@ -10,6 +10,7 @@ import {
 } from '../lib/quantMath';
 import { average, blackScholesPrice, correlation, linearRegression, returnsFromValues, sampleStdDev, valueAtRiskAndExpectedShortfall } from '../lib/quantAnalytics';
 import { loadStoredBacktestRuns } from './BacktestingWorkspace';
+import { QuantEquations } from './QuantEquations';
 
 type QuantSection = 'options' | 'risk' | 'statistics' | 'strategy';
 export interface QuantPreset {
@@ -201,6 +202,7 @@ export function QuantWorkbench({
 
   return (
     <div className="space-y-4">
+      <QuantEquations />
       <section className="dc-panel p-4 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

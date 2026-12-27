@@ -53,18 +53,15 @@ import { formatZoneStamp, getEtParts, getFuturesSessionDayKey, getTimezoneSuffix
 import { runMonteCarloAsync, type MonteCarloSummary } from '../lib/quantWorkerClient';
 import { TradeAnalyticsPanel } from './TradeAnalyticsPanel';
 import {
-  analyzeWalkForwardAndGex,
   extractRulesFromPineCode,
   matchGreekProfileForCandle,
   resolveGreekProfileAtTimestamp,
-  runParameterSensitivityMatrix,
   runPineScriptAutoBacktest,
   runSlippageStressCurve,
   runStrategyGridOptimizer,
   summarizeRunFromTrades,
   type ExecutionStressConfig,
   type OptimizerCandidate,
-  type ParameterSensitivityCell,
   type SignalDebugBar,
   type SlippageStressPoint,
 } from './BacktestEngine';
@@ -406,7 +403,7 @@ export function loadStoredBacktestRuns(): BacktestRunResult[] {
   }
 }
 
-export type BacktestSubTab = 'manual' | 'auto_pine' | 'python' | 'cpp' | 'results' | 'monte_carlo' | 'walk_forward';
+export type BacktestSubTab = 'manual' | 'auto_pine' | 'python' | 'cpp' | 'results' | 'monte_carlo';
 
 interface BacktestingWorkspaceProps {
   symbol: string;
@@ -639,7 +636,6 @@ export function BacktestingWorkspace({
   const [monteCarlo, setMonteCarlo] = useState<MonteCarloSummary | null>(null);
   const [mcComputing, setMcComputing] = useState<boolean>(false);
   const [stressCurve, setStressCurve] = useState<{ runId: string; rows: SlippageStressPoint[] } | null>(null);
-  const [sensitivityGrid, setSensitivityGrid] = useState<{ runId: string; cells: ParameterSensitivityCell[] } | null>(null);
   const [compareRunIds, setCompareRunIds] = useState<string[]>([]);
   const [replayModalState, setReplayModalState] = useState<{
     trade: BacktestTrade;
@@ -1581,7 +1577,6 @@ export function BacktestingWorkspace({
       setInspectedAutoTradeId(null);
       setRuns((prev) => [result, ...prev]);
       setActiveRunId(result.id);
-      setSensitivityGrid(null);
       setStressCurve(null);
       onSaveRunToCloud?.(result);
     } catch (err) {
@@ -2029,11 +2024,6 @@ export function BacktestingWorkspace({
     setStressCurve({ runId: activeRun.id, rows });
   }, [activeRun, session, orderQty, spreadTicks, commissionPerSide, fillAssumption]);
 
-  const walkForward = useMemo(() => {
-    if (!activeRun || !activeRun.trades.length) return null;
-    return analyzeWalkForwardAndGex(activeRun.trades, activeRun.initialCapital);
-  }, [activeRun]);
-
   const autoOverlay = useMemo(() => {
     if (!session || !session.candles.length) return { greek: null as HistoricalGreekProfile | null, overlay: { gexLevels: [] as GexStrikeRow[], gexKeyLevels: [] as GexKeyLevel[] } };
     const latestBar = session.candles[session.candles.length - 1];
@@ -2134,7 +2124,6 @@ export function BacktestingWorkspace({
     { id: 'python', label: 'Python Backtest' },
     { id: 'cpp', label: 'C++ Backtest' },
     { id: 'manual', label: 'Manual Backtester' },
-    { id: 'walk_forward', label: 'Walk-Forward & GEX' },
   ];
 
   return (
@@ -4409,175 +4398,6 @@ export function BacktestingWorkspace({
         </div>
       )}
 
-      {/* ==================== 6. WALK-FORWARD & GEX REGIME MATRIX ==================== */}
-      {subTab === 'walk_forward' && (
-        <div className="space-y-4">
-          {!walkForward || !activeRun ? (
-            <div className="dc-panel p-10 text-center space-y-2">
-              <RotateCcw className="w-8 h-8 text-sky-400 mx-auto" />
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Walk-Forward &amp; GEX Matrix</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Execute a Manual or PineScript Auto Backtest to unlock rolling In-Sample / Out-of-Sample stability &amp; GEX positioning breakdown.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <section className="dc-panel overflow-hidden">
-                  <div className="px-4 py-3 border-b border-[var(--dc-border)]">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      4-Fold Rolling Walk-Forward Stability (IS vs OOS)
-                    </h3>
-                  </div>
-                  <table className="w-full text-xs text-left font-mono tabular-nums">
-                    <thead className="bg-slate-100/80 dark:bg-[#151b26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
-                      <tr>
-                        <th className="py-2 px-4">Window</th>
-                        <th className="py-2 px-4">Phase</th>
-                        <th className="py-2 px-4 text-right">Trades</th>
-                        <th className="py-2 px-4 text-right">Win %</th>
-                        <th className="py-2 px-4 text-right">PF</th>
-                        <th className="py-2 px-4 text-right">Net PnL</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--dc-border)]">
-                      {walkForward.folds.map((f) => (
-                        <tr key={f.fold}>
-                          <td className="py-2 px-4 font-semibold">{f.fold}</td>
-                          <td className={`py-2 px-4 ${f.phase === 'Out-of-Sample' ? 'text-amber-400' : 'text-sky-400'}`}>
-                            {f.phase}
-                          </td>
-                          <td className="py-2 px-4 text-right">{f.trades}</td>
-                          <td className="py-2 px-4 text-right">{f.winRatePct}%</td>
-                          <td className="py-2 px-4 text-right">{f.profitFactor}</td>
-                          <td className={`py-2 px-4 text-right font-semibold ${f.netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                            {fmtSignedDollars(f.netPnl)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </section>
-
-                <section className="dc-panel overflow-hidden">
-                  <div className="px-4 py-3 border-b border-[var(--dc-border)]">
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                      GEX Positioning × Direction Edge Matrix
-                    </h3>
-                  </div>
-                  <table className="w-full text-xs text-left font-mono tabular-nums">
-                    <thead className="bg-slate-100/80 dark:bg-[#151b26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
-                      <tr>
-                        <th className="py-2 px-4">GEX Bucket</th>
-                        <th className="py-2 px-4 text-right">Trades</th>
-                        <th className="py-2 px-4 text-right">Win %</th>
-                        <th className="py-2 px-4 text-right">Net PnL</th>
-                        <th className="py-2 px-4 text-right">Contrib %</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--dc-border)]">
-                      {walkForward.gexBuckets.map((rg) => (
-                        <tr key={rg.label}>
-                          <td className="py-2 px-4 font-sans text-slate-200">{rg.label}</td>
-                          <td className="py-2 px-4 text-right">{rg.trades}</td>
-                          <td className="py-2 px-4 text-right">{rg.winRatePct}%</td>
-                          <td className={`py-2 px-4 text-right font-semibold ${rg.netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                            {fmtSignedDollars(rg.netPnl)}
-                          </td>
-                          <td className="py-2 px-4 text-right">{rg.returnContributionPct}%</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </section>
-              </div>
-
-              {/* Parameter Sensitivity Grid (SL x TP Stability Matrix for PineScript runs) */}
-              {activeRun.pineCode && (
-                <section className="dc-panel p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-100">
-                        SL × TP Parameter Sensitivity Heatmap ({activeRun.name})
-                      </h3>
-                      <p className="text-xs text-slate-400">
-                        Sweeps Stop Loss and Take Profit multipliers (0.75× to 1.50×) across loaded candles to verify edge robustness.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={!session || !session.candles.length}
-                      onClick={() => {
-                        if (!session || !activeRun.pineCode) return;
-                        const cells = runParameterSensitivityMatrix({
-                          symbol: activeRun.symbol,
-                          timeframe: activeRun.timeframe,
-                          startDate: session.start_date,
-                          endDate: session.end_date,
-                          candles: session.candles,
-                          greeksTimeline: session.greeks_timeline,
-                          pineCode: activeRun.pineCode,
-                          qty: orderQty,
-                          pointMultiplier: session.point_multiplier,
-                          initialCapital: activeRun.initialCapital,
-                          htfTimeframe: activeRun.htfTimeframe || 'none',
-                          stressConfig: activeRun.stressConfig || stressConfig,
-                          fillAssumption,
-                        });
-                        setSensitivityGrid({ runId: activeRun.id, cells });
-                      }}
-                      className="px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white text-xs font-semibold"
-                    >
-                      Run 4×4 Sensitivity Grid
-                    </button>
-                  </div>
-
-                  {sensitivityGrid && sensitivityGrid.runId === activeRun.id && (
-                    <div className="overflow-x-auto border border-[var(--dc-border)] rounded">
-                      <table className="w-full text-xs text-center font-mono tabular-nums">
-                        <thead className="bg-[#151b26] text-slate-400 border-b border-[var(--dc-border)]">
-                          <tr>
-                            <th className="py-2 px-3 text-left">SL \ TP Scale</th>
-                            {[0.75, 1.0, 1.25, 1.5].map((tpS) => (
-                              <th key={tpS} className="py-2 px-3">
-                                TP ×{tpS.toFixed(2)}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--dc-border)]">
-                          {[0.75, 1.0, 1.25, 1.5].map((slS) => (
-                            <tr key={slS}>
-                              <td className="py-2 px-3 text-left font-semibold text-slate-300">SL ×{slS.toFixed(2)}</td>
-                              {[0.75, 1.0, 1.25, 1.5].map((tpS) => {
-                                const cell = sensitivityGrid.cells.find((c) => c.slScale === slS && c.tpScale === tpS);
-                                const pos = (cell?.netPnl ?? 0) >= 0;
-                                return (
-                                  <td
-                                    key={tpS}
-                                    className={`py-2 px-3 ${
-                                      pos ? 'bg-emerald-500/10 text-emerald-300' : 'bg-rose-500/10 text-rose-300'
-                                    }`}
-                                  >
-                                    <div className="font-semibold">{cell ? fmtSignedDollars(cell.netPnl) : '—'}</div>
-                                    <div className="text-[10px] text-slate-400">
-                                      SR {cell?.sharpeRatio ?? 0} · {cell?.winRatePct ?? 0}%
-                                    </div>
-                                  </td>
-                                );
-                              })}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </section>
-              )}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

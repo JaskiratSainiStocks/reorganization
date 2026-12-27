@@ -38,10 +38,15 @@ export function loadSavedQuantPresets(): QuantPreset[] {
 }
 
 function parseSeries(value: string): number[] {
-  return value.split(/[\s,;]+/).map(Number).filter(Number.isFinite);
+  return value
+    .split(/[\s,;]+/)
+    .filter((part) => part.trim().length > 0)
+    .map(Number)
+    .filter(Number.isFinite);
 }
 
 function money(value: number): string {
+  if (!Number.isFinite(value)) return '—';
   return `${value < 0 ? '-' : ''}$${Math.abs(value).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 }
 
@@ -72,7 +77,8 @@ export function QuantWorkbench({
   const [toolSearch, setToolSearch] = useState('');
   const [toast, setToast] = useState('');
 
-  const options = snapshot?.chain_sample || [];
+  const currentSnapshot = snapshot?.active_symbol === symbol ? snapshot : null;
+  const options = currentSnapshot?.chain_sample || [];
   const selectedOption = options.find((row) => row.option_symbol === optionSymbol) || options[0] || null;
   const localRuns = useMemo(() => loadStoredBacktestRuns(), []);
   const runs = useMemo(() => {
@@ -83,14 +89,15 @@ export function QuantWorkbench({
   const run = runs.find((item) => item.id === runId) || runs[0] || null;
 
   const optionMetrics = useMemo(() => {
-    if (!selectedOption || !snapshot) return null;
-    const spot = snapshot.spots_by_symbol?.[symbol]?.price || snapshot.dealer_exposure.spot_used || snapshot.spots.NQ.price;
+    if (!selectedOption || !currentSnapshot) return null;
+    const spot = currentSnapshot.spots_by_symbol?.[symbol]?.price || currentSnapshot.dealer_exposure.spot_used || currentSnapshot.spots.NQ.price;
+    if (!(spot > 0) || !(selectedOption.strike > 0)) return null;
     const tau = yearsToExpiry(selectedOption.expiration);
-    const rate = snapshot.rates.rf_3m || 0.04;
-    const yieldRate = snapshot.rates.qqq_div_yield || 0;
+    const rate = currentSnapshot.rates.rf_3m || 0.04;
+    const yieldRate = currentSnapshot.rates.qqq_div_yield || 0;
     const rowIv = selectedOption.iv > 3 ? selectedOption.iv / 100 : selectedOption.iv;
     const solvedIv = solveBsmIv(selectedOption.mid, spot, selectedOption.strike, tau, selectedOption.right === 'C', rate, yieldRate);
-    const iv = rowIv > 0 ? rowIv : solvedIv;
+    const iv = rowIv > 0 ? rowIv : Number.isFinite(solvedIv) && solvedIv > 0 ? solvedIv : 0.25;
     const greeks = computeBsmGreeks(spot, selectedOption.strike, tau, iv, selectedOption.right === 'C', rate, yieldRate);
     const theo = blackScholesPrice(spot, selectedOption.strike, tau, iv, selectedOption.right === 'C', rate, yieldRate);
     const pair = options.find((row) => row.expiration === selectedOption.expiration && row.strike === selectedOption.strike && row.right !== selectedOption.right);
@@ -103,29 +110,39 @@ export function QuantWorkbench({
     const skew = pair ? (selectedOption.right === 'P' ? iv - pairedIv : pairedIv - iv) * 100 : null;
     const scenario = (greeks.delta * priceShock + 0.5 * greeks.gamma * priceShock * priceShock + greeks.vega * ivShock + greeks.theta) * quantity * 100;
     return { spot, tau, iv, solvedIv, rate, greeks, theo, parityResidual, skew, expectedMove: spot * iv * Math.sqrt(tau), scenario };
-  }, [ivShock, options, priceShock, quantity, selectedOption, snapshot, symbol]);
+  }, [currentSnapshot, ivShock, options, priceShock, quantity, selectedOption, symbol]);
 
   const stats = useMemo(() => {
     const xs = parseSeries(seriesX);
     const ys = parseSeries(seriesY);
-    const returns = returnsFromValues(xs);
-    const last = xs[xs.length - 1] || 0;
-    const mean = average(xs);
-    const deviation = sampleStdDev(xs);
+    const count = Math.min(xs.length, ys.length);
+    const pairedX = xs.slice(0, count);
+    const pairedY = ys.slice(0, count);
+    const last = pairedX[pairedX.length - 1];
+    const mean = average(pairedX);
+    const deviation = sampleStdDev(pairedX);
+    const returns = returnsFromValues(pairedX);
     const rollingReturns = returns.slice(-20);
-    const fit = linearRegression(xs, ys);
+    const fit = linearRegression(pairedX, pairedY);
     return {
-      count: Math.min(xs.length, ys.length),
+      count,
       mean,
       deviation,
-      zScore: deviation ? (last - mean) / deviation : 0,
+      zScore: deviation && last !== undefined ? (last - mean) / deviation : 0,
       annualizedVol: sampleStdDev(returns) * Math.sqrt(252) * 100,
       rollingVol: sampleStdDev(rollingReturns) * Math.sqrt(252) * 100,
-      cumulativeReturn: xs[0] > 0 ? ((last / xs[0]) - 1) * 100 : 0,
-      corr: correlation(xs, ys),
+      cumulativeReturn: pairedX.length > 1 && pairedX[0] > 0 && last !== undefined ? ((last / pairedX[0]) - 1) * 100 : 0,
+      corr: correlation(pairedX, pairedY),
       fit,
     };
   }, [seriesX, seriesY]);
+
+  const hasLiveExposure = Boolean(
+    currentSnapshot && (
+      currentSnapshot.gex_levels_top.length > 0 ||
+      (currentSnapshot.gex_surface?.length || 0) > 0
+    ),
+  );
 
   const tradeRisk = useMemo(() => run ? valueAtRiskAndExpectedShortfall(run.trades.map((trade) => trade.pnlDollars), 0.95) : null, [run]);
 
@@ -279,10 +296,10 @@ export function QuantWorkbench({
             <Metric label="Max drawdown" value={run ? `${run.maxDrawdownPct.toFixed(2)}%` : '—'} note={run?.name} />
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-            <Metric label="Live net GEX" value={snapshot ? money(snapshot.dealer_exposure.net_gex) : '—'} note="Current dealer gamma exposure" />
-            <Metric label="Live net DEX" value={snapshot ? money(snapshot.dealer_exposure.net_dex) : '—'} note="Current dealer delta exposure" />
-            <Metric label="Vanna net" value={snapshot?.greeks_profile ? snapshot.greeks_profile.vanna_net.toFixed(3) : '—'} />
-            <Metric label="Charm net" value={snapshot?.greeks_profile ? snapshot.greeks_profile.charm_net.toFixed(3) : '—'} />
+            <Metric label="Live net GEX" value={hasLiveExposure ? money(currentSnapshot!.dealer_exposure.net_gex) : '—'} note="Current dealer gamma exposure" />
+            <Metric label="Live net DEX" value={hasLiveExposure ? money(currentSnapshot!.dealer_exposure.net_dex) : '—'} note="Current dealer delta exposure" />
+            <Metric label="Vanna net" value={hasLiveExposure && currentSnapshot?.greeks_profile ? currentSnapshot.greeks_profile.vanna_net.toFixed(3) : '—'} />
+            <Metric label="Charm net" value={hasLiveExposure && currentSnapshot?.greeks_profile ? currentSnapshot.greeks_profile.charm_net.toFixed(3) : '—'} />
           </div>
           <p className="text-[10px] leading-relaxed text-slate-500">The option sensitivity is approximate: ΔP ≈ Δ·ΔS + ½Γ·(ΔS)² + Vega·ΔIV + Theta·Δt. Contract multiplier is 100. Futures positions and strategy-level portfolio aggregation are not inferred from option-chain rows.</p>
         </section>
@@ -292,9 +309,10 @@ export function QuantWorkbench({
         <section className="dc-panel p-4 space-y-4">
           <div><h3 className="text-xs font-semibold text-slate-200">Series statistics</h3><p className="mt-1 text-[10px] text-slate-500">Enter paired numeric series separated by commas. Regression estimates Y = intercept + slope × X.</p></div>
           <div className="grid gap-3 md:grid-cols-2"><label className="text-[10px] text-slate-500">Series X<textarea value={seriesX} onChange={(event) => setSeriesX(event.target.value)} className="mt-1 min-h-24 w-full rounded border border-[var(--dc-border)] bg-[#0d1118] p-2 font-mono text-xs text-slate-200" /></label><label className="text-[10px] text-slate-500">Series Y<textarea value={seriesY} onChange={(event) => setSeriesY(event.target.value)} className="mt-1 min-h-24 w-full rounded border border-[var(--dc-border)] bg-[#0d1118] p-2 font-mono text-xs text-slate-200" /></label></div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"><Metric label="Paired observations" value={`${stats.count}`} /><Metric label="Mean X" value={stats.mean.toFixed(4)} /><Metric label="Std dev X" value={stats.deviation.toFixed(4)} /><Metric label="Last X z-score" value={stats.zScore.toFixed(3)} /><Metric label="Annualized realized vol" value={`${stats.annualizedVol.toFixed(2)}%`} /><Metric label="Rolling 20-return vol" value={`${stats.rollingVol.toFixed(2)}%`} /></div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3"><Metric label="Series return" value={`${stats.cumulativeReturn.toFixed(2)}%`} /><Metric label="Correlation" value={stats.corr.toFixed(4)} /><Metric label="Observations" value={`${stats.count}`} /></div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3"><Metric label="OLS slope" value={stats.fit.slope.toFixed(5)} /><Metric label="OLS intercept" value={stats.fit.intercept.toFixed(5)} /><Metric label="R²" value={stats.fit.rSquared.toFixed(4)} /></div>
+          {stats.count < 2 && <p className="rounded border border-amber-500/30 bg-amber-500/5 p-2 text-[10px] text-amber-200">Enter at least two valid values in both series to calculate paired statistics.</p>}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"><Metric label="Paired observations" value={`${stats.count}`} /><Metric label="Mean X" value={stats.count ? stats.mean.toFixed(4) : '—'} /><Metric label="Std dev X" value={stats.count > 1 ? stats.deviation.toFixed(4) : '—'} /><Metric label="Last X z-score" value={stats.count > 1 ? stats.zScore.toFixed(3) : '—'} /><Metric label="Annualized realized vol" value={stats.count > 1 ? `${stats.annualizedVol.toFixed(2)}%` : '—'} /><Metric label="Rolling 20-return vol" value={stats.count > 1 ? `${stats.rollingVol.toFixed(2)}%` : '—'} /></div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3"><Metric label="Series return" value={stats.count > 1 ? `${stats.cumulativeReturn.toFixed(2)}%` : '—'} /><Metric label="Correlation" value={stats.count > 1 ? stats.corr.toFixed(4) : '—'} /><Metric label="Observations" value={`${stats.count}`} /></div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3"><Metric label="OLS slope" value={stats.count > 1 ? stats.fit.slope.toFixed(5) : '—'} /><Metric label="OLS intercept" value={stats.count > 1 ? stats.fit.intercept.toFixed(5) : '—'} /><Metric label="R²" value={stats.count > 1 ? stats.fit.rSquared.toFixed(4) : '—'} /></div>
         </section>
       )}
 

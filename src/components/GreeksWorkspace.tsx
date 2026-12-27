@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Activity, Pin, PinOff } from 'lucide-react';
+import { Activity, RefreshCw } from 'lucide-react';
 import {
   resolveActiveGexView,
   type ChartTimezone,
@@ -24,9 +24,8 @@ export interface GreeksWorkspaceProps {
   onGexFeedModeChange: (mode: GexFeedMode) => void;
   gexExpiry: GexExpiryFilter;
   onGexExpiryChange: (exp: GexExpiryFilter) => void;
-  pinnedStrikes: number[];
-  onTogglePinStrike: (strike: number) => void;
-  onClearPinnedStrikes: () => void;
+  onRefresh?: () => void;
+  refreshing?: boolean;
   cloudPrefs?: Record<string, unknown>;
   onCloudPrefsChange?: (prefs: Record<string, unknown>) => void;
 }
@@ -55,15 +54,13 @@ export function GreeksWorkspace({
   onGexFeedModeChange,
   gexExpiry,
   onGexExpiryChange,
-  pinnedStrikes,
-  onTogglePinStrike,
-  onClearPinnedStrikes,
+  onRefresh,
+  refreshing = false,
   cloudPrefs,
   onCloudPrefsChange,
 }: GreeksWorkspaceProps) {
   const [historicalGexReplay, setHistoricalGexReplay] = useState<HistoricalGexLookup | null>(null);
   const [show3dHeatmap, setShow3dHeatmap] = useState<boolean>(true);
-  const [showGammaMatrix, setShowGammaMatrix] = useState<boolean>(true);
   const [showGreekProfile, setShowGreekProfile] = useState<boolean>(true);
   const [showHistGex, setShowHistGex] = useState<boolean>(false);
   const [showBasisTracker, setShowBasisTracker] = useState<boolean>(true);
@@ -97,6 +94,8 @@ export function GreeksWorkspace({
   const activeFeedBadge = hasStrikeReplay ? 'HISTORICAL REPLAY' : correlatedGex.feedBadge;
 
   const gp = snapshot?.greeks_profile;
+  const hasMarketExposure = activeGexRows.length > 0 || activeGexSurface.length > 0;
+  const feedIssues = Object.entries(snapshot?.feed_health || {}).filter(([key, feed]) => feed.status !== 'ok' || (key.includes('cboe') && feed.records === 0));
   const isCustomFeedOrReplay = hasStrikeReplay || gexFeedMode === 'static';
 
   // Correlate higher-order Greek KPIs and expiry buckets directly with activeGexRows / activeGexSurface
@@ -123,77 +122,32 @@ export function GreeksWorkspace({
     let zeroDteGex: number | null = gp?.zero_dte_gex ?? null;
     let weeklyGex: number | null = gp?.weekly_gex ?? null;
     let monthlyGex: number | null = gp?.monthly_gex ?? null;
-    let byExpiry = gp?.by_expiry_stack || [];
-
     if (activeGexSurface.length > 0) {
-      let z0 = 0;
-      let wk = 0;
-      let mo = 0;
-      const map = new Map<number, { strike: number; nq_strike: number; dte0: number; weekly: number; monthly: number }>();
+      zeroDteGex = 0;
+      weeklyGex = 0;
+      monthlyGex = 0;
       for (const pt of activeGexSurface) {
-        const cur = map.get(pt.strike) || { strike: pt.strike, nq_strike: pt.nq_strike, dte0: 0, weekly: 0, monthly: 0 };
         if (pt.dte_days <= 1) {
-          z0 += pt.net_gex;
-          cur.dte0 += pt.net_gex;
+          zeroDteGex = (zeroDteGex ?? 0) + pt.net_gex;
         } else if (pt.dte_days <= 8) {
-          wk += pt.net_gex;
-          cur.weekly += pt.net_gex;
+          weeklyGex = (weeklyGex ?? 0) + pt.net_gex;
         } else {
-          mo += pt.net_gex;
-          cur.monthly += pt.net_gex;
+          monthlyGex = (monthlyGex ?? 0) + pt.net_gex;
         }
-        map.set(pt.strike, cur);
       }
-      zeroDteGex = z0;
-      weeklyGex = wk;
-      monthlyGex = mo;
-      byExpiry = [...map.values()].map((s) => ({
-        strike: s.strike,
-        nq_strike: s.nq_strike,
-        dte0_gex: Number(s.dte0.toFixed(2)),
-        weekly_gex: Number(s.weekly.toFixed(2)),
-        monthly_gex: Number(s.monthly.toFixed(2)),
-        total_gex: Number((s.dte0 + s.weekly + s.monthly).toFixed(2)),
-      }));
     } else if (isCustomFeedOrReplay) {
       zeroDteGex = null;
       weeklyGex = null;
       monthlyGex = null;
-      byExpiry = [];
     }
 
-    return { vannaNet, charmNet, speedNet, zeroDteGex, weeklyGex, monthlyGex, byExpiry };
+    return { vannaNet, charmNet, speedNet, zeroDteGex, weeklyGex, monthlyGex };
   }, [activeGexRows, activeGexSurface, isCustomFeedOrReplay, gp]);
 
-  const pressure = gp?.dealer_hedging_pressure ?? 0;
-  const pressureClamped = Math.max(-100, Math.min(100, pressure));
+  const pressure = hasMarketExposure && typeof gp?.dealer_hedging_pressure === 'number' ? gp.dealer_hedging_pressure : null;
+  const pressureClamped = pressure === null ? 0 : Math.max(-100, Math.min(100, pressure));
   const pressurePct = ((pressureClamped + 100) / 200) * 100;
 
-  const expiryStack = useMemo(() => {
-    const raw = derivedGreeks.byExpiry;
-    if (!raw.length) return [];
-    const sorted = [...raw].sort((a, b) => Math.abs(a.nq_strike - activeMappedSpot) - Math.abs(b.nq_strike - activeMappedSpot));
-    return sorted.slice(0, 18).sort((a, b) => b.nq_strike - a.nq_strike);
-  }, [derivedGreeks.byExpiry, activeMappedSpot]);
-
-  const maxStackTotal = useMemo(() => {
-    let m = 1;
-    for (const r of expiryStack) {
-      m = Math.max(m, Math.abs(r.dte0_gex), Math.abs(r.weekly_gex), Math.abs(r.monthly_gex), Math.abs(r.total_gex));
-    }
-    return m;
-  }, [expiryStack]);
-
-  const strikeGreeksRows = useMemo(() => {
-    if (!activeGexRows.length) return [];
-    const sorted =
-      activeMappedSpot > 0
-        ? [...activeGexRows].sort((a, b) => Math.abs(a.nq_strike - activeMappedSpot) - Math.abs(b.nq_strike - activeMappedSpot))
-        : [...activeGexRows];
-    return sorted.slice(0, 18).sort((a, b) => b.nq_strike - a.nq_strike);
-  }, [activeGexRows, activeMappedSpot]);
-
-  const pinnedSet = useMemo(() => new Set(pinnedStrikes.map((s) => Math.round(s * 100))), [pinnedStrikes]);
 
   return (
     <div className="space-y-4">
@@ -214,6 +168,15 @@ export function GreeksWorkspace({
         </div>
       )}
 
+      {(!hasMarketExposure || feedIssues.length > 0) && (
+        <section className="rounded border border-amber-500/30 bg-amber-500/5 px-3 py-2.5 text-[11px] text-slate-300">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>{!snapshot ? 'Waiting for a market snapshot.' : !hasMarketExposure ? 'Options and GEX data have not loaded. Missing values are shown as —.' : 'Some market data sources are unavailable.'}</span>
+            {feedIssues.length > 0 && <span className="text-slate-500">{feedIssues.map(([key, feed]) => `${key}: ${feed.detail}`).join(' · ')}</span>}
+          </div>
+        </section>
+      )}
+
       {/* Top Greeks KPI Strip + Dealer Hedging Pressure Gauge (#33, #34) */}
       <section className="dc-panel p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -224,12 +187,18 @@ export function GreeksWorkspace({
                 Institutional Greeks &amp; Dealer Exposure Surface ({symbol})
               </h2>
               <p className="text-[11px] text-slate-400">
-                Second-order dealer sensitivities (Vanna, Charm, Speed), multi-expiry Gamma matrix &amp; cross-proxy basis.
+                Second-order dealer sensitivities (Vanna, Charm, Speed), live exposure &amp; cross-proxy basis.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {onRefresh && (
+              <button type="button" onClick={onRefresh} disabled={refreshing} className="inline-flex items-center gap-1.5 rounded border border-[var(--dc-border)] px-2.5 py-1.5 text-[11px] text-slate-200 hover:border-violet-400 disabled:opacity-50">
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                {refreshing ? 'Refreshing…' : 'Refresh data'}
+              </button>
+            )}
             {!hasStrikeReplay && (
               <div className="flex items-center gap-0.5 p-0.5 dc-subpanel border border-[var(--dc-border)] rounded">
                 {(
@@ -284,14 +253,14 @@ export function GreeksWorkspace({
         {/* Second-Order Greeks Ribbon */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 border border-[var(--dc-border)] rounded overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[var(--dc-border)] bg-[#0b0e14]">
           {[
-            { label: 'Net Gamma (GEX)', val: fmtCompactMoney(activeNetGex), tone: (activeNetGex ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400' },
-            { label: 'Net Delta (DEX)', val: fmtCompactMoney(activeNetDex), tone: (activeNetDex ?? 0) >= 0 ? 'text-sky-400' : 'text-amber-400' },
-            { label: 'Net Vanna', val: fmtCompactMoney(derivedGreeks.vannaNet), tone: (derivedGreeks.vannaNet ?? 0) >= 0 ? 'text-cyan-300' : 'text-rose-300' },
-            { label: 'Net Charm / Day', val: fmtCompactMoney(derivedGreeks.charmNet), tone: (derivedGreeks.charmNet ?? 0) >= 0 ? 'text-violet-300' : 'text-orange-300' },
-            { label: 'Net Speed', val: fmtCompactMoney(derivedGreeks.speedNet), tone: (derivedGreeks.speedNet ?? 0) >= 0 ? 'text-teal-300' : 'text-pink-300' },
-            { label: '0DTE GEX', val: fmtCompactMoney(derivedGreeks.zeroDteGex), tone: (derivedGreeks.zeroDteGex ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300' },
-            { label: 'Weekly GEX', val: fmtCompactMoney(derivedGreeks.weeklyGex), tone: (derivedGreeks.weeklyGex ?? 0) >= 0 ? 'text-sky-300' : 'text-rose-300' },
-            { label: 'Monthly GEX', val: fmtCompactMoney(derivedGreeks.monthlyGex), tone: (derivedGreeks.monthlyGex ?? 0) >= 0 ? 'text-indigo-300' : 'text-rose-300' },
+            { label: 'Net Gamma (GEX)', val: fmtCompactMoney(hasMarketExposure ? activeNetGex : null), tone: (activeNetGex ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400' },
+            { label: 'Net Delta (DEX)', val: fmtCompactMoney(hasMarketExposure ? activeNetDex : null), tone: (activeNetDex ?? 0) >= 0 ? 'text-sky-400' : 'text-amber-400' },
+            { label: 'Net Vanna', val: fmtCompactMoney(hasMarketExposure ? derivedGreeks.vannaNet : null), tone: (derivedGreeks.vannaNet ?? 0) >= 0 ? 'text-cyan-300' : 'text-rose-300' },
+            { label: 'Net Charm / Day', val: fmtCompactMoney(hasMarketExposure ? derivedGreeks.charmNet : null), tone: (derivedGreeks.charmNet ?? 0) >= 0 ? 'text-violet-300' : 'text-orange-300' },
+            { label: 'Net Speed', val: fmtCompactMoney(hasMarketExposure ? derivedGreeks.speedNet : null), tone: (derivedGreeks.speedNet ?? 0) >= 0 ? 'text-teal-300' : 'text-pink-300' },
+            { label: '0DTE GEX', val: fmtCompactMoney(hasMarketExposure ? derivedGreeks.zeroDteGex : null), tone: (derivedGreeks.zeroDteGex ?? 0) >= 0 ? 'text-emerald-300' : 'text-rose-300' },
+            { label: 'Weekly GEX', val: fmtCompactMoney(hasMarketExposure ? derivedGreeks.weeklyGex : null), tone: (derivedGreeks.weeklyGex ?? 0) >= 0 ? 'text-sky-300' : 'text-rose-300' },
+            { label: 'Monthly GEX', val: fmtCompactMoney(hasMarketExposure ? derivedGreeks.monthlyGex : null), tone: (derivedGreeks.monthlyGex ?? 0) >= 0 ? 'text-indigo-300' : 'text-rose-300' },
           ].map((k) => (
             <div key={k.label} className="px-3 py-2.5 min-w-0">
               <div className="text-[10px] uppercase tracking-wider text-slate-500 truncate">{k.label}</div>
@@ -314,8 +283,7 @@ export function GreeksWorkspace({
                       : 'text-amber-300'
                 }`}
               >
-                {pressureClamped >= 0 ? '+' : ''}
-                {pressureClamped.toFixed(1)} · {gp?.dealer_hedging_regime || 'Balanced Regime'}
+                {pressure === null ? '— · Waiting for Greek feed' : `${pressureClamped >= 0 ? '+' : ''}${pressureClamped.toFixed(1)} · ${gp?.dealer_hedging_regime || 'Balanced Regime'}`}
               </span>
             </div>
             <div className="relative h-2.5 rounded bg-[#141a25] overflow-hidden border border-[#1e2736]">
@@ -324,7 +292,7 @@ export function GreeksWorkspace({
               />
               <div
                 className="absolute top-0 bottom-0 w-1.5 bg-white shadow"
-                style={{ left: `calc(${pressurePct.toFixed(1)}% - 3px)` }}
+                style={{ left: `calc(${pressurePct.toFixed(1)}% - 3px)`, opacity: pressure === null ? 0.35 : 1 }}
               />
             </div>
             <div className="flex justify-between text-[10px] font-mono text-slate-500">
@@ -337,7 +305,6 @@ export function GreeksWorkspace({
           <div className="lg:col-span-7 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               {[
-                { label: 'Multi-Expiry Matrix', active: showGammaMatrix, toggle: () => setShowGammaMatrix((v) => !v) },
                 { label: '3D GEX Heatmap', active: show3dHeatmap, toggle: () => setShow3dHeatmap((v) => !v) },
                 { label: 'GEX · DEX Clouds', active: showGreekProfile, toggle: () => setShowGreekProfile((v) => !v) },
                 { label: 'Cross-Proxy Basis', active: showBasisTracker, toggle: () => setShowBasisTracker((v) => !v) },
@@ -359,161 +326,9 @@ export function GreeksWorkspace({
                 </button>
               ))}
             </div>
-            {pinnedStrikes.length > 0 && (
-              <button
-                type="button"
-                onClick={onClearPinnedStrikes}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded border border-amber-500/40 bg-amber-500/10 text-amber-300 text-[11px] font-mono hover:bg-amber-500/20"
-              >
-                <PinOff className="w-3 h-3" />
-                <span>Clear {pinnedStrikes.length} Pinned</span>
-              </button>
-            )}
           </div>
         </div>
       </section>
-
-      {/* #40 Multi-Expiry Net Gamma Matrix (Click-to-Pin Strikes) & #34 0DTE/Weekly/Monthly Stack */}
-      {showGammaMatrix && (
-        <section className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-          <div className="xl:col-span-7 dc-panel p-4 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-100">
-                  Multi-Expiry Gamma Matrix (Click Strike to Pin on Chart)
-                </h3>
-                <p className="text-[11px] text-slate-400">
-                  0DTE, Weekly, and Monthly net GEX per strike near spot {fmtPrice(activeMappedSpot)}. Pinned strikes plot directly on Real-Time &amp; Multi-Screen charts.
-                </p>
-              </div>
-              <span className="text-[11px] font-mono text-amber-300">
-                {pinnedStrikes.length} pinned
-              </span>
-            </div>
-
-            {expiryStack.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-500">
-                Waiting for multi-expiry options chain breakdown...
-              </div>
-            ) : (
-              <div className="overflow-x-auto max-h-80 overflow-y-auto border border-[var(--dc-border)] rounded">
-                <table className="w-full text-[11px] font-mono tabular-nums text-left border-collapse">
-                  <thead className="bg-[#121722] text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
-                    <tr>
-                      <th className="py-1.5 px-2.5">Pin</th>
-                      <th className="py-1.5 px-2.5 text-right">{symbol} Strike</th>
-                      <th className="py-1.5 px-2.5 text-right">0DTE GEX</th>
-                      <th className="py-1.5 px-2.5 text-right">Weekly GEX</th>
-                      <th className="py-1.5 px-2.5 text-right">Monthly GEX</th>
-                      <th className="py-1.5 px-2.5 text-right">Net Total</th>
-                      <th className="py-1.5 px-2.5">Stack Profile</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#1a2232]">
-                    {expiryStack.map((row) => {
-                      const isPinned = pinnedSet.has(Math.round(row.nq_strike * 100));
-                      const isSpotNear =
-                        activeMappedSpot > 0 && Math.abs(row.nq_strike - activeMappedSpot) <= Math.max(activeMappedSpot * 0.002, 5);
-                      const d0W = (Math.abs(row.dte0_gex) / maxStackTotal) * 100;
-                      const wkW = (Math.abs(row.weekly_gex) / maxStackTotal) * 100;
-                      const moW = (Math.abs(row.monthly_gex) / maxStackTotal) * 100;
-                      return (
-                        <tr
-                          key={row.nq_strike}
-                          onClick={() => onTogglePinStrike(row.nq_strike)}
-                          className={`cursor-pointer transition-colors ${
-                            isPinned
-                              ? 'bg-amber-500/15 hover:bg-amber-500/20'
-                              : isSpotNear
-                                ? 'bg-sky-500/10 hover:bg-sky-500/15'
-                                : 'hover:bg-[#141a25]'
-                          }`}
-                        >
-                          <td className="py-1.5 px-2.5">
-                            <Pin className={`w-3.5 h-3.5 ${isPinned ? 'text-amber-300' : 'text-slate-600'}`} />
-                          </td>
-                          <td className="py-1.5 px-2.5 text-right font-semibold text-slate-100">
-                            {fmtPrice(row.nq_strike)}
-                          </td>
-                          <td className={`py-1.5 px-2.5 text-right ${row.dte0_gex >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                            {fmtCompactMoney(row.dte0_gex)}
-                          </td>
-                          <td className={`py-1.5 px-2.5 text-right ${row.weekly_gex >= 0 ? 'text-sky-400' : 'text-rose-400'}`}>
-                            {fmtCompactMoney(row.weekly_gex)}
-                          </td>
-                          <td className={`py-1.5 px-2.5 text-right ${row.monthly_gex >= 0 ? 'text-indigo-400' : 'text-rose-400'}`}>
-                            {fmtCompactMoney(row.monthly_gex)}
-                          </td>
-                          <td className={`py-1.5 px-2.5 text-right font-semibold ${row.total_gex >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
-                            {fmtCompactMoney(row.total_gex)}
-                          </td>
-                          <td className="py-1.5 px-2.5 w-28">
-                            <div className="flex flex-col gap-0.5">
-                              <div className="h-1 bg-emerald-400/80 rounded-r" style={{ width: `${Math.min(100, d0W)}%` }} />
-                              <div className="h-1 bg-sky-400/80 rounded-r" style={{ width: `${Math.min(100, wkW)}%` }} />
-                              <div className="h-1 bg-indigo-400/80 rounded-r" style={{ width: `${Math.min(100, moW)}%` }} />
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
-          {/* #33 Per-Strike Vanna / Charm / Speed / Delta Sensitivity Table */}
-          <div className="xl:col-span-5 dc-panel p-4 space-y-2.5">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-100">Per-Strike Higher-Order Greeks</h3>
-              <p className="text-[11px] text-slate-400">
-                Vanna (IV sensitivity), Charm (time-decay delta bleed), Speed (dGamma/dSpot), and Net DEX near spot.
-              </p>
-            </div>
-            {strikeGreeksRows.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-500">Waiting for strike Greeks rows...</div>
-            ) : (
-              <div className="overflow-x-auto max-h-80 overflow-y-auto border border-[var(--dc-border)] rounded">
-                <table className="w-full text-[11px] font-mono tabular-nums text-left border-collapse">
-                  <thead className="bg-[#121722] text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
-                    <tr>
-                      <th className="py-1.5 px-2.5 text-right">Strike</th>
-                      <th className="py-1.5 px-2.5 text-right">DEX</th>
-                      <th className="py-1.5 px-2.5 text-right">Vanna</th>
-                      <th className="py-1.5 px-2.5 text-right">Charm</th>
-                      <th className="py-1.5 px-2.5 text-right">Speed</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#1a2232]">
-                    {strikeGreeksRows.map((r) => (
-                      <tr
-                        key={r.nq_strike}
-                        onClick={() => onTogglePinStrike(r.nq_strike)}
-                        className="cursor-pointer hover:bg-[#141a25]"
-                      >
-                        <td className="py-1.5 px-2.5 text-right font-semibold text-slate-100">{fmtPrice(r.nq_strike)}</td>
-                        <td className={`py-1.5 px-2.5 text-right ${r.dex >= 0 ? 'text-sky-400' : 'text-amber-400'}`}>
-                          {fmtCompactMoney(r.dex)}
-                        </td>
-                        <td className={`py-1.5 px-2.5 text-right ${(r.vanna ?? 0) >= 0 ? 'text-cyan-300' : 'text-rose-300'}`}>
-                          {fmtCompactMoney(r.vanna ?? 0)}
-                        </td>
-                        <td className={`py-1.5 px-2.5 text-right ${(r.charm ?? 0) >= 0 ? 'text-violet-300' : 'text-orange-300'}`}>
-                          {fmtCompactMoney(r.charm ?? 0)}
-                        </td>
-                        <td className={`py-1.5 px-2.5 text-right ${(r.speed ?? 0) >= 0 ? 'text-teal-300' : 'text-pink-300'}`}>
-                          {fmtCompactMoney(r.speed ?? 0)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
 
       {/* #41 Cross-Proxy Basis Tracker */}
       {showBasisTracker && (

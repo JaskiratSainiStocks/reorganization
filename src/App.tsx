@@ -1802,9 +1802,8 @@ function DeepGexTerminalApp() {
             onGexFeedModeChange={setGexFeedMode}
             gexExpiry={gexExpiry}
             onGexExpiryChange={setGexExpiry}
-            pinnedStrikes={pinnedGammaStrikesBySym[selectedSymbol] || EMPTY_ARRAY}
-            onTogglePinStrike={handleTogglePinGammaStrike}
-            onClearPinnedStrikes={handleClearPinnedGammaStrikes}
+            onRefresh={() => { void fetchSnapshot(true); }}
+            refreshing={manualLoading}
             cloudPrefs={cloudPrefs}
             onCloudPrefsChange={handleCloudPrefsChange}
           />

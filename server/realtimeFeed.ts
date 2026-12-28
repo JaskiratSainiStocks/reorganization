@@ -38,6 +38,7 @@ import {
   loadAlpacaOrderflow1mBarsInRange,
   loadAlpacaOrderflowTicksInRange,
 } from './alpacaOrderflow.ts';
+import { finalizePreviousLiquidityDay, saveLiquidityDepthSample } from './liquidityHistory.ts';
 
 export const SUPPORTED_TIMEFRAMES: OrderflowTimeframe[] = [
   '1s',
@@ -172,6 +173,8 @@ export class HyperliquidInstrumentFeed {
   private fullDomBids: { price: number; size: number }[] = [];
   private fullDomAsks: { price: number; size: number }[] = [];
   private depthHistory: DepthHistoryFrame[] = [];
+  private lastPersistedDepthSnapshotMs = 0;
+  private lastPersistedDepthDate = '';
   private lastDepthSnapshotMs = 0;
   private icebergStreakByKey = new Map<string, { count: number; lastTs: number }>();
   private trackedRestingWalls = new Map<string, { price: number; side: 'BID' | 'ASK'; size: number; ts: number }>();
@@ -1551,13 +1554,35 @@ export class HyperliquidInstrumentFeed {
     // Record cumulative L2 depth snapshot every >= 2.5s for historical liquidity heatmap
     if (now - this.lastDepthSnapshotMs >= 2500 && (mergedBids.length > 0 || mergedAsks.length > 0)) {
       this.lastDepthSnapshotMs = now;
-      this.depthHistory.push({
+      const source = this.isBinancePrimary
+        ? 'Binance Spot L2'
+        : this.isCmePrimary && this.hasActiveExternalCmeBridge()
+          ? 'NinjaTrader CME L2'
+          : this.isCmePrimary
+            ? 'Hyperliquid proxy L2, CME-price aligned'
+            : 'Hyperliquid L2';
+      const frame: DepthHistoryFrame = {
         t: now,
+        source,
         bids: mergedBids.slice(0, 80).map((b) => [Number(b.price.toFixed(4)), Number(b.size.toFixed(3))]),
         asks: mergedAsks.slice(0, 80).map((a) => [Number(a.price.toFixed(4)), Number(a.size.toFixed(3))]),
-      });
+      };
+      this.depthHistory.push(frame);
       if (this.depthHistory.length > 480) {
         this.depthHistory.splice(0, this.depthHistory.length - 480);
+      }
+
+      // Keep a disk-backed one-minute sample for manual replay. Raw L2 is deliberately
+      // sampled more sparsely than the live chart to keep an all-local archive practical.
+      const isRealTargetBook = source === 'Binance Spot L2' || source === 'NinjaTrader CME L2';
+      if (isRealTargetBook && now - this.lastPersistedDepthSnapshotMs >= 60_000) {
+        this.lastPersistedDepthSnapshotMs = now;
+        const date = new Date(now).toISOString().slice(0, 10);
+        if (!this.lastPersistedDepthDate || date !== this.lastPersistedDepthDate) {
+          finalizePreviousLiquidityDay(resolveTickerFromCoinKey(this.coin), date);
+        }
+        this.lastPersistedDepthDate = date;
+        saveLiquidityDepthSample(resolveTickerFromCoinKey(this.coin), frame, source);
       }
     }
   }
@@ -4260,3 +4285,4 @@ class CmeFeedAdapterRegistry {
 }
 
 export const cmeAdapterManager = new CmeFeedAdapterRegistry();
+

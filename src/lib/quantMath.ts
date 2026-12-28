@@ -64,6 +64,7 @@ export interface DepthHistoryFrame {
   t: number;
   bids: Array<[number, number]>;
   asks: Array<[number, number]>;
+  source?: string;
 }
 
 export interface GexStrikeRow {
@@ -1282,5 +1283,6 @@ export function computeStrikeGexAndDexAccuracyPct(
     dexReason: `DEX OI ${totalOi.toLocaleString()} · Δ convergence · ${(distPct * 100).toFixed(1)}% from spot`,
   };
 }
+
 
 

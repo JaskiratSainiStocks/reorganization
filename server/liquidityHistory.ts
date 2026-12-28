@@ -68,15 +68,71 @@ export function getLiquidityHistoryCoverage(symbol: string): LiquidityHistoryCov
   const normalized = sanitizeToken(symbol);
   const dir = getSymbolDir(normalized);
   const dates = new Set<string>();
+  const framesByDate = new Map<string, SavedLiquidityDepthFrame[]>();
   if (fs.existsSync(dir)) {
     for (const name of fs.readdirSync(dir)) {
       const match = new RegExp(`^${normalized}_depth_(\\d{4}-\\d{2}-\\d{2})\\.jsonl(?:\\.gz)?$`).exec(name);
-      if (match) dates.add(match[1]);
+      if (!match) continue;
+      dates.add(match[1]);
+      framesByDate.set(match[1], readDay(normalized, match[1], 100_000));
+    }
+  }
+
+  // DOM exports are saved separately from the normalized LiquidityHistory archive.
+  // Include their dates too, preferring the larger frame set if both formats exist.
+  const domDir = path.join(DATA_ROOT, 'DOM', normalized);
+  if (fs.existsSync(domDir)) {
+    for (const name of fs.readdirSync(domDir)) {
+      const match = new RegExp(`^${normalized}_dom_depth_(\\d{4}-\\d{2}-\\d{2})\\.(json|json\\.gz|csv)$`, 'i').exec(name);
+      if (!match) continue;
+      const date = match[1];
+      if (!isDate(date)) continue;
+      dates.add(date);
+      if (match[2].toLowerCase() === 'csv') {
+        if (!framesByDate.has(date)) framesByDate.set(date, []);
+        continue;
+      }
+      try {
+        const fullPath = path.join(domDir, name);
+        const raw = name.toLowerCase().endsWith('.gz')
+          ? zlib.gunzipSync(fs.readFileSync(fullPath)).toString('utf8')
+          : fs.readFileSync(fullPath, 'utf8');
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        const history = Array.isArray(parsed.history_frames) ? parsed.history_frames : null;
+        const domFrames: SavedLiquidityDepthFrame[] = (history || [parsed]).flatMap((entry) => {
+          if (!entry || typeof entry !== 'object') return [];
+          const candidate = entry as Record<string, unknown>;
+          const toLevels = (rows: unknown): Array<[number, number]> => Array.isArray(rows)
+            ? rows.flatMap((row) => {
+                if (Array.isArray(row) && Number.isFinite(Number(row[0])) && Number.isFinite(Number(row[1]))) {
+                  return [[Number(row[0]), Number(row[1])]];
+                }
+                if (row && typeof row === 'object') {
+                  const level = row as Record<string, unknown>;
+                  const price = Number(level.price);
+                  const size = Number(level.size ?? level.quantity ?? level.qty);
+                  if (Number.isFinite(price) && Number.isFinite(size)) return [[price, size]];
+                }
+                return [];
+              })
+            : [];
+          const bids = toLevels(candidate.bids);
+          const asks = toLevels(candidate.asks);
+          const timestamp = Number(candidate.t ?? candidate.timestamp_ms ?? candidate.ts ?? Date.parse(`${date}T12:00:00Z`));
+          if (!Number.isFinite(timestamp) || (!bids.length && !asks.length)) return [];
+          return [{ t: timestamp, bids, asks, source: typeof candidate.source === 'string' ? candidate.source : 'archive-source-unrecorded' }];
+        });
+        const existing = framesByDate.get(date) || [];
+        if (domFrames.length > existing.length) framesByDate.set(date, domFrames);
+        else if (!existing.length && !domFrames.length) framesByDate.set(date, []);
+      } catch {
+        // Ignore malformed exports; the dated filename still records that an export exists.
+      }
     }
   }
 
   const sortedDays = [...dates].sort();
-  const frames = sortedDays.flatMap((date) => readDay(normalized, date, 100_000));
+  const frames = sortedDays.flatMap((date) => framesByDate.get(date) || []);
   const verifiedFrameCount = frames.filter((frame) =>
     frame.source === 'Binance Spot L2' || frame.source === 'NinjaTrader CME L2',
   ).length;

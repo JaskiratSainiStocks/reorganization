@@ -93,7 +93,7 @@ import {
 } from './server/dataPaths.ts';
 import { buildZipBufferFromFiles, collectFilesForZip } from './server/zipBuilder.ts';
 import { getMarketNews } from './server/newsScanner.ts';
-import { loadLiquidityDepthHistory } from './server/liquidityHistory.ts';
+import { getLiquidityHistoryCoverage, loadLiquidityDepthHistory } from './server/liquidityHistory.ts';
 
 ensureDataDirs();
 migrateLegacyStateToData();
@@ -4162,7 +4162,16 @@ async function startServer() {
         }
       }
       const avail = await getBacktestAvailability(spec, [...cachedDays].sort());
-      return res.json(avail);
+      const liquidity = getLiquidityHistoryCoverage(spec.id);
+      return res.json({
+        ...avail,
+        liquidity_days: liquidity.days,
+        liquidity_frame_count: liquidity.frame_count,
+        liquidity_verified_frame_count: liquidity.verified_frame_count,
+        liquidity_earliest_date: liquidity.earliest_date,
+        liquidity_latest_date: liquidity.latest_date,
+        liquidity_source_note: liquidity.source_note,
+      });
     } catch (err) {
       return res.status(500).json({ error: err instanceof Error ? err.message : 'Backtest availability check failed' });
     }

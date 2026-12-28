@@ -101,6 +101,13 @@ function loadPineVersions(): PineVersionSnapshot[] {
   }
 }
 
+function pickAvailableCandleDay(requested: string, days: string[], side: 'start' | 'end'): string {
+  if (!days.length) return '';
+  if (days.includes(requested)) return requested;
+  if (side === 'start') return days.find((day) => day >= requested) || days[days.length - 1];
+  return [...days].reverse().find((day) => day <= requested) || days[0];
+}
+
 function computeLineDiff(oldCode: string, newCode: string): Array<{ kind: 'same' | 'add' | 'del'; text: string }> {
   const a = oldCode.split(/\r?\n/);
   const b = newCode.split(/\r?\n/);
@@ -725,10 +732,7 @@ export function BacktestingWorkspace({
       .then((avail) => {
         if (cancelled) return;
         setAvailability(avail);
-        const days = avail.available_days;
-        const tfWin = avail.timeframes.find((w) => w.timeframe === timeframe) || avail.timeframes[2];
-        const minDay = tfWin?.earliest_date || avail.earliest_date || '';
-        const scopedDays = days.filter((d) => (!minDay || d >= minDay) && (!avail.latest_date || d <= avail.latest_date));
+        const scopedDays = avail.candle_days ?? avail.available_days;
         const end = scopedDays[scopedDays.length - 1] || avail.latest_date || '';
         const startIdx = Math.max(0, scopedDays.length - 10);
         const start = scopedDays[startIdx] || end;
@@ -749,11 +753,8 @@ export function BacktestingWorkspace({
 
   const scopedAvailableDays = useMemo(() => {
     if (!availability) return [] as string[];
-    const tfWin = availability.timeframes.find((t) => t.timeframe === timeframe);
-    const minD = tfWin?.earliest_date || availability.earliest_date;
-    const maxD = tfWin?.latest_date || availability.latest_date;
-    return availability.available_days.filter((d) => (!minD || d >= minD) && (!maxD || d <= maxD));
-  }, [availability, timeframe]);
+    return availability.candle_days ?? availability.available_days;
+  }, [availability]);
 
   useEffect(() => {
     if (!scopedAvailableDays.length) return;
@@ -816,12 +817,7 @@ export function BacktestingWorkspace({
       setIsPlaying(false);
       if (!session || !startDate || !endDate) return;
 
-      const tfWin = availability?.timeframes.find((t) => t.timeframe === newTf);
-      const minD = tfWin?.earliest_date || availability?.earliest_date || '';
-      const maxD = tfWin?.latest_date || availability?.latest_date || '';
-      const tfScopedDays = availability
-        ? availability.available_days.filter((d) => (!minD || d >= minD) && (!maxD || d <= maxD))
-        : [];
+      const tfScopedDays = availability?.candle_days ?? availability?.available_days ?? [];
       let effStart = startDate <= endDate ? startDate : endDate;
       let effEnd = startDate <= endDate ? endDate : startDate;
       if (tfScopedDays.length > 0) {
@@ -2182,7 +2178,7 @@ export function BacktestingWorkspace({
                     Historical Date Range &amp; GEX / Greeks Replay ({symbol})
                   </h2>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Verified trading days available ({scopedAvailableDays[0] || '—'} → {scopedAvailableDays[scopedAvailableDays.length - 1] || '—'}).
+                    Candle days available ({scopedAvailableDays[0] || '—'} → {scopedAvailableDays[scopedAvailableDays.length - 1] || '—'}). Dates work even when orderflow is unavailable.
                   </p>
                 </div>
               </div>
@@ -2264,7 +2260,7 @@ export function BacktestingWorkspace({
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 text-[11px] font-mono tabular-nums">
                       <div className="dc-subpanel px-2.5 py-1.5 rounded border border-sky-500/25">
                         <div className="text-[10px] text-sky-400 font-sans font-semibold">
-                          {availability?.iv_index_days ? `Greeks + ${symbol === 'GC' ? 'GVZ' : 'DVOL'}` : 'Greeks / GEX Days'}
+                          {availability?.iv_index_days ? (symbol === 'GC' ? 'GLD Greeks + GVZ' : 'Greeks + DVOL') : 'Greeks / GEX Days'}
                         </div>
                         <div className="text-sm font-bold text-slate-100">
                           {(availability?.iv_index_days
@@ -2300,6 +2296,14 @@ export function BacktestingWorkspace({
                         <div className="text-[9px] text-slate-400" title={availability?.liquidity_source_note}>
                           {availability?.liquidity_frame_count ?? 0} frames · {availability?.liquidity_earliest_date || '—'} → {availability?.liquidity_latest_date || '—'} · {(availability?.liquidity_verified_frame_count ?? 0) < (availability?.liquidity_frame_count ?? 0) ? 'source unknown' : 'source recorded'}
                         </div>
+                        {!!availability?.liquidity_days?.length && (
+                          <details className="mt-1.5 text-[9px] text-violet-200">
+                            <summary className="cursor-pointer">Show exact dates ({availability.liquidity_days.length})</summary>
+                            <div className="mt-1 max-h-24 overflow-y-auto break-words text-slate-300">
+                              {availability.liquidity_days.join(' · ')}
+                            </div>
+                          </details>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2309,59 +2313,32 @@ export function BacktestingWorkspace({
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                       <label className="flex flex-col gap-1">
                         <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">2. Start Day</span>
-                        <select
+                        <input
+                          type="date"
                           value={startDate}
-                          onChange={(e) => setStartDate(e.target.value)}
+                          min={scopedAvailableDays[0]}
+                          max={scopedAvailableDays[scopedAvailableDays.length - 1]}
+                          onChange={(e) => setStartDate(pickAvailableCandleDay(e.target.value, scopedAvailableDays, 'start'))}
                           disabled={availLoading || !scopedAvailableDays.length}
                           className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] font-mono text-slate-900 dark:text-slate-100"
-                        >
-                          {scopedAvailableDays
-                            .slice(-800)
-                            .reverse()
-                            .map((d) => {
-                              const tag = availability?.vault_days.includes(d)
-                                ? ' ★ Vault'
-                                : ofSet.has(d)
-                                  ? ' Orderflow'
-                                  : greeksSet.has(d)
-                                    ? ' GEX'
-                                    : '';
-                              return (
-                                <option key={d} value={d}>
-                                  {d}{tag}
-                                </option>
-                              );
-                            })}
-                        </select>
+                        />
                       </label>
 
                       <label className="flex flex-col gap-1">
                         <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">End Day</span>
-                        <select
+                        <input
+                          type="date"
                           value={endDate}
-                          onChange={(e) => setEndDate(e.target.value)}
+                          min={scopedAvailableDays[0]}
+                          max={scopedAvailableDays[scopedAvailableDays.length - 1]}
+                          onChange={(e) => setEndDate(pickAvailableCandleDay(e.target.value, scopedAvailableDays, 'end'))}
                           disabled={availLoading || !scopedAvailableDays.length}
                           className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] font-mono text-slate-900 dark:text-slate-100"
-                        >
-                          {scopedAvailableDays
-                            .slice(-800)
-                            .reverse()
-                            .map((d) => {
-                              const tag = availability?.vault_days.includes(d)
-                                ? ' ★ Vault'
-                                : ofSet.has(d)
-                                  ? ' Orderflow'
-                                  : greeksSet.has(d)
-                                    ? ' GEX'
-                                    : '';
-                              return (
-                                <option key={d} value={d}>
-                                  {d}{tag}
-                                </option>
-                              );
-                            })}
-                        </select>
+                        />
                       </label>
+                      <div className="sm:col-span-3 text-[10px] text-slate-500">
+                        Date selection uses candle history. If you choose a day without candles, it moves to the nearest available candle day.
+                      </div>
 
                       <label className="flex flex-col gap-1">
                         <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Timeframe</span>
@@ -3261,8 +3238,8 @@ export function BacktestingWorkspace({
                           setAutoStartDate(e.target.value);
                           setAutoError('');
                         }}
-                        min={availability?.earliest_date || undefined}
-                        max={availability?.latest_date || undefined}
+                        min={availability?.candle_days?.[0] || availability?.earliest_date || undefined}
+                        max={availability?.candle_days?.[availability.candle_days.length - 1] || availability?.latest_date || undefined}
                         className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-[#111722] text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
                       />
                     </label>
@@ -3278,14 +3255,14 @@ export function BacktestingWorkspace({
                           setAutoEndDate(e.target.value);
                           setAutoError('');
                         }}
-                        min={autoStartDate || availability?.earliest_date || undefined}
-                        max={availability?.latest_date || undefined}
+                        min={autoStartDate || availability?.candle_days?.[0] || availability?.earliest_date || undefined}
+                        max={availability?.candle_days?.[availability.candle_days.length - 1] || availability?.latest_date || undefined}
                         className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-[#111722] text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
                       />
                     </label>
-                    {availability?.earliest_date && availability?.latest_date && (
+                    {(availability?.candle_days?.length || availability?.earliest_date) && (availability?.candle_days?.length || availability?.latest_date) && (
                       <div className="text-[10.5px] font-mono text-slate-400 pb-1.5">
-                        Available: {availability.earliest_date} → {availability.latest_date}
+                        Candle data: {availability?.candle_days?.[0] || availability?.earliest_date} → {availability?.candle_days?.[availability.candle_days.length - 1] || availability?.latest_date}
                       </div>
                     )}
                   </div>
@@ -4410,3 +4387,4 @@ export function BacktestingWorkspace({
     </div>
   );
 }
+

@@ -35,6 +35,7 @@ const CATEGORY_TABS: Array<{ id: string; label: string; folder?: string }> = [
   { id: 'GEX', label: 'GEX & DEX', folder: 'GEX' },
   { id: 'Candles', label: 'Candles & Footprint', folder: 'Candles' },
   { id: 'DOM', label: 'DOM', folder: 'DOM' },
+  { id: 'LiquidityHistory', label: 'Liquidity', folder: 'LiquidityHistory' },
   { id: 'Spot_Daily', label: 'Spot & Vol', folder: 'Spot_Daily' },
   { id: 'Backtests', label: 'Backtests', folder: 'Backtests' },
 ];
@@ -507,3 +508,4 @@ export const DataFilesPanel: React.FC = () => {
     </div>
   );
 };
+

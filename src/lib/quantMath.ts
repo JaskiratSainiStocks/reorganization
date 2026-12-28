@@ -500,6 +500,12 @@ export interface BacktestAvailabilityResponse {
   footprint_earliest_date?: string | null;
   footprint_latest_date?: string | null;
   footprint_sources?: string | null;
+  liquidity_days?: string[];
+  liquidity_frame_count?: number;
+  liquidity_verified_frame_count?: number;
+  liquidity_earliest_date?: string | null;
+  liquidity_latest_date?: string | null;
+  liquidity_source_note?: string;
 }
 
 export interface BacktestDataSummary {

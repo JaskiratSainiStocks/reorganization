@@ -4401,3 +4401,4 @@ export function BacktestingWorkspace({
     </div>
   );
 }
+

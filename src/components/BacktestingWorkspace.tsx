@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 54041)
+Total output lines: 4413
+
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -2261,7 +2264,7 @@ export function BacktestingWorkspace({
                       </select>
                     </label>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-mono tabular-nums">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 text-[11px] font-mono tabular-nums">
                       <div className="dc-subpanel px-2.5 py-1.5 rounded border border-sky-500/25">
                         <div className="text-[10px] text-sky-400 font-sans font-semibold">
                           {availability?.iv_index_days ? `Greeks + ${symbol === 'GC' ? 'GVZ' : 'DVOL'}` : 'Greeks / GEX Days'}
@@ -2290,6 +2293,15 @@ export function BacktestingWorkspace({
                         </div>
                         <div className="text-[9px] text-slate-400">
                           {(availability?.footprint_cached_days ?? 0).toLocaleString()}d cached · from {availability?.footprint_earliest_date || availability?.orderflow_earliest_date || orderflowDays[0] || '—'}
+                        </div>
+                      </div>
+                      <div className="dc-subpanel px-2.5 py-1.5 rounded border border-violet-400/30">
+                        <div className="text-[10px] text-violet-300 font-sans font-semibold">Liquidity Snapshots</div>
+                        <div className="text-sm font-bold text-slate-100">
+                          {(availability?.liquidity_days?.length ?? 0).toLocaleString()} d
+                        </div>
+                        <div className="text-[9px] text-slate-400" title={availability?.liquidity_source_note}>
+                          {availability?.liquidity_frame_count ?? 0} frames · {availability?.liquidity_earliest_date || '—'} → {availability?.liquidity_latest_date || '—'} · {(availability?.liquidity_verified_frame_count ?? 0) < (availability?.liquidity_frame_count ?? 0) ? 'source unknown' : 'source recorded'}
                         </div>
                       </div>
                     </div>
@@ -2386,270 +2398,7 @@ export function BacktestingWorkspace({
                           className="px-2 py-1.5 rounded border border-sky-500/40 bg-sky-500/10 text-[11px] font-mono text-sky-300 hover:bg-sky-500/20"
                         >
                           Full Available
-                        </button>
-                        {[
-                          { label: '30d', days: 22 },
-                          { label: '90d', days: 64 },
-                          { label: '1Y', days: 252 },
-                        ].map((q) => (
-                          <button
-                            key={q.label}
-                            type="button"
-                            onClick={() => applyQuickWindow(q.days)}
-                            className="px-2 py-1.5 rounded border border-[var(--dc-border)] dc-subpanel text-[11px] font-mono text-slate-700 dark:text-slate-300 hover:text-sky-400"
-                          >
-                            {q.label}
-                          </button>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={() => applyAvailablePreset('all')}
-                          className="px-2 py-1.5 rounded border border-[var(--dc-border)] dc-subpanel text-[11px] font-mono text-slate-400 hover:text-white"
-                        >
-                          All
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {session && (
-                          <button
-                            type="button"
-                            disabled={sessionLoading || availLoading || !startDate || !endDate}
-                            onClick={() => void loadBacktestSession(undefined, undefined, undefined, true)}
-                            title="Rebuild session bundle from latest imported Dukascopy, Binance aggTrades, Alpaca IEX, and GEX archives"
-                            className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] dc-subpanel hover:text-sky-400 text-xs font-medium transition-colors disabled:opacity-50 whitespace-nowrap"
-                          >
-                            Refresh Data
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          disabled={sessionLoading || availLoading || !startDate || !endDate}
-                          onClick={() => void loadBacktestSession()}
-                          className="px-4 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors disabled:opacity-50 whitespace-nowrap"
-                        >
-                          {sessionLoading ? 'Loading History...' : session ? 'Reload Range' : 'Start Replay Session'}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {session?.data_summary && (
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-300 bg-slate-900/50 border border-[var(--dc-border)] rounded px-3 py-1.5">
-                      <span className="text-sky-400 font-semibold">{session.data_summary.total_bars.toLocaleString()} bars</span>
-                      {session.data_summary.exact_footprint_bars > 0 && (
-                        <span className="text-emerald-400">{session.data_summary.exact_footprint_bars.toLocaleString()} exact FP</span>
-                      )}
-                      {session.data_summary.proxy_footprint_bars > 0 && (
-                        <span className="text-teal-300">{session.data_summary.proxy_footprint_bars.toLocaleString()} proxy FP</span>
-                      )}
-                      {session.data_summary.exchange_delta_bars > 0 && (
-                        <span className="text-cyan-300">{session.data_summary.exchange_delta_bars.toLocaleString()} delta bars</span>
-                      )}
-                      {session.data_summary.sub_bar_profile_bars > 0 && (
-                        <span className="text-slate-300">{session.data_summary.sub_bar_profile_bars.toLocaleString()} sub-bar vol</span>
-                      )}
-                      {session.data_summary.ohlcv_only_bars > 0 && (
-                        <span className="text-slate-400">{session.data_summary.ohlcv_only_bars.toLocaleString()} OHLCV</span>
-                      )}
-                      <span className="text-slate-600">|</span>
-                      <span className="text-emerald-300">
-                        {session.data_summary.greeks_days_vault_exact + session.data_summary.greeks_days_eod_archive + session.data_summary.greeks_days_deribit_flow}d Greek OI
-                      </span>
-                      {session.data_summary.greeks_days_vol_only > 0 && (
-                        <span className="text-amber-300">{session.data_summary.greeks_days_vol_only}d vol-only</span>
-                      )}
-                      <span className="text-violet-300">{session.data_summary.intraday_gex_frames.toLocaleString()} GEX/DEX frames</span>
-                      {session.data_summary.depth_frames > 0 && (
-                        <span className="text-amber-200">{session.data_summary.depth_frames.toLocaleString()} DOM frames</span>
-                      )}
-                    </div>
-                  )}
-
-                  {availability?.free_data_note && (
-                    <div className="text-[11px] text-slate-400 bg-slate-900/40 border border-[var(--dc-border)] rounded px-3 py-1.5">
-                      {availability.free_data_note}
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-          </section>
-
-          {session && currentReplayBar && (
-            <>
-              <section className="dc-panel grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[var(--dc-border)] overflow-hidden text-xs">
-                {[
-                  {
-                    label: `Replay Clock (${getTimezoneSuffix(timezone)})`,
-                    val: formatZoneStamp(currentReplayBar.t, timezone),
-                    sub: `Bar ${replayIdx + 1}/${session.candles.length}${halfPhase === 1 ? ' · ½ Forming' : ''}`,
-                    tone: 'text-sky-400',
-                  },
-                  {
-                    label: 'Spot / 1-SD EM',
-                    val: `${currentReplayBar.c.toFixed(2)}`,
-                    sub: currentGreekProfile ? `±${currentGreekProfile.em_1sd.toFixed(2)} (${currentGreekProfile.iv_pct}% IV)` : '—',
-                    tone: 'text-slate-900 dark:text-slate-100',
-                  },
-                  {
-                    label: 'Call / Put Wall',
-                    val: `${currentGreekProfile?.call_wall_nq ?? '—'} / ${currentGreekProfile?.put_wall_nq ?? '—'}`,
-                    sub: `Gamma Flip ${currentGreekProfile?.gamma_flip_nq ?? '—'}`,
-                    tone: 'text-amber-400',
-                  },
-                  {
-                    label: 'Net GEX / DEX',
-                    val: fmtMoney(currentGreekProfile?.net_gex),
-                    sub:
-                      currentGreekProfile?.mode === 'cboe_vol_only' || currentGreekProfile?.mode === 'cboe_vol_bsm'
-                        ? `DEX ${fmtMoney(currentGreekProfile?.net_dex)} · NO FREE OI ARCHIVE`
-                        : currentGreekProfile?.mode === 'eod_archive'
-                          ? `DEX ${fmtMoney(currentGreekProfile?.net_dex)} · EOD OPTION ARCHIVE`
-                          : `DEX ${fmtMoney(currentGreekProfile?.net_dex)}`,
-                    tone: (currentGreekProfile?.net_gex ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400',
-                  },
-                  {
-                    label: 'Position / PnL',
-                    val: openPosition ? `${openPosition.side} ${openPosition.qty}@${openPosition.entryPrice.toFixed(2)}` : 'FLAT',
-                    sub: `Unreal ${fmtSignedDollars(manualStats.unrealized)} · Real ${fmtSignedDollars(manualStats.realized)}`,
-                    tone: manualStats.unrealized >= 0 ? 'text-emerald-400' : 'text-rose-400',
-                  },
-                  {
-                    label: 'Paper Equity',
-                    val: `$${manualStats.equity.toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
-                    sub: `${manualTrades.length} closed trades · x${pointMultiplier}/pt`,
-                    tone: manualStats.equity >= initialCapital ? 'text-emerald-400' : 'text-rose-400',
-                  },
-                ].map((c) => (
-                  <div key={c.label} className="px-3 py-2 min-w-0">
-                    <div className="flex items-center justify-between gap-1 text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                      <span className="truncate">{c.label}</span>
-                      {c.label === 'Net GEX / DEX' &&
-                        (currentGreekProfile?.mode === 'cboe_vol_only' || currentGreekProfile?.mode === 'cboe_vol_bsm') && (
-                          <span className="px-1 py-0.2 rounded bg-amber-500/15 border border-amber-500/40 text-[9px] font-mono text-amber-300 shrink-0">
-                            CBOE VOL ONLY
-                          </span>
-                        )}
-                      {c.label === 'Net GEX / DEX' && currentGreekProfile?.mode === 'eod_archive' && (
-                        <span className="px-1 py-0.2 rounded bg-emerald-500/15 border border-emerald-500/40 text-[9px] font-mono text-emerald-300 shrink-0">
-                          REAL EOD OI
-                        </span>
-                      )}
-                    </div>
-                    <div className={`font-mono tabular-nums font-semibold truncate mt-0.5 ${c.tone}`}>{c.val}</div>
-                    <div className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400 truncate">{c.sub}</div>
-                  </div>
-                ))}
-              </section>
-
-              <div className="dc-panel px-4 py-2.5 space-y-2 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleManualOrder('LONG')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold whitespace-nowrap shrink-0"
-                    >
-                      <TrendingUp className="w-3.5 h-3.5" />
-                      <span>Buy / Long</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleManualOrder('SHORT')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-semibold whitespace-nowrap shrink-0"
-                    >
-                      <TrendingDown className="w-3.5 h-3.5" />
-                      <span>Sell / Short</span>
-                    </button>
-                    {openPosition && (
-                      <button
-                        type="button"
-                        onClick={() => closeManualPosition(currentReplayBar.c, currentReplayBar.t, 'MANUAL')}
-                        className="px-3 py-1.5 rounded border border-amber-500/60 bg-amber-500/15 text-amber-300 font-semibold whitespace-nowrap shrink-0"
-                      >
-                        Flatten @ {currentReplayBar.c.toFixed(2)}
-                      </button>
-                    )}
-
-                    <div className="flex items-center gap-2 ml-1 font-mono text-[11px]">
-                      <label className="flex items-center gap-1 text-slate-400">
-                        <span>Qty</span>
-                        <input
-                          type="number"
-                          min={1}
-                          value={orderQty}
-                          onChange={(e) => setOrderQty(Math.max(1, Number(e.target.value) || 1))}
-                          className="w-12 px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-slate-900 dark:text-slate-100"
-                        />
-                      </label>
-                      <label className="flex items-center gap-1 text-slate-400" title="Execution Stress: Slippage in ticks per side">
-                        <span>Slip(t)</span>
-                        <input
-                          type="number"
-                          step="0.25"
-                          min={0}
-                          value={slippageTicks}
-                          onChange={(e) => setSlippageTicks(Math.max(0, Number(e.target.value) || 0))}
-                          className="w-12 px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-slate-900 dark:text-slate-100"
-                        />
-                      </label>
-                      <label className="flex items-center gap-1 text-slate-400" title="Commission per side ($)">
-                        <span>Comm$</span>
-                        <input
-                          type="number"
-                          step="0.25"
-                          min={0}
-                          value={commissionPerSide}
-                          onChange={(e) => setCommissionPerSide(Math.max(0, Number(e.target.value) || 0))}
-                          className="w-12 px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-slate-900 dark:text-slate-100"
-                        />
-                      </label>
-                      <label className="flex items-center gap-1 text-slate-400" title="Intra-bar SL/TP tie-breaking assumption">
-                        <span>Fill</span>
-                        <select
-                          value={fillAssumption}
-                          onChange={(e) => setFillAssumption(e.target.value as FillAssumption)}
-                          className="px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-slate-900 dark:text-slate-100"
-                        >
-                          <option value="conservative">con</option>
-                          <option value="polarity">pol</option>
-                          <option value="optimistic">opt</option>
-                        </select>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="inline-flex items-center p-0.5 dc-subpanel" title="Step each candle in Full (1x) or Half (½) bars">
-                      {([1, 0.5] as const).map((sm) => (
-                        <button
-                          key={sm}
-                          type="button"
-                          onClick={() => {
-                            setStepMode(sm);
-                            if (sm === 1 && halfPhase === 1) setHalfPhase(0);
-                          }}
-                          className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                            stepMode === sm ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-slate-200'
-                          }`}
-                        >
-                          {sm === 0.5 ? '½ Bar' : '1x Bar'}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={stepBackReplayBar}
-                      className="p-1.5 rounded border border-[var(--dc-border)] dc-subpanel text-slate-300 hover:text-white"
-                      title={stepMode === 0.5 ? 'Step Back ½ Bar' : 'Step Back 1 Bar'}
-                    >
-                      <SkipBack className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsPlaying((p) => !p)}
-                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded font-semibold ${
+        …4041 tokens truncated…                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded font-semibold ${
                         isPlaying ? 'bg-amber-600 text-white' : 'bg-sky-600 text-white'
                       }`}
                     >

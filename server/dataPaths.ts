@@ -9,6 +9,7 @@ export const SPOT_DAILY_DIR = path.join(DATA_ROOT, 'Spot_Daily');
 export const BACKTESTS_DIR = path.join(DATA_ROOT, 'Backtests');
 export const GREEKS_EXPORT_DIR = path.join(DATA_ROOT, 'Greeks_All');
 export const DOM_DIR = path.join(DATA_ROOT, 'DOM');
+export const LIQUIDITY_HISTORY_DIR = path.join(DATA_ROOT, 'LiquidityHistory');
 export const CONFIG_DIR = path.join(DATA_ROOT, 'Config');
 export const LEGACY_STATE_DIR = path.join(process.cwd(), '.state');
 
@@ -23,6 +24,7 @@ export function ensureDataDirs() {
       GEX_DIR,
       GREEKS_EXPORT_DIR,
       DOM_DIR,
+      LIQUIDITY_HISTORY_DIR,
       CANDLES_DIR,
       SPOT_DAILY_DIR,
       BACKTESTS_DIR,
@@ -30,9 +32,39 @@ export function ensureDataDirs() {
     ]) {
       fs.mkdirSync(d, { recursive: true });
     }
+    seedBundledLiquidityHistory();
   }
   if (!didMigrate) {
     migrateLegacyStateToData();
+  }
+}
+
+function seedBundledLiquidityHistory() {
+  const sourceRoot = path.join(process.cwd(), 'public', 'archives', 'LiquidityHistory');
+  if (!fs.existsSync(sourceRoot)) return;
+
+  const copyMissing = (sourceDir: string, targetDir: string) => {
+    fs.mkdirSync(targetDir, { recursive: true });
+    for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+      if (entry.isSymbolicLink()) continue;
+      const sourcePath = path.join(sourceDir, entry.name);
+      const targetPath = path.join(targetDir, entry.name);
+      if (entry.isDirectory()) {
+        copyMissing(sourcePath, targetPath);
+      } else if (entry.isFile() && !fs.existsSync(targetPath)) {
+        try {
+          fs.copyFileSync(sourcePath, targetPath);
+        } catch {
+          // A local write failure should not prevent the app from starting.
+        }
+      }
+    }
+  };
+
+  try {
+    copyMissing(sourceRoot, LIQUIDITY_HISTORY_DIR);
+  } catch {
+    // Keep the app usable if bundled history cannot be copied to the data folder.
   }
 }
 
@@ -615,3 +647,4 @@ export function migrateLegacyStateToData(): { migratedCount: number } {
   }
   return { migratedCount };
 }
+

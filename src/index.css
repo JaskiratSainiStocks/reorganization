@@ -116,3 +116,4 @@ body { color: #f7f7fa; background: #09090b; }
 [class~="bg-[#141a26]"], [class~="bg-[#151b26]"], [class~="bg-[#1e2736]"],
 [class~="bg-[#1e2738]"], [class~="bg-[#1e2636]"], [class~="bg-[#090b0f]"] { background-color: #19191f !important; }
 [class~="bg-white"], [class*="bg-white/"], [class~="bg-slate-50"], [class*="bg-slate-50/"] { background-color: #19191f !important; }
+

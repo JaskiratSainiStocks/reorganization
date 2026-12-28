@@ -1990,7 +1990,7 @@ function DeepGexTerminalApp() {
                     const greeksDays = archiveAvail?.greeks_days?.length ?? 0;
                     const dexDays = archiveAvail?.greeks_days?.length ?? archiveAvail?.vault_days?.length ?? 0;
                     const volumeDays = archiveAvail?.volume_days?.length ?? 0;
-                    const candleDays = archiveAvail?.available_days?.length ?? 0;
+                    const candleDays = archiveAvail?.candle_days?.length ?? archiveAvail?.available_days?.length ?? 0;
                     const matchedDays = archiveAvail?.matched_count ?? archiveAvail?.matched_days?.length ?? 0;
                     const liquidityDays = archiveAvail?.liquidity_days?.length ?? 0;
                     const earliestRange =
@@ -2032,7 +2032,7 @@ function DeepGexTerminalApp() {
                         note: archiveAvail?.greeks_earliest_date ? `From ${archiveAvail.greeks_earliest_date}` : 'Options delta exposure',
                       },
                       {
-                        label: archiveAvail?.iv_index_days ? `Greeks + ${archiveAvail.symbol === 'GC' ? 'GVZ' : 'DVOL'}` : 'Greeks',
+                        label: archiveAvail?.iv_index_days ? (archiveAvail.symbol === 'GC' ? 'GLD Greeks + GVZ' : `Greeks + DVOL`) : 'Greeks',
                         days: archiveAvail?.iv_index_days ? Math.max(greeksDays, archiveAvail.iv_index_days) : greeksDays,
                         accent: 'text-violet-300',
                         note: archiveAvail?.iv_index_days
@@ -2072,6 +2072,14 @@ function DeepGexTerminalApp() {
                             <div className="text-[10px] text-slate-400 font-mono mt-0.5 truncate" title={card.note}>
                               {card.note}
                             </div>
+                            {card.label === 'Liquidity Snapshots' && !!archiveAvail?.liquidity_days?.length && (
+                              <details className="mt-1 text-[10px] text-violet-200">
+                                <summary className="cursor-pointer">Show dates ({archiveAvail.liquidity_days.length})</summary>
+                                <div className="mt-1 max-h-24 overflow-y-auto break-words text-slate-300">
+                                  {archiveAvail.liquidity_days.join(' · ')}
+                                </div>
+                              </details>
+                            )}
                           </div>
                         ))}
                       </div>

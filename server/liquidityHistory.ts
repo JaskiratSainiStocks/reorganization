@@ -11,6 +11,16 @@ export interface SavedLiquidityDepthFrame extends DepthHistoryFrame {
   source: string;
 }
 
+export interface LiquidityHistoryCoverage {
+  symbol: string;
+  days: string[];
+  frame_count: number;
+  verified_frame_count: number;
+  earliest_date: string | null;
+  latest_date: string | null;
+  source_note: string;
+}
+
 function getSymbolDir(symbol: string): string {
   return path.join(DATA_ROOT, 'LiquidityHistory', sanitizeToken(symbol) || 'OTHER');
 }
@@ -51,6 +61,41 @@ function readDay(symbol: string, date: string, maxFrames = 2_000): SavedLiquidit
   } catch {
     return [];
   }
+}
+
+export function getLiquidityHistoryCoverage(symbol: string): LiquidityHistoryCoverage {
+  ensureDataDirs();
+  const normalized = sanitizeToken(symbol);
+  const dir = getSymbolDir(normalized);
+  const dates = new Set<string>();
+  if (fs.existsSync(dir)) {
+    for (const name of fs.readdirSync(dir)) {
+      const match = new RegExp(`^${normalized}_depth_(\\d{4}-\\d{2}-\\d{2})\\.jsonl(?:\\.gz)?$`).exec(name);
+      if (match) dates.add(match[1]);
+    }
+  }
+
+  const sortedDays = [...dates].sort();
+  const frames = sortedDays.flatMap((date) => readDay(normalized, date, 100_000));
+  const verifiedFrameCount = frames.filter((frame) =>
+    frame.source === 'Binance Spot L2' || frame.source === 'NinjaTrader CME L2',
+  ).length;
+  const unverifiedFrameCount = frames.length - verifiedFrameCount;
+  const sourceNote = unverifiedFrameCount > 0
+    ? `${unverifiedFrameCount.toLocaleString()} snapshot(s) have no verified feed-source metadata.`
+    : verifiedFrameCount > 0
+      ? 'Feed source is recorded for every snapshot.'
+      : 'No stored depth snapshots.';
+
+  return {
+    symbol: normalized,
+    days: sortedDays,
+    frame_count: frames.length,
+    verified_frame_count: verifiedFrameCount,
+    earliest_date: sortedDays[0] || null,
+    latest_date: sortedDays[sortedDays.length - 1] || null,
+    source_note: sourceNote,
+  };
 }
 
 export function saveLiquidityDepthSample(

@@ -93,6 +93,7 @@ import {
 } from './server/dataPaths.ts';
 import { buildZipBufferFromFiles, collectFilesForZip } from './server/zipBuilder.ts';
 import { getMarketNews } from './server/newsScanner.ts';
+import { loadLiquidityDepthHistory } from './server/liquidityHistory.ts';
 
 ensureDataDirs();
 migrateLegacyStateToData();
@@ -4123,7 +4124,20 @@ async function startServer() {
       const toTs = req.query.to ? Number(req.query.to) : undefined;
       if (!spec.hlCoin) return res.json({ symbol: spec.id, frames: [] });
       const feed = await feedManager.getOrStart(spec.hlCoin);
-      return res.json({ symbol: spec.id, frames: feed.getDepthHistory(fromTs, toTs) });
+      const stored = loadLiquidityDepthHistory(
+        spec.id,
+        Number.isFinite(fromTs) ? fromTs : Date.now() - 7 * 86_400_000,
+        Number.isFinite(toTs) ? toTs : Date.now(),
+        20_000,
+      ).filter((frame) => (spec.id === 'BTC' ? frame.source === 'Binance Spot L2' : frame.source === 'NinjaTrader CME L2'));
+      const byTime = new Map<number, (typeof stored)[number]>();
+      for (const frame of stored) byTime.set(frame.t, frame);
+      for (const frame of feed.getDepthHistory(fromTs, toTs)) {
+        const isRealSource = spec.id === 'BTC' ? frame.source === 'Binance Spot L2' : frame.source === 'NinjaTrader CME L2';
+        if (isRealSource && !byTime.has(frame.t)) byTime.set(frame.t, frame);
+      }
+      const frames = Array.from(byTime.values()).sort((a, b) => a.t - b.t);
+      return res.json({ symbol: spec.id, frames, archive_interval_ms: 60_000, archive_levels_per_side: 12 });
     } catch (err) {
       return res.status(500).json({ error: err instanceof Error ? err.message : 'Depth history fetch failed' });
     }
@@ -4261,7 +4275,20 @@ async function startServer() {
               (_, i) => i === 0 || i === rawZoneFrames.length - 1 || i % Math.ceil(rawZoneFrames.length / MAX_SESSION_ZONES) === 0,
             );
 
-      const rawDepthFrames = spec.hlCoin ? feed.getDepthHistory(startMs, endMs) : [];
+      const storedDepthFrames = spec.hlCoin
+        ? loadLiquidityDepthHistory(spec.id, startMs, endMs, 20_000).filter((frame) =>
+            spec.id === 'BTC' ? frame.source === 'Binance Spot L2' : frame.source === 'NinjaTrader CME L2',
+          )
+        : [];
+      const depthByTime = new Map<number, (typeof storedDepthFrames)[number]>();
+      for (const frame of storedDepthFrames) depthByTime.set(frame.t, frame);
+      if (spec.hlCoin) {
+        for (const frame of feed.getDepthHistory(startMs, endMs)) {
+          const isRealSource = spec.id === 'BTC' ? frame.source === 'Binance Spot L2' : frame.source === 'NinjaTrader CME L2';
+          if (isRealSource && !depthByTime.has(frame.t)) depthByTime.set(frame.t, frame);
+        }
+      }
+      const rawDepthFrames = Array.from(depthByTime.values()).sort((a, b) => a.t - b.t);
       const MAX_SESSION_DEPTH = 400;
       const depthFrames =
         rawDepthFrames.length <= MAX_SESSION_DEPTH
@@ -4831,3 +4858,4 @@ async function startServer() {
 }
 
 startServer();
+

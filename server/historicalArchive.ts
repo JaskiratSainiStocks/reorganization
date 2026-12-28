@@ -36,6 +36,7 @@ import {
   getCandleAggTradesDir,
   getCandleBinanceDir,
   getGexMarketDir,
+  getGreeksExportDir,
   replaceDatedFile,
   resolveTickerFromBinancePair,
   resolveTickerFromYahooSym,
@@ -2556,8 +2557,20 @@ export async function getBacktestAvailability(
     alpacaOn && !crypto ? `Alpaca IEX (${spec.id === 'NQ' ? 'QQQ' : spec.id === 'ES' ? 'SPY' : 'GLD'})` : null,
   ].filter(Boolean).join(' · ');
 
-  const greeksDays = [...vaultDaysSet].sort();
+  const greeksDaysSet = new Set(vaultDaysSet);
+  const greekExportDir = getGreeksExportDir(spec.id);
+  if (fs.existsSync(greekExportDir)) {
+    const greekExportPattern = new RegExp(`^${spec.id}_greeks_full_(\\d{4}-\\d{2}-\\d{2})\\.(?:csv|json|json\\.gz)$`, 'i');
+    for (const fileName of fs.readdirSync(greekExportDir)) {
+      const match = greekExportPattern.exec(fileName);
+      if (match) greeksDaysSet.add(match[1]);
+    }
+  }
+  const greeksDays = [...greeksDaysSet].sort();
   const volumeDays = [...volumeDaysSet].sort();
+  // Candle availability includes stored OHLCV and days with cached raw trade data,
+  // while excluding dates added only because a GEX snapshot exists.
+  const candleDays = volumeDays;
   const orderflowDays = [...orderflowDaysSet].sort();
   const matchedDays = greeksDays.filter((d) => volumeDaysSet.has(d));
 
@@ -2578,6 +2591,7 @@ export async function getBacktestAvailability(
     is_crypto: crypto,
     point_multiplier: getPointMultiplier(spec),
     available_days: availableDays,
+    candle_days: candleDays,
     earliest_date: earliestDate,
     latest_date: latestDate,
     vault_days: greeksDays,
@@ -2896,4 +2910,5 @@ export async function buildHistoricalGreeksTimelineRange(
 
   return profiles;
 }
+
 

@@ -1,0 +1,50 @@
+{
+  "dataset": "Recorded order-book depth snapshots",
+  "markets": {
+    "NQ": {
+      "days": [
+        "2026-12-28"
+      ],
+      "frames": 1,
+      "files": [
+        "NQ_dom_depth_2026-12-28.csv",
+        "NQ_dom_depth_2026-12-28.json",
+        "NQ_depth_2026-12-28.jsonl"
+      ]
+    },
+    "ES": {
+      "days": [
+        "2026-12-28"
+      ],
+      "frames": 1,
+      "files": [
+        "ES_dom_depth_2026-12-28.csv",
+        "ES_dom_depth_2026-12-28.json",
+        "ES_depth_2026-12-28.jsonl"
+      ]
+    },
+    "GC": {
+      "days": [
+        "2026-12-28"
+      ],
+      "frames": 1,
+      "files": [
+        "GC_dom_depth_2026-12-28.csv",
+        "GC_dom_depth_2026-12-28.json",
+        "GC_depth_2026-12-28.jsonl"
+      ]
+    },
+    "BTC": {
+      "days": [
+        "2026-12-28"
+      ],
+      "frames": 2,
+      "files": [
+        "BTC_dom_depth_2026-12-28.csv",
+        "BTC_dom_depth_2026-12-28.json",
+        "BTC_depth_2026-12-28.jsonl"
+      ]
+    }
+  },
+  "source_note": "The original DOM exports do not include feed-source metadata. These snapshots are preserved as-is for inspection and download; NQ, ES, and GC are not certified as CME Level 2 history."
+}\n

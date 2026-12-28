@@ -474,6 +474,7 @@ export interface BacktestAvailabilityResponse {
   is_crypto: boolean;
   point_multiplier: number;
   available_days: string[];
+  candle_days?: string[];
   earliest_date: string | null;
   latest_date: string | null;
   vault_days: string[];

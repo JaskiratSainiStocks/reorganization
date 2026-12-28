@@ -375,7 +375,6 @@ export function QuantEquations() {
             {filtered.map((item) => <option key={item.id} value={item.id}>{item.category} · {item.name}</option>)}
           </select>
         </div>
-      </div>
 
       <div className="rounded border border-[var(--dc-border)] bg-[#0d1118] p-3">
         <div className="flex items-center gap-2"><Calculator className="h-4 w-4 text-violet-300" /><div><h3 className="text-xs font-semibold text-slate-100">{selected.name}</h3><p className="text-[10px] text-slate-500">{selected.category}</p></div></div>

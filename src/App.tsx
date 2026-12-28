@@ -1992,6 +1992,7 @@ function DeepGexTerminalApp() {
                     const volumeDays = archiveAvail?.volume_days?.length ?? 0;
                     const candleDays = archiveAvail?.available_days?.length ?? 0;
                     const matchedDays = archiveAvail?.matched_count ?? archiveAvail?.matched_days?.length ?? 0;
+                    const liquidityDays = archiveAvail?.liquidity_days?.length ?? 0;
                     const earliestRange =
                       archiveAvail?.earliest_date && archiveAvail?.latest_date
                         ? `${archiveAvail.earliest_date} → ${archiveAvail.latest_date}`
@@ -2009,6 +2010,14 @@ function DeepGexTerminalApp() {
                         days: footprintAvailableDays,
                         accent: 'text-cyan-300',
                         note: `${footprintCachedDays.toLocaleString()}d cached · from ${archiveAvail?.footprint_earliest_date || archiveFootprintDays?.earliest || '—'}`,
+                      },
+                      {
+                        label: 'Liquidity Snapshots',
+                        days: liquidityDays,
+                        accent: 'text-violet-300',
+                        note: liquidityDays > 0
+                          ? `${archiveAvail?.liquidity_frame_count ?? 0} frames · ${archiveAvail?.liquidity_earliest_date} → ${archiveAvail?.liquidity_latest_date} · ${archiveAvail?.liquidity_verified_frame_count ?? 0} verified · ${(archiveAvail?.liquidity_verified_frame_count ?? 0) < (archiveAvail?.liquidity_frame_count ?? 0) ? 'some sources unrecorded' : 'source recorded'}`
+                          : archiveAvail?.liquidity_source_note || 'No saved depth snapshots',
                       },
                       {
                         label: 'GEX',

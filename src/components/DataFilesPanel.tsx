@@ -12,6 +12,7 @@ import {
   Search,
 } from 'lucide-react';
 import { OrderflowBackfillCard } from './OrderflowBackfillCard';
+import { MarketDataSourcesPanel } from './MarketDataSourcesPanel';
 
 interface DataTreeNode {
   name: string;
@@ -31,7 +32,7 @@ interface DataFilesResponse {
 
 const CATEGORY_TABS: Array<{ id: string; label: string; folders?: string[] }> = [
   { id: 'all', label: 'All Folders' },
-  { id: 'options', label: 'Options & Greeks', folders: ['Greeks_All', 'GEX'] },
+  { id: 'options', label: 'Options & Greeks', folders: ['Greeks_All', 'GEX', 'MarketData'] },
   { id: 'orderflow', label: 'Orderflow & DOM', folders: ['Candles', 'DOM'] },
   { id: 'volatility', label: 'Spot & Volatility', folders: ['Spot_Daily'] },
   { id: 'Backtests', label: 'Backtests', folders: ['Backtests'] },
@@ -392,6 +393,8 @@ export const DataFilesPanel: React.FC = () => {
       {/* Free Historical Backfill & Expansion Console */}
       <OrderflowBackfillCard onImported={() => void fetchTree()} />
 
+      <MarketDataSourcesPanel />
+
       {/* Clean Categorized File Browser */}
       <section className="dc-panel overflow-hidden">
         <div className="px-4 py-3 border-b border-[var(--dc-border)] space-y-3">
@@ -522,3 +525,4 @@ export const DataFilesPanel: React.FC = () => {
     </div>
   );
 };
+

@@ -3,6 +3,7 @@ import type { GexZoneFrame, OrderflowCandle, OrderflowTimeframe } from './quantM
 const DB_NAME = 'deepgex_superchart_v5';
 const STORE_NAME = 'candle_series';
 const GEX_FRAMES_STORE_NAME = 'gex_zone_frames';
+const DEPTH_STORE_NAME = 'depth_frames_compressed';
 const DB_VERSION = 7;
 const MAX_IDB_CANDLES = 8000;
 const MAX_IDB_GEX_FRAMES = 6000;
@@ -587,5 +588,6 @@ export async function saveGexZoneFramesToIdb(symbol: string, incoming: GexZoneFr
     }
   });
 }
+
 
 

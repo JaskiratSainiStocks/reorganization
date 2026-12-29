@@ -2093,7 +2093,7 @@ export function PapertradeWorkspace({
               const sessClosedCount = (sess.archivedClosedCount || 0) + sess.closedTrades.length;
               const sessWins = (sess.archivedWinCount || 0) + sess.closedTrades.filter((t) => t.pnlDollars > 0).length;
               const sessWr = sessClosedCount > 0 ? (sessWins / sessClosedCount) * 100 : 0;
-              const cwSpec = { bullFill: '#F7F7FA', bearFill: '#B69CFF' };
+              const cwSpec = { label: 'Void / Lavender', bullFill: '#F7F7FA', bearFill: '#B69CFF' };
               const evalProgress =
                 sess.accountMode === 'prop_eval' && sess.profitTargetDollars > 0
                   ? Math.max(0, Math.min(100, (netPnl / sess.profitTargetDollars) * 100))
@@ -3252,4 +3252,5 @@ export function PapertradeWorkspace({
     </div>
   );
 }
+
 

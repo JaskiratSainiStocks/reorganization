@@ -50,5 +50,18 @@ Serves the pre-built frontend from `dist/` and API/SSE/WebSockets from `server.t
   - `PORT` — Defaults to `3000`.
 - **Cloud Sync (Firebase):** `localhost` works in Firebase Auth by default. If you deploy to a custom domain, add it under **Firebase Console → Authentication → Settings → Authorized domains**.
 
+## Market Data Sources
+
+- The **Files & Downloads → Market data sources** panel shows source coverage, access state, license notes, and delayed-feed labels.
+- SPY, QQQ, and IWM daily EOD option chains can be queried from MIT-licensed yearly Parquet files stored in Git LFS. DuckDB reads selected columns and row groups from the LFS media endpoint with HTTP range requests; the app does not copy the full archive. This source ends in 2025 and is not an intraday/live options feed.
+- Cboe snapshots remain marked **Delayed (15m)**. They are current snapshots only, not historical chain archives.
+- QuantConnect files can be imported manually. The app does not call a QuantConnect runtime API or download gated archives.
+- Options CSV files can be imported locally from the same panel. Imports are normalized to UTC, deduplicated by session/contract, compressed under `data/MarketData/Options/`, and appear in Files & Downloads.
+- Sources with unclear reuse rights or payment gates are marked unavailable and are not queried. The ticksstart sample is research-only and is not used in app charts or redistributed.
+- There is no no-signup always-on collector in this setup. GitHub Actions could run best-effort scheduled checks, but no workflow is configured here; scheduled runs may be delayed and cannot provide continuous capture. Live local feeds only collect while this app and their bridge are running.
+
+Source references: [Dubach options dataset and MIT license](https://github.com/waterscep/sks-options-dataset-hist), [DuckDB remote Parquet reads](https://duckdb.org/docs/lts/core_extensions/httpfs/https), [Cboe delayed quote policies](https://cdn.cboe.com/resources/membership/Market_Data_Policies.pdf), [GitHub Actions schedule limits](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
 ## Hosting on a Remote Server (Optional)
 Because `server.ts` maintains persistent WebSockets, SSE streams, and local `data/` files, deploy to a persistent Node host (e.g., **Railway**, **Render**, or **Fly.io**) rather than a static-only host. Mount a persistent disk on `./data` if you want cached archives to persist across redeploys.
+

@@ -96,6 +96,7 @@ export function GreeksWorkspace({
   const gp = snapshot?.greeks_profile;
   const hasMarketExposure = activeGexRows.length > 0 || activeGexSurface.length > 0;
   const feedIssues = Object.entries(snapshot?.feed_health || {}).filter(([key, feed]) => feed.status !== 'ok' || (key.includes('cboe') && feed.records === 0));
+  const hasCboeChain = Object.entries(snapshot?.feed_health || {}).some(([key, feed]) => key.includes('cboe') && feed.status === 'ok' && feed.records > 0);
   const isCustomFeedOrReplay = hasStrikeReplay || gexFeedMode === 'static';
 
   // Correlate higher-order Greek KPIs and expiry buckets directly with activeGexRows / activeGexSurface
@@ -151,6 +152,11 @@ export function GreeksWorkspace({
 
   return (
     <div className="space-y-4">
+      {hasCboeChain && !hasStrikeReplay && (
+        <div className="inline-flex items-center gap-1.5 rounded border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+          Cboe options · Delayed 15m
+        </div>
+      )}
       {historicalGexReplay && (
         <div className="border border-purple-500/40 bg-purple-500/10 rounded px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-3">
           <span className="font-mono text-purple-300">
@@ -431,4 +437,5 @@ export function GreeksWorkspace({
     </div>
   );
 }
+
 

@@ -4,6 +4,8 @@ import path from 'path';
 import zlib from 'zlib';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
+import { checkMarketDataHealth, fetchOptionHistory, listMarketDataSources } from './server/marketData/service.ts';
+import { importOptionCsv } from './server/marketData/store.ts';
 import {
   computeBsmGreeks,
   computeStrikeGexAndDexAccuracyPct,
@@ -2355,7 +2357,7 @@ async function refreshSlowPublicFeeds(symbolId = 'NQ'): Promise<void> {
       primaryChain = parsed.rows;
       healthBase[`cboe_${spec.cboePrimary.toLowerCase()}`] = {
         status: 'ok',
-        detail: `Spot ${primarySpot.toFixed(2)}`,
+        detail: `15m delayed · Spot ${primarySpot.toFixed(2)}`,
         records: primaryChain.length,
       };
     } else if (prevCache?.primaryChain.length) {
@@ -2364,7 +2366,7 @@ async function refreshSlowPublicFeeds(symbolId = 'NQ'): Promise<void> {
       useDeribitNative = prevCache.gexUnderlying === 'DERIBIT_BTC';
       healthBase[useDeribitNative ? 'deribit_btc_options' : `cboe_${spec.cboePrimary.toLowerCase()}`] = {
         status: 'ok',
-        detail: `Cached ${primarySpot.toFixed(2)}`,
+        detail: `Cached 15m delayed · ${primarySpot.toFixed(2)}`,
         records: primaryChain.length,
       };
     } else {
@@ -2393,7 +2395,7 @@ async function refreshSlowPublicFeeds(symbolId = 'NQ'): Promise<void> {
         indexChain = parsed.rows;
         healthBase[`cboe_${spec.cboeIndex.toLowerCase()}`] = {
           status: 'ok',
-          detail: `Spot ${indexSpot.toFixed(2)}`,
+          detail: `15m delayed · Spot ${indexSpot.toFixed(2)}`,
           records: indexChain.length,
         };
       } else if (prevCache?.indexChain.length) {
@@ -2401,7 +2403,7 @@ async function refreshSlowPublicFeeds(symbolId = 'NQ'): Promise<void> {
         indexSpot = prevCache.indexSpot;
         healthBase[`cboe_${spec.cboeIndex.toLowerCase()}`] = {
           status: 'ok',
-          detail: `Cached ${indexSpot.toFixed(2)}`,
+          detail: `Cached 15m delayed · ${indexSpot.toFixed(2)}`,
           records: indexChain.length,
         };
       }
@@ -2933,7 +2935,7 @@ async function startServer() {
     return true;
   };
 
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '4mb' }));
 
   void feedManager.getOrStart('xyz:XYZ100');
   void feedManager.getOrStart('xyz:SP500');
@@ -3034,6 +3036,56 @@ async function startServer() {
 
   app.get('/api/markets', (_req, res) => {
     res.json({ markets: MARKET_CATALOG });
+  });
+
+  app.get('/api/market-data/sources', (_req, res) => {
+    res.json({ sources: listMarketDataSources(), checkedAt: new Date().toISOString() });
+  });
+
+  app.get('/api/market-data/health', async (_req, res) => {
+    try {
+      return res.json(await checkMarketDataHealth());
+    } catch (error) {
+      return res.status(502).json({ error: error instanceof Error ? error.message : 'Market data health check failed.' });
+    }
+  });
+
+  app.get('/api/market-data/options-history', async (req, res) => {
+    const symbol = String(req.query.symbol || '').toUpperCase();
+    const from = String(req.query.from || '');
+    const to = String(req.query.to || '');
+    if (!['SPY', 'QQQ', 'IWM', 'SPX', 'NDX'].includes(symbol)) return res.status(400).json({ error: 'Choose SPY, QQQ, IWM, SPX, or NDX.' });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return res.status(400).json({ error: 'Use YYYY-MM-DD for both dates.' });
+    const strikeMin = req.query.strikeMin === undefined ? undefined : Number(req.query.strikeMin);
+    const strikeMax = req.query.strikeMax === undefined ? undefined : Number(req.query.strikeMax);
+    if ((strikeMin !== undefined && !Number.isFinite(strikeMin)) || (strikeMax !== undefined && !Number.isFinite(strikeMax)) || (strikeMin !== undefined && strikeMax !== undefined && strikeMin > strikeMax)) {
+      return res.status(400).json({ error: 'Strike bounds must be valid numbers with minimum at or below maximum.' });
+    }
+    if (!enforceRateLimit(req, res, 'remote-options-history', 20, 60_000, 'Too many remote options archive requests.')) return;
+    try {
+      const result = await fetchOptionHistory({
+        dataset: 'options_chain', symbols: [symbol], from, to,
+        expiry: typeof req.query.expiry === 'string' ? req.query.expiry : undefined,
+        strikeMin,
+        strikeMax,
+        limit: req.query.limit === undefined ? 500 : Number(req.query.limit),
+        cursor: typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
+      });
+      return res.json({ ...result, delayed: false, resolution: 'daily EOD', license: 'MIT' });
+    } catch (error) {
+      return res.status(502).json({ error: error instanceof Error ? error.message : 'Remote options history query failed.' });
+    }
+  });
+
+  app.post('/api/market-data/import-options-csv', (req, res) => {
+    if (!enforceRateLimit(req, res, 'manual-options-import', 20, 60_000, 'Too many import requests.')) return;
+    if (typeof req.body?.csv !== 'string' || req.body.csv.length > 1_900_000) return res.status(400).json({ error: 'Choose a CSV under 1.9 MB.' });
+    try {
+      const result = importOptionCsv(req.body.csv, typeof req.body.sourceId === 'string' ? req.body.sourceId : 'offline-csv-import');
+      return res.json({ ok: true, ...result });
+    } catch (error) {
+      return res.status(400).json({ error: error instanceof Error ? error.message : 'CSV import failed.' });
+    }
   });
 
   app.get('/api/quotes', (_req, res) => {
@@ -4706,7 +4758,7 @@ async function startServer() {
       return;
     }
     const bundles: Record<string, string[]> = {
-      options: ['Greeks_All', 'GEX'],
+      options: ['Greeks_All', 'GEX', 'MarketData'],
       orderflow: ['Candles', 'DOM'],
       volatility: ['Spot_Daily'],
       Backtests: ['Backtests'],
@@ -4814,3 +4866,4 @@ async function startServer() {
 }
 
 startServer();
+

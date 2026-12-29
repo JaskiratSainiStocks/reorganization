@@ -5022,7 +5022,7 @@ export function OrderflowFootprintChart({
         return w;
       };
 
-      const isLight = chartTheme === 'classic';
+      const isLight = false;
       const cw = getColorwaySpec(candleColorway);
       const layout = getLayout(width);
       const isWhiteGoldTheme = false;
@@ -13826,3 +13826,4 @@ export function OrderflowFootprintChart({
     </div>
   );
 }
+

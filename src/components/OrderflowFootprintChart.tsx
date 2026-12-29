@@ -71,12 +71,7 @@ import {
   type PremarketStaticBaseline,
   type PublicSnapshot,
 } from '../lib/quantMath';
-import {
-  loadCompressedDepthFrames,
-  loadGexZoneFramesFromIdb,
-  saveCompressedDepthFrames,
-  saveGexZoneFramesToIdb,
-} from '../lib/orderflowStorage';
+import { loadGexZoneFramesFromIdb, saveGexZoneFramesToIdb } from '../lib/orderflowStorage';
 import {
   CANDLE_COLORWAYS,
   DRAWING_COLORS,
@@ -94,7 +89,6 @@ import {
   type CompositeVpCfg,
   type CvdIndicatorCfg,
   type DeltaFlipCfg,
-  type DepthHistoryFrame,
   type DomDepthCfg,
   type DrawingTemplate,
   type DrawingTool,
@@ -168,7 +162,7 @@ import {
 } from '../lib/pineV5Engine';
 
 export { CANDLE_COLORWAYS };
-export type { CandleColorway, ChartDrawing, ChartPositionZone, DepthHistoryFrame, FixedVpRange };
+export type { CandleColorway, ChartDrawing, ChartPositionZone, FixedVpRange };
 
 interface CachedCandleRows {
   barFootprintStep: number;
@@ -277,7 +271,6 @@ export interface OrderflowFootprintChartProps {
   highlightedDomPrice?: number | null;
   domBids?: { price: number; size: number }[];
   domAsks?: { price: number; size: number }[];
-  depthFrames?: DepthHistoryFrame[];
   externalGexZoneFrames?: GexZoneFrame[];
   overlaySeries?: ChartOverlaySeries[];
   timezone?: ChartTimezone;
@@ -436,7 +429,6 @@ function drawButterflyBar(
 const EMPTY_GEX_LEVELS: GexStrikeRow[] = [];
 const EMPTY_GEX_KEY_LEVELS: GexKeyLevel[] = [];
 const EMPTY_DOM_LEVELS: { price: number; size: number }[] = [];
-const EMPTY_DEPTH_FRAMES: DepthHistoryFrame[] = [];
 const EMPTY_OVERLAY_SERIES: ChartOverlaySeries[] = [];
 const EMPTY_TRADE_MARKERS: BacktestChartMarker[] = [];
 const EMPTY_PRICE_LINES: ChartPriceLine[] = [];
@@ -475,7 +467,6 @@ export function OrderflowFootprintChart({
   highlightedDomPrice = null,
   domBids = EMPTY_DOM_LEVELS,
   domAsks = EMPTY_DOM_LEVELS,
-  depthFrames = EMPTY_DEPTH_FRAMES,
   externalGexZoneFrames,
   overlaySeries: externalOverlaySeries = EMPTY_OVERLAY_SERIES,
   timezone: timezoneProp,
@@ -1236,7 +1227,7 @@ export function OrderflowFootprintChart({
     }
     return [
       { id: 'tpl-key', name: 'Key Level Gold', color: '#D9B45B', lineWidth: 2, dashed: false },
-      { id: 'tpl-liq', name: 'Liquidity Dashed', color: '#B69CFF', lineWidth: 1.5, dashed: true },
+      { id: 'tpl-violet-dashed', name: 'Violet Dashed', color: '#B69CFF', lineWidth: 1.5, dashed: true },
     ];
   });
   const [tplNameDraft, setTplNameDraft] = useState<string>('');
@@ -1273,9 +1264,6 @@ export function OrderflowFootprintChart({
       }
     >
   >(new Map());
-  const replayDepthFramesRef = useRef<
-    Array<{ t: number; mid: number; bids: { price: number; size: number }[]; asks: { price: number; size: number }[] }>
-  >([]);
   const prevReplayBarIdxRef = useRef<number>(-1);
 
   // #6 Non-saving Replay Trading simulation state
@@ -1495,30 +1483,6 @@ export function OrderflowFootprintChart({
     }, intervalMs);
     return () => clearInterval(timer);
   }, [replayActive, replayPlaying, replaySpeed, candles.length]);
-
-  // Fetch recorded L2 depth frames once when Replay activates so historical depth replays natively when available
-  useEffect(() => {
-    if (!replayActive || isExternalBacktestChart || candles.length === 0) {
-      if (!replayActive) replayDepthFramesRef.current = [];
-      return;
-    }
-    let cancelled = false;
-    const fromTs = candles[0].t;
-    const toTs = candles[candles.length - 1].T || candles[candles.length - 1].t;
-    fetch(`/api/orderflow/depth-history?symbol=${encodeURIComponent(baseDrawSym)}&from=${fromTs}&to=${toTs}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!cancelled && data && Array.isArray(data.frames)) {
-          replayDepthFramesRef.current = data.frames;
-        }
-      })
-      .catch(() => {
-        // Fallback deterministic replay book handles missing L2 frames cleanly
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [replayActive, isExternalBacktestChart, baseDrawSym, candles.length > 0 ? candles[0].t : 0]);
 
   // Sync GEX/DEX snapshot strictly to the active Replay candle timestamp (preferring hydrated historical frames for instant zero-lag replay)
   useEffect(() => {
@@ -1768,10 +1732,6 @@ export function OrderflowFootprintChart({
   const sweptDomRef = useRef<Map<string, { atMs: number; prevSize: number }>>(new Map());
   const [domRedrawTick, setDomRedrawTick] = useState<number>(0);
   const [domBadgeCounts, setDomBadgeCounts] = useState<{ bids: number; asks: number }>({ bids: 0, asks: 0 });
-  const liveDepthFramesRef = useRef<DepthHistoryFrame[]>([]);
-  const compressedDepthRef = useRef<DepthHistoryFrame[]>([]);
-  const lastLiveDepthCaptureRef = useRef<number>(0);
-  const lastIdbDepthFlushRef = useRef<number>(0);
   const domSweepRafPendingRef = useRef<boolean>(false);
   const hoverCommitTimerRef = useRef<number | null>(null);
   const lastHoverCommitMsRef = useRef<number>(0);
@@ -1807,21 +1767,6 @@ export function OrderflowFootprintChart({
       // ignore
     }
   }, [drawingTemplates]);
-
-  useEffect(() => {
-    if (isExternalBacktestChart) return;
-    let cancelled = false;
-    loadCompressedDepthFrames(baseDrawSym)
-      .then((frames) => {
-        if (!cancelled && Array.isArray(frames) && frames.length > 0) {
-          compressedDepthRef.current = frames;
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [baseDrawSym, isExternalBacktestChart]);
 
   useEffect(() => {
     return () => {
@@ -2322,22 +2267,6 @@ export function OrderflowFootprintChart({
 
     domBookRef.current.bids = nextBids;
     domBookRef.current.asks = nextAsks;
-    if ((nextBids.size > 0 || nextAsks.size > 0) && nowMs - lastLiveDepthCaptureRef.current >= 750) {
-      lastLiveDepthCaptureRef.current = nowMs;
-      liveDepthFramesRef.current.push({
-        t: nowMs,
-        mid: curSpot,
-        bids: Array.from(nextBids.values()),
-        asks: Array.from(nextAsks.values()),
-      });
-      if (liveDepthFramesRef.current.length > 480) {
-        liveDepthFramesRef.current.splice(0, liveDepthFramesRef.current.length - 480);
-      }
-      if (!isExternalBacktestChart && nowMs - lastIdbDepthFlushRef.current >= 25_000 && liveDepthFramesRef.current.length >= 6) {
-        lastIdbDepthFlushRef.current = nowMs;
-        void saveCompressedDepthFrames(baseDrawSym, liveDepthFramesRef.current.slice(-120)).catch(() => {});
-      }
-    }
     setDomBadgeCounts((prev) =>
       prev.bids === nextBids.size && prev.asks === nextAsks.size ? prev : { bids: nextBids.size, asks: nextAsks.size },
     );
@@ -2433,34 +2362,10 @@ export function OrderflowFootprintChart({
       }
     }
 
-    const frames = replayDepthFramesRef.current;
-    let matchedFrame: (typeof frames)[number] | null = null;
-    if (frames.length > 0) {
-      let bestDiff = 15_000;
-      for (const fr of frames) {
-        const diff = Math.abs(fr.t - bar.t);
-        if (diff <= bestDiff) {
-          bestDiff = diff;
-          matchedFrame = fr;
-        }
-      }
-    }
-
     const nextBids = new Map<string, { price: number; size: number }>();
     const nextAsks = new Map<string, { price: number; size: number }>();
 
-    if (matchedFrame) {
-      for (const b of matchedFrame.bids) {
-        if (b.price < curSpot - 1e-6 && b.size > 0) {
-          nextBids.set(`B:${Math.round(b.price * 10000)}`, { price: b.price, size: b.size });
-        }
-      }
-      for (const a of matchedFrame.asks) {
-        if (a.price > curSpot + 1e-6 && a.size > 0) {
-          nextAsks.set(`A:${Math.round(a.price * 10000)}`, { price: a.price, size: a.size });
-        }
-      }
-    } else {
+    {
       // Span resting Bid/Ask ladder across the full visible price corridor (not compressed into a few ticks)
       const tailSlice = activeCandles.slice(-Math.min(activeCandles.length, candleLimit));
       let visMin = bar.l;
@@ -10039,7 +9944,6 @@ export function OrderflowFootprintChart({
     effectiveDomActive,
     showTpoCol,
     domRedrawTick,
-    depthFrames,
     overlaySeries,
     sessionLevelsCfg,
     computedSessionLevels,
@@ -13922,4 +13826,3 @@ export function OrderflowFootprintChart({
     </div>
   );
 }
-

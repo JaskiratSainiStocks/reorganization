@@ -1,5 +1,5 @@
 interface Env {
-  SNAPSHOTS: R2Bucket;
+  SNAPSHOTS: KVNamespace;
   ALPACA_API_KEY?: string;
   ALPACA_API_SECRET?: string;
   ACCESS_TOKEN?: string;
@@ -7,13 +7,10 @@ interface Env {
   MAX_PAGES_PER_SYMBOL?: string;
 }
 
-interface R2Object { key: string; customMetadata?: Record<string, string>; }
-interface R2ObjectBody extends R2Object { json<T = unknown>(): Promise<T>; }
-interface R2Bucket {
-  put(key: string, value: string, options?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> }): Promise<unknown>;
-  get(key: string): Promise<R2ObjectBody | null>;
-  list(options: { prefix: string; limit?: number; startAfter?: string; cursor?: string }): Promise<{ objects: R2Object[]; truncated: boolean; cursor?: string }>;
-  delete(key: string): Promise<void>;
+interface KVNamespace {
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  get<T = unknown>(key: string, type: 'json'): Promise<T | null>;
+  list(options: { prefix: string; limit?: number; cursor?: string }): Promise<{ keys: Array<{ name: string }>; list_complete: boolean; cursor?: string }>;
 }
 interface ScheduledController { cron: string; scheduledTime: number; }
 
@@ -141,8 +138,7 @@ async function collectSymbol(symbol: string, env: Env): Promise<{ contracts: num
   if (collected.length) {
     const key = `options/${symbol}/${capturedAt.replace(/[:.]/g, '-')}.json`;
     await env.SNAPSHOTS.put(key, JSON.stringify({ symbol, capturedAt, feed: 'indicative', delayedMinutes: 15, rows: collected }), {
-      httpMetadata: { contentType: 'application/json' },
-      customMetadata: { symbol, capturedAt, feed: 'indicative' },
+      expirationTtl: 14 * 24 * 60 * 60,
     });
   }
   return { contracts: collected.length, pages };
@@ -163,29 +159,26 @@ async function handleHistory(request: Request, env: Env): Promise<Response> {
   const prefix = `options/${symbol}/`;
   const rows: OptionRow[] = [];
   let nextCursor: string | undefined;
-  const appendObject = async (object: R2Object, startAt = 0): Promise<number> => {
-    const datePart = object.customMetadata?.capturedAt?.slice(0, 10) ?? object.key.slice(prefix.length, prefix.length + 10);
+  const appendObject = async (key: string, startAt = 0): Promise<number> => {
+    const datePart = key.slice(prefix.length, prefix.length + 10);
     if (datePart < from || datePart > to) return 0;
-    const snapshot = await env.SNAPSHOTS.get(object.key);
-    if (!snapshot) return 0;
-    const data = await snapshot.json() as { rows?: OptionRow[] };
-    const objectRows = data.rows ?? [];
+    const data = await env.SNAPSHOTS.get<{ rows?: OptionRow[] }>(key, 'json');
+    const objectRows = data?.rows ?? [];
     for (let index = startAt; index < objectRows.length; index += 1) {
       rows.push(objectRows[index]);
       if (rows.length === limit) {
         const hasMoreInObject = index + 1 < objectRows.length;
-        nextCursor = encodeCursor(object.key, hasMoreInObject ? index + 1 : Number.MAX_SAFE_INTEGER);
+        nextCursor = encodeCursor(key, hasMoreInObject ? index + 1 : Number.MAX_SAFE_INTEGER);
         break;
       }
     }
     return objectRows.length;
   };
 
-  let startAfter = `${prefix}${from}`;
+  let startAfter = cursor?.key ?? '';
   if (cursor && cursor.row !== Number.MAX_SAFE_INTEGER) {
-    const active = await env.SNAPSHOTS.get(cursor.key);
-    if (active) {
-      const payload = await active.json() as { rows?: OptionRow[] };
+    const payload = await env.SNAPSHOTS.get<{ rows?: OptionRow[] }>(cursor.key, 'json');
+    if (payload) {
       const objectRows = payload.rows ?? [];
       for (let index = cursor.row; index < objectRows.length && rows.length < limit; index += 1) rows.push(objectRows[index]);
       if (rows.length === limit) {
@@ -197,40 +190,18 @@ async function handleHistory(request: Request, env: Env): Promise<Response> {
   }
 
   if (rows.length < limit) {
-    let listCursor: string | undefined;
-    do {
-      const listing = await env.SNAPSHOTS.list({ prefix, limit: 1000, ...(listCursor ? { cursor: listCursor } : { startAfter }) });
-      for (const object of listing.objects) {
-        if (object.key <= startAfter) continue;
-        const datePart = object.customMetadata?.capturedAt?.slice(0, 10) ?? object.key.slice(prefix.length, prefix.length + 10);
-        if (datePart > to) return Response.json({ rows, sourceId: 'alpaca-indicative-collector', fetchedAt: new Date().toISOString(), nextCursor });
-        await appendObject(object);
-        startAfter = object.key;
-        if (rows.length === limit) break;
-      }
+    const listing = await env.SNAPSHOTS.list({ prefix, limit: 1000 });
+    for (const item of listing.keys) {
+      if (item.name <= startAfter) continue;
+      const datePart = item.name.slice(prefix.length, prefix.length + 10);
+      if (datePart > to) break;
+      await appendObject(item.name);
+      startAfter = item.name;
       if (rows.length === limit) break;
-      listCursor = listing.truncated ? listing.cursor : undefined;
-      if (!listing.truncated || !listing.objects.length) break;
-    } while (true);
+    }
     if (!nextCursor && rows.length === limit) nextCursor = encodeCursor(startAfter, Number.MAX_SAFE_INTEGER);
   }
   return Response.json({ rows, sourceId: 'alpaca-indicative-collector', fetchedAt: new Date().toISOString(), nextCursor });
-}
-
-async function pruneSnapshots(env: Env, symbols: string[]): Promise<void> {
-  const cutoff = new Date(Date.now() - 14 * 24 * 60 * 60_000).toISOString();
-  for (const symbol of symbols) {
-    let cursor: string | undefined;
-    let keepListing = true;
-    while (keepListing) {
-      const listing = await env.SNAPSHOTS.list({ prefix: `options/${symbol}/`, limit: 1000, ...(cursor ? { cursor } : {}) });
-      const expired = listing.objects.filter((object) => (object.customMetadata?.capturedAt ?? '').localeCompare(cutoff) < 0);
-      if (expired.length) await Promise.all(expired.map((object) => env.SNAPSHOTS.delete(object.key)));
-      const newestListed = listing.objects.at(-1)?.customMetadata?.capturedAt ?? '';
-      if (!listing.truncated || newestListed >= cutoff || !listing.cursor) keepListing = false;
-      else cursor = listing.cursor;
-    }
-  }
 }
 
 export default {
@@ -248,7 +219,6 @@ export default {
     const symbol = symbols[symbolIndex];
     try {
       const result = await collectSymbol(symbol, env);
-      if (minuteOfDay === 570) await pruneSnapshots(env, symbols);
       console.log(JSON.stringify({ event: 'collector_run', symbol, completedAt: new Date().toISOString(), ...result }));
     } catch (error) {
       throw new Error(`${symbol}: ${error instanceof Error ? error.message : String(error)}`);

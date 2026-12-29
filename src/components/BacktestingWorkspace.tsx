@@ -887,20 +887,6 @@ export function BacktestingWorkspace({
     );
   }, [session, currentReplayBar]);
 
-  const sessionDepthFrames = useMemo(() => {
-    const raw = session?.depth_frames;
-    if (!raw || !raw.length) return undefined;
-    return raw.map((f) => {
-      const bids = f.bids.map(([price, size]) => ({ price, size }));
-      const asks = f.asks.map(([price, size]) => ({ price, size }));
-      const bestBid = bids.length ? bids[0].price : 0;
-      const bestAsk = asks.length ? asks[0].price : 0;
-      const mid =
-        bestBid > 0 && bestAsk > 0 ? (bestBid + bestAsk) * 0.5 : bestBid > 0 ? bestBid : bestAsk;
-      return { t: f.t, mid, bids, asks };
-    });
-  }, [session?.depth_frames]);
-
   const snapPrice = useCallback(
     (raw: number) => Number((Math.round(raw / tickSize) * tickSize).toFixed(tickSize >= 0.1 ? 2 : 4)),
     [tickSize],
@@ -2288,23 +2274,6 @@ export function BacktestingWorkspace({
                           {(availability?.footprint_cached_days ?? 0).toLocaleString()}d cached · from {availability?.footprint_earliest_date || availability?.orderflow_earliest_date || orderflowDays[0] || '—'}
                         </div>
                       </div>
-                      <div className="dc-subpanel px-2.5 py-1.5 rounded border border-violet-400/30">
-                        <div className="text-[10px] text-violet-300 font-sans font-semibold">Liquidity Snapshots</div>
-                        <div className="text-sm font-bold text-slate-100">
-                          {(availability?.liquidity_days?.length ?? 0).toLocaleString()} d
-                        </div>
-                        <div className="text-[9px] text-slate-400" title={availability?.liquidity_source_note}>
-                          {availability?.liquidity_frame_count ?? 0} frames · {availability?.liquidity_earliest_date || '—'} → {availability?.liquidity_latest_date || '—'} · {(availability?.liquidity_verified_frame_count ?? 0) < (availability?.liquidity_frame_count ?? 0) ? 'source unknown' : 'source recorded'}
-                        </div>
-                        {!!availability?.liquidity_days?.length && (
-                          <details className="mt-1.5 text-[9px] text-violet-200">
-                            <summary className="cursor-pointer">Show exact dates ({availability.liquidity_days.length})</summary>
-                            <div className="mt-1 max-h-24 overflow-y-auto break-words text-slate-300">
-                              {availability.liquidity_days.join(' · ')}
-                            </div>
-                          </details>
-                        )}
-                      </div>
                     </div>
                   </div>
 
@@ -2446,9 +2415,6 @@ export function BacktestingWorkspace({
                         <span className="text-amber-300">{session.data_summary.greeks_days_vol_only}d vol-only</span>
                       )}
                       <span className="text-violet-300">{session.data_summary.intraday_gex_frames.toLocaleString()} GEX/DEX frames</span>
-                      {session.data_summary.depth_frames > 0 && (
-                        <span className="text-amber-200">{session.data_summary.depth_frames.toLocaleString()} DOM frames</span>
-                      )}
                     </div>
                   )}
 
@@ -3074,7 +3040,6 @@ export function BacktestingWorkspace({
                   historySource={`${session.history_source} · ${currentGreekProfile?.source_label || ''}`}
                   gexLevels={histOverlay.gexLevels}
                   gexKeyLevels={histOverlay.gexKeyLevels}
-                  depthFrames={sessionDepthFrames}
                   externalGexZoneFrames={session.intraday_gex_frames}
                   liveSpot={currentReplayBar.c}
                   callWallNq={currentGreekProfile?.call_wall_nq ?? null}
@@ -3140,7 +3105,6 @@ export function BacktestingWorkspace({
                     historySource={`MTF ${manualSplitTf} Sync`}
                     gexLevels={histOverlay.gexLevels}
                     gexKeyLevels={histOverlay.gexKeyLevels}
-                    depthFrames={sessionDepthFrames}
                     externalGexZoneFrames={session.intraday_gex_frames}
                     liveSpot={currentReplayBar.c}
                     callWallNq={currentGreekProfile?.call_wall_nq ?? null}
@@ -4387,4 +4351,3 @@ export function BacktestingWorkspace({
     </div>
   );
 }
-

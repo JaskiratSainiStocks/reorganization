@@ -20,7 +20,7 @@ import {
   mergeCandleSeries,
   saveOrderflowCandlesToIdb,
 } from '../lib/orderflowStorage';
-import { OrderflowFootprintChart, type ChartDrawing, type DepthHistoryFrame, type FixedVpRange } from './OrderflowFootprintChart';
+import { OrderflowFootprintChart, type ChartDrawing, type FixedVpRange } from './OrderflowFootprintChart';
 import { GexHeatmap3D } from './GexHeatmap3D';
 import { formatClock } from './chart/chartTimeAndSession';
 import { guardedFetch } from '../lib/fetchGuard';
@@ -169,7 +169,6 @@ export function OrderflowView({
   const loadingOlderCountRef = useRef<number>(0);
   const [isSyncingArchive, setIsSyncingArchive] = useState<boolean>(false);
   const [archiveSyncNote, setArchiveSyncNote] = useState<string>('');
-  const [depthFrames, setDepthFrames] = useState<DepthHistoryFrame[]>([]);
   const [serverMarketOpen, setServerMarketOpen] = useState<boolean | null>(null);
 
   const isClientMarketOpen = useCallback((sym: string) => {
@@ -224,40 +223,9 @@ export function OrderflowView({
   useEffect(() => {
     setEndTs(null);
     setArchiveSyncNote('');
-    setDepthFrames([]);
     setServerMarketOpen(null);
     seenLiveTradeKeysRef.current.clear();
   }, [symbol, timeframe]);
-
-  // #3 Orderbook Heatmap: Fetch recent recorded L2 depth frames for live/historical rendering
-  useEffect(() => {
-    if (!orderflowAvailable) return;
-    let cancelled = false;
-    const loadDepth = async () => {
-      try {
-        const toTs = endTs ?? Date.now();
-        const fromTs = toTs - 6 * 3600_000;
-        const res = await guardedFetch(`/api/orderflow/depth-history?symbol=${encodeURIComponent(symbol)}&from=${fromTs}&to=${toTs}`);
-        if (!res || !res.ok || cancelled) return;
-        const data = await res.json();
-        if (!cancelled && data && Array.isArray(data.frames)) {
-          setDepthFrames(data.frames as DepthHistoryFrame[]);
-        }
-      } catch {
-        // fallback live capture ring inside OrderflowFootprintChart still works seamlessly
-      }
-    };
-    void loadDepth();
-    if (!autoRefresh || !marketOpen || endTs !== null) return;
-    const tmr = window.setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      void loadDepth();
-    }, 30_000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(tmr);
-    };
-  }, [orderflowAvailable, symbol, endTs, autoRefresh, marketOpen]);
 
   // Split View secondary timeframe fetch
   useEffect(() => {
@@ -1095,7 +1063,6 @@ export function OrderflowView({
               isLoadingOlder={isLoadingOlder}
               domBids={orderflow.dom_top_bids}
               domAsks={orderflow.dom_top_asks}
-              depthFrames={depthFrames}
               timezone={timezone}
               onTimezoneChange={onTimezoneChange}
               syncHoverTs={splitView ? syncHoverTs : null}
@@ -1273,7 +1240,7 @@ export function OrderflowView({
 
           <div className="p-4 flex-1">
             <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-2.5">
-              DOM Liquidity Absorption Alerts
+              DOM Absorption Alerts
             </h4>
             {absorptions.length === 0 ? (
               <p className="text-xs text-slate-500 dark:text-slate-400">

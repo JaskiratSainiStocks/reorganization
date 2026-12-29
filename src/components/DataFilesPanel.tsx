@@ -29,15 +29,13 @@ interface DataFilesResponse {
   root: DataTreeNode;
 }
 
-const CATEGORY_TABS: Array<{ id: string; label: string; folder?: string }> = [
+const CATEGORY_TABS: Array<{ id: string; label: string; folders?: string[] }> = [
   { id: 'all', label: 'All Folders' },
-  { id: 'Greeks_All', label: 'Greeks & IV', folder: 'Greeks_All' },
-  { id: 'GEX', label: 'GEX & DEX', folder: 'GEX' },
-  { id: 'Candles', label: 'Candles & Footprint', folder: 'Candles' },
-  { id: 'DOM', label: 'DOM', folder: 'DOM' },
-  { id: 'LiquidityHistory', label: 'Liquidity', folder: 'LiquidityHistory' },
-  { id: 'Spot_Daily', label: 'Spot & Vol', folder: 'Spot_Daily' },
-  { id: 'Backtests', label: 'Backtests', folder: 'Backtests' },
+  { id: 'options', label: 'Options & Greeks', folders: ['Greeks_All', 'GEX'] },
+  { id: 'orderflow', label: 'Orderflow & DOM', folders: ['Candles', 'DOM'] },
+  { id: 'volatility', label: 'Spot & Volatility', folders: ['Spot_Daily'] },
+  { id: 'Backtests', label: 'Backtests', folders: ['Backtests'] },
+  { id: 'Config', label: 'Config', folders: ['Config'] },
 ];
 
 const MARKET_CHIPS = ['ALL', 'NQ', 'ES', 'GC', 'BTC'] as const;
@@ -109,7 +107,7 @@ export const DataFilesPanel: React.FC = () => {
   const [exporting, setExporting] = useState(false);
   const [exportNote, setExportNote] = useState('');
   const [expanded, setExpanded] = useState<Set<string>>(
-    () => new Set(['Greeks_All', 'GEX', 'Candles', 'DOM', 'Spot_Daily']),
+    () => new Set(['Greeks_All', 'GEX', 'Candles', 'DOM', 'Spot_Daily', 'Backtests', 'Config']),
   );
 
   const fetchTree = useCallback(async () => {
@@ -138,9 +136,7 @@ export const DataFilesPanel: React.FC = () => {
       const res = await fetch('/api/data-files/export-now', { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json?.error || `HTTP ${res.status}`);
-      setExportNote(
-        `Saved ${json.greeksFiles ?? 0} Greek file(s) & ${json.domFiles ?? 0} DOM file(s)`,
-      );
+      setExportNote(`Saved ${json.greeksFiles ?? 0} Greek file(s)`);
       await fetchTree();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to export snapshots.');
@@ -195,10 +191,11 @@ export const DataFilesPanel: React.FC = () => {
 
   const visibleChildren = useMemo(() => {
     if (!data?.root) return [] as DataTreeNode[];
-    const baseChildren =
-      category === 'all'
-        ? data.root.children || []
-        : (data.root.children || []).filter((c) => c.name === category);
+    const activeTab = CATEGORY_TABS.find((tab) => tab.id === category);
+    const selectedFolders = activeTab?.folders || [];
+    const baseChildren = category === 'all'
+      ? data.root.children || []
+      : (data.root.children || []).filter((c) => selectedFolders.includes(c.name));
     const out: DataTreeNode[] = [];
     for (const ch of baseChildren) {
       const filtered = filterTree(ch, search.trim(), market);
@@ -337,7 +334,7 @@ export const DataFilesPanel: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-semibold disabled:opacity-50"
             >
               <Download className={`w-3.5 h-3.5 ${exporting ? 'animate-pulse' : ''}`} />
-              <span>{exporting ? 'Exporting...' : 'Export Greeks & DOM'}</span>
+                <span>{exporting ? 'Exporting...' : 'Export Greeks'}</span>
             </button>
             <button
               type="button"
@@ -402,26 +399,43 @@ export const DataFilesPanel: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1">
               {CATEGORY_TABS.map((tab) => {
-                const stat = tab.folder ? categoryCounts.get(tab.folder) : null;
+                const stat = tab.folders?.reduce(
+                  (sum, folder) => {
+                    const item = categoryCounts.get(folder);
+                    return item ? { files: sum.files + item.files, bytes: sum.bytes + item.bytes } : sum;
+                  },
+                  { files: 0, bytes: 0 },
+                );
                 const active = category === tab.id;
                 return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setCategory(tab.id)}
-                    className={`px-2.5 py-1.5 rounded text-xs font-medium transition-colors ${
-                      active
-                        ? 'bg-sky-600 text-white'
-                        : 'border border-[var(--dc-border)] dc-subpanel text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {tab.label}
-                    {stat && (
-                      <span className={`ml-1.5 font-mono text-[10px] ${active ? 'text-sky-100' : 'text-slate-400'}`}>
-                        {stat.files}
-                      </span>
+                  <div key={tab.id} className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setCategory(tab.id)}
+                      className={`px-2.5 py-1.5 rounded text-xs font-medium transition-colors ${
+                        active
+                          ? 'bg-sky-600 text-white'
+                          : 'border border-[var(--dc-border)] dc-subpanel text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      {tab.label}
+                      {stat && stat.files > 0 && (
+                        <span className={`ml-1.5 font-mono text-[10px] ${active ? 'text-sky-100' : 'text-slate-400'}`}>
+                          {stat.files}
+                        </span>
+                      )}
+                    </button>
+                    {active && tab.folders && stat && stat.files > 0 && (
+                      <a
+                        href={`/api/data-files/download-bundle?category=${encodeURIComponent(tab.id)}`}
+                        download
+                        title={`Download ${tab.label} as one ZIP`}
+                        className="inline-flex items-center justify-center w-7 h-7 rounded border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400"
+                      >
+                        <FolderArchive className="w-3.5 h-3.5" />
+                      </a>
                     )}
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -508,4 +522,3 @@ export const DataFilesPanel: React.FC = () => {
     </div>
   );
 };
-

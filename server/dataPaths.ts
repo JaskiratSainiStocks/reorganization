@@ -13,6 +13,7 @@ export const LEGACY_STATE_DIR = path.join(process.cwd(), '.state');
 
 let dirsEnsured = false;
 let didMigrate = false;
+let didRemoveRetiredDomSnapshots = false;
 
 export function ensureDataDirs() {
   if (!dirsEnsured) {
@@ -32,6 +33,32 @@ export function ensureDataDirs() {
   if (!didMigrate) {
     migrateLegacyStateToData();
   }
+  if (!didRemoveRetiredDomSnapshots) {
+    didRemoveRetiredDomSnapshots = true;
+    removeRetiredDec28DomSnapshots();
+  }
+}
+
+function removeRetiredDec28DomSnapshots() {
+  const markets = new Set(['NQ', 'ES', 'GC', 'BTC']);
+  const filePattern = /^(NQ|ES|GC|BTC)_dom_depth_2026-12-28\.(?:csv|json|json\.gz)$/i;
+  const visit = (dir: string) => {
+    if (!fs.existsSync(dir)) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isSymbolicLink()) continue;
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        visit(fullPath);
+      } else if (entry.isFile() && filePattern.test(entry.name) && markets.has(entry.name.split('_')[0].toUpperCase())) {
+        try {
+          fs.unlinkSync(fullPath);
+        } catch {
+          // Keep startup running if an old snapshot cannot be removed.
+        }
+      }
+    }
+  };
+  visit(DATA_ROOT);
 }
 
 export function sanitizeToken(raw: string): string {

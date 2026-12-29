@@ -1,0 +1,15 @@
+name = "quantlab-market-collector"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[r2_buckets]]
+binding = "SNAPSHOTS"
+bucket_name = "quantlab-market-snapshots"
+
+[vars]
+SYMBOLS = "SPY,QQQ,GLD"
+MAX_PAGES_PER_SYMBOL = "2"
+

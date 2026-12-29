@@ -96,6 +96,13 @@ export const MARKET_DATA_SOURCES: SourceMeta[] = [
     note: 'Existing optional API-key integration. Account and key required; only use if already configured. Not an options chain or CME source.',
   },
   {
+    id: 'alpaca-indicative-collector', name: 'Alpaca scheduled indicative snapshots', datasets: ['options_chain'], symbols: ['SPY', 'QQQ', 'GLD'],
+    coverage: { from: 'since worker deployment', to: null }, license: 'broker', commercialUse: false,
+    realtime: false, delayedMinutes: 15, availability: 'manual_import',
+    note: 'Optional private Cloudflare Worker archive. Requires free Alpaca and Cloudflare accounts. Indicative feed only; snapshots begin after deployment.',
+    url: 'https://docs.alpaca.markets/us/v1.1/docs/about-market-data-api',
+  },
+  {
     id: 'dukascopy-yahoo-proxies', name: 'Dukascopy / Yahoo proxy bars', datasets: ['futures_bars'], symbols: ['NQ', 'ES', 'GC'],
     coverage: { from: 'varies by instrument', to: null }, license: 'restricted', commercialUse: false,
     realtime: false, delayedMinutes: 0, availability: 'unverified',

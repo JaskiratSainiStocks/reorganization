@@ -46,6 +46,7 @@ Serves the pre-built frontend from `dist/` and API/SSE/WebSockets from `server.t
 - **Existing Market Data (`data/`):** Ignored by Git so pulls stay fast and never overwrite your local archive. On first launch, the app recreates the folder structure automatically. To bring over an existing archive once, download it from **Settings → Data Files & Downloads** and extract it into `./data/`.
 - **Optional `.env` Keys:**
   - `ALPACA_API_KEY` / `ALPACA_API_SECRET` — Free Alpaca Basic key for 5m intraday options snapshots.
+  - `MARKET_COLLECTOR_URL` / `MARKET_COLLECTOR_TOKEN` — private Cloudflare Worker endpoint and access token for scheduled SPY, QQQ, and GLD indicative snapshots. Worker setup is in [`cloudflare/market-collector/README.md`](cloudflare/market-collector/README.md).
   - `GEMINI_API_KEY` — Enables AI Pine Script generation and trade review.
   - `PORT` — Defaults to `3000`.
 - **Cloud Sync (Firebase):** `localhost` works in Firebase Auth by default. If you deploy to a custom domain, add it under **Firebase Console → Authentication → Settings → Authorized domains**.
@@ -57,8 +58,9 @@ Serves the pre-built frontend from `dist/` and API/SSE/WebSockets from `server.t
 - Cboe snapshots remain marked **Delayed (15m)**. They are current snapshots only, not historical chain archives.
 - QuantConnect files can be imported manually. The app does not call a QuantConnect runtime API or download gated archives.
 - Options CSV files can be imported locally from the same panel. Imports are normalized to UTC, deduplicated by session/contract, compressed under `data/MarketData/Options/`, and appear in Files & Downloads.
+- A separately deployed Cloudflare Worker can collect Alpaca's free indicative option snapshots while this app is off. It captures SPY, QQQ, and GLD every 15 minutes, keeps 14 days, and labels the feed delayed. It does not supply open interest, OPRA, CME depth, or historical order flow. The Worker must be deployed and its URL/token added to `.env` before the app can read the archive.
 - Sources with unclear reuse rights or payment gates are marked unavailable and are not queried. The ticksstart sample is research-only and is not used in app charts or redistributed.
-- There is no no-signup always-on collector in this setup. GitHub Actions could run best-effort scheduled checks, but no workflow is configured here; scheduled runs may be delayed and cannot provide continuous capture. Live local feeds only collect while this app and their bridge are running.
+- Local live feeds still collect only while the app and their bridge are running. Scheduled worker collection is independent and limited to the delayed indicative options snapshots above.
 
 Source references: [Dubach options dataset and MIT license](https://github.com/waterscep/sks-options-dataset-hist), [DuckDB remote Parquet reads](https://duckdb.org/docs/lts/core_extensions/httpfs/https), [Cboe delayed quote policies](https://cdn.cboe.com/resources/membership/Market_Data_Policies.pdf), [GitHub Actions schedule limits](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 

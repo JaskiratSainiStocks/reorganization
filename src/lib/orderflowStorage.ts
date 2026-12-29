@@ -1,13 +1,10 @@
 import type { GexZoneFrame, OrderflowCandle, OrderflowTimeframe } from './quantMath';
-import type { DepthHistoryFrame } from '../components/chart/chartTypes';
 
 const DB_NAME = 'deepgex_superchart_v5';
 const STORE_NAME = 'candle_series';
-const DEPTH_STORE_NAME = 'depth_frames_compressed';
 const GEX_FRAMES_STORE_NAME = 'gex_zone_frames';
-const DB_VERSION = 6;
+const DB_VERSION = 7;
 const MAX_IDB_CANDLES = 8000;
-const MAX_COMPRESSED_DEPTH_FRAMES = 3600;
 const MAX_IDB_GEX_FRAMES = 6000;
 
 const TF_SNAP_MS: Record<OrderflowTimeframe, number> = {
@@ -47,8 +44,8 @@ function openDb(): Promise<IDBDatabase | null> {
         if (!db.objectStoreNames.contains(STORE_NAME)) {
           db.createObjectStore(STORE_NAME, { keyPath: 'key' });
         }
-        if (!db.objectStoreNames.contains(DEPTH_STORE_NAME)) {
-          db.createObjectStore(DEPTH_STORE_NAME, { keyPath: 'symbol' });
+        if ((evt.oldVersion || 0) < 7 && db.objectStoreNames.contains('depth_frames_compressed')) {
+          db.deleteObjectStore('depth_frames_compressed');
         }
         if (!db.objectStoreNames.contains(GEX_FRAMES_STORE_NAME)) {
           db.createObjectStore(GEX_FRAMES_STORE_NAME, { keyPath: 'symbol' });
@@ -456,115 +453,6 @@ export async function clearAllOrderflowIdb(): Promise<void> {
       tx.onerror = () => resolve();
     } catch {
       resolve();
-    }
-  });
-}
-
-// #32 Historical Depth Replay Density Compression
-// Packs DepthHistoryFrame[] using delta-encoded timestamps and flat scaled-int [price*100, size*100] arrays
-type PackedDepthTuple = [number, number, number[], number[]];
-interface StoredCompressedDepthRecord {
-  symbol: string;
-  baseTs: number;
-  updatedAt: number;
-  frames: PackedDepthTuple[];
-}
-
-function packDepthFrames(frames: DepthHistoryFrame[]): { baseTs: number; packed: PackedDepthTuple[] } {
-  if (!frames.length) return { baseTs: 0, packed: [] };
-  const sorted = [...frames]
-    .filter((f) => f && Number.isFinite(f.t))
-    .sort((a, b) => a.t - b.t)
-    .slice(-MAX_COMPRESSED_DEPTH_FRAMES);
-  if (!sorted.length) return { baseTs: 0, packed: [] };
-  const baseTs = sorted[0].t;
-  let prevTs = baseTs;
-  const packed: PackedDepthTuple[] = sorted.map((f) => {
-    const dt = Math.max(0, Math.round(f.t - prevTs));
-    prevTs = f.t;
-    const midInt = Math.round((f.mid || 0) * 100);
-    const bidsFlat: number[] = [];
-    for (let i = 0; i < (f.bids?.length || 0); i++) {
-      bidsFlat.push(Math.round(f.bids[i].price * 100), Math.round(f.bids[i].size * 100));
-    }
-    const asksFlat: number[] = [];
-    for (let i = 0; i < (f.asks?.length || 0); i++) {
-      asksFlat.push(Math.round(f.asks[i].price * 100), Math.round(f.asks[i].size * 100));
-    }
-    return [dt, midInt, bidsFlat, asksFlat];
-  });
-  return { baseTs, packed };
-}
-
-function unpackDepthFrames(rec: StoredCompressedDepthRecord | undefined): DepthHistoryFrame[] {
-  if (!rec || !Array.isArray(rec.frames) || !rec.frames.length) return [];
-  let curTs = rec.baseTs || 0;
-  const out: DepthHistoryFrame[] = new Array(rec.frames.length);
-  for (let i = 0; i < rec.frames.length; i++) {
-    const [dt, midInt, bidsFlat, asksFlat] = rec.frames[i];
-    curTs += dt;
-    const bids: { price: number; size: number }[] = [];
-    for (let j = 0; j + 1 < bidsFlat.length; j += 2) {
-      bids.push({ price: bidsFlat[j] / 100, size: bidsFlat[j + 1] / 100 });
-    }
-    const asks: { price: number; size: number }[] = [];
-    for (let j = 0; j + 1 < asksFlat.length; j += 2) {
-      asks.push({ price: asksFlat[j] / 100, size: asksFlat[j + 1] / 100 });
-    }
-    out[i] = { t: curTs, mid: midInt / 100, bids, asks };
-  }
-  return out;
-}
-
-export async function loadCompressedDepthFrames(symbol: string): Promise<DepthHistoryFrame[]> {
-  const db = await openDb();
-  if (!db || !db.objectStoreNames.contains(DEPTH_STORE_NAME)) return [];
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(DEPTH_STORE_NAME, 'readonly');
-      const store = tx.objectStore(DEPTH_STORE_NAME);
-      const req = store.get(symbol);
-      req.onsuccess = () => resolve(unpackDepthFrames(req.result as StoredCompressedDepthRecord | undefined));
-      req.onerror = () => resolve([]);
-    } catch {
-      resolve([]);
-    }
-  });
-}
-
-export async function saveCompressedDepthFrames(
-  symbol: string,
-  incoming: DepthHistoryFrame[],
-): Promise<DepthHistoryFrame[]> {
-  const existing = await loadCompressedDepthFrames(symbol);
-  const byTs = new Map<number, DepthHistoryFrame>();
-  for (const f of existing) {
-    if (f && Number.isFinite(f.t)) byTs.set(f.t, f);
-  }
-  for (const f of incoming) {
-    if (f && Number.isFinite(f.t)) byTs.set(f.t, f);
-  }
-  const merged = Array.from(byTs.values())
-    .sort((a, b) => a.t - b.t)
-    .slice(-MAX_COMPRESSED_DEPTH_FRAMES);
-  const db = await openDb();
-  if (!db || !db.objectStoreNames.contains(DEPTH_STORE_NAME)) return merged;
-  const { baseTs, packed } = packDepthFrames(merged);
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(DEPTH_STORE_NAME, 'readwrite');
-      const store = tx.objectStore(DEPTH_STORE_NAME);
-      const record: StoredCompressedDepthRecord = {
-        symbol,
-        baseTs,
-        updatedAt: Date.now(),
-        frames: packed,
-      };
-      store.put(record);
-      tx.oncomplete = () => resolve(merged);
-      tx.onerror = () => resolve(merged);
-    } catch {
-      resolve(merged);
     }
   });
 }

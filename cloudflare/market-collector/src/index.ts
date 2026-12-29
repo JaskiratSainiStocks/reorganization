@@ -1,8 +1,8 @@
 interface Env {
   SNAPSHOTS: R2Bucket;
-  ALPACA_API_KEY: string;
-  ALPACA_API_SECRET: string;
-  ACCESS_TOKEN: string;
+  ALPACA_API_KEY?: string;
+  ALPACA_API_SECRET?: string;
+  ACCESS_TOKEN?: string;
   SYMBOLS?: string;
   MAX_PAGES_PER_SYMBOL?: string;
 }
@@ -116,6 +116,7 @@ function authorized(request: Request, env: Env): boolean {
 }
 
 async function collectSymbol(symbol: string, env: Env): Promise<{ contracts: number; pages: number }> {
+  if (!env.ALPACA_API_KEY || !env.ALPACA_API_SECRET) throw new Error('Alpaca credentials are not configured.');
   const capturedAt = new Date().toISOString();
   const collected: OptionRow[] = [];
   let pageToken: string | null = null;
@@ -234,7 +235,10 @@ async function pruneSnapshots(env: Env, symbols: string[]): Promise<void> {
 
 export default {
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
-    if (!env.ALPACA_API_KEY || !env.ALPACA_API_SECRET) throw new Error('Set ALPACA_API_KEY and ALPACA_API_SECRET Worker secrets.');
+    if (!env.ALPACA_API_KEY || !env.ALPACA_API_SECRET) {
+      console.warn('Collector is paused until ALPACA_API_KEY and ALPACA_API_SECRET are added as Worker secrets.');
+      return;
+    }
     const nyNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
     const weekday = nyNow.getDay();
     const minuteOfDay = nyNow.getHours() * 60 + nyNow.getMinutes();

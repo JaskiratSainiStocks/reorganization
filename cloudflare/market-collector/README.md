@@ -6,9 +6,9 @@ This Cloudflare Worker polls Alpaca's free `indicative` options feed and stores 
 
 1. Install Node.js and Wrangler, then sign into Cloudflare from the terminal: `npx wrangler login`.
 2. Create the R2 bucket named `quantlab-market-snapshots`: `npx wrangler r2 bucket create quantlab-market-snapshots`.
-3. Add the Alpaca key and secret as Worker secrets: `npx wrangler secret put ALPACA_API_KEY` and `npx wrangler secret put ALPACA_API_SECRET`.
-4. Create a long random token and add it with `npx wrangler secret put ACCESS_TOKEN`. Save that same token for the app connection.
-5. Deploy from this directory with `npx wrangler deploy`.
+3. Deploy once from this directory with `npx wrangler deploy`. Collection remains paused until the credentials are added.
+4. Add the Alpaca key and secret as Worker secrets: `npx wrangler secret put ALPACA_API_KEY` and `npx wrangler secret put ALPACA_API_SECRET`.
+5. Create a long random token and add it with `npx wrangler secret put ACCESS_TOKEN`. Save that same token for the app connection.
 
 The Worker uses the free Cron and R2 allowances. R2's free allowance is 10 GB-month storage, 1 million writes, and 10 million reads monthly. The Worker retains 14 days of snapshots to bound storage. Current settings rotate through SPY, QQQ, and GLD every five minutes, so each underlying is captured every 15 minutes. The worker stores up to two pages (2,000 contracts) per underlying per poll.
 

@@ -84,7 +84,6 @@ import {
   getCandleAggTradesDir,
   getCandleAlpacaOrderflowDir,
   getCandleDukascopyDir,
-  getDomExportDir,
   getGexMarketDir,
   getGreeksExportDir,
   migrateLegacyStateToData,
@@ -93,7 +92,6 @@ import {
 } from './server/dataPaths.ts';
 import { buildZipBufferFromFiles, collectFilesForZip } from './server/zipBuilder.ts';
 import { getMarketNews } from './server/newsScanner.ts';
-import { getLiquidityHistoryCoverage, loadLiquidityDepthHistory } from './server/liquidityHistory.ts';
 
 ensureDataDirs();
 migrateLegacyStateToData();
@@ -4117,32 +4115,6 @@ async function startServer() {
     }
   });
 
-  app.get('/api/orderflow/depth-history', async (req, res) => {
-    try {
-      const spec = resolveMarketSpec(typeof req.query.symbol === 'string' ? req.query.symbol : 'NQ');
-      const fromTs = req.query.from ? Number(req.query.from) : undefined;
-      const toTs = req.query.to ? Number(req.query.to) : undefined;
-      if (!spec.hlCoin) return res.json({ symbol: spec.id, frames: [] });
-      const feed = await feedManager.getOrStart(spec.hlCoin);
-      const stored = loadLiquidityDepthHistory(
-        spec.id,
-        Number.isFinite(fromTs) ? fromTs : Date.now() - 7 * 86_400_000,
-        Number.isFinite(toTs) ? toTs : Date.now(),
-        20_000,
-      ).filter((frame) => (spec.id === 'BTC' ? frame.source === 'Binance Spot L2' : frame.source === 'NinjaTrader CME L2'));
-      const byTime = new Map<number, (typeof stored)[number]>();
-      for (const frame of stored) byTime.set(frame.t, frame);
-      for (const frame of feed.getDepthHistory(fromTs, toTs)) {
-        const isRealSource = spec.id === 'BTC' ? frame.source === 'Binance Spot L2' : frame.source === 'NinjaTrader CME L2';
-        if (isRealSource && !byTime.has(frame.t)) byTime.set(frame.t, frame);
-      }
-      const frames = Array.from(byTime.values()).sort((a, b) => a.t - b.t);
-      return res.json({ symbol: spec.id, frames, archive_interval_ms: 60_000, archive_levels_per_side: 12 });
-    } catch (err) {
-      return res.status(500).json({ error: err instanceof Error ? err.message : 'Depth history fetch failed' });
-    }
-  });
-
   // Historical Backtester: strictly returns verified available days & cached bundles
   app.get('/api/backtest/availability', async (req, res) => {
     try {
@@ -4162,16 +4134,7 @@ async function startServer() {
         }
       }
       const avail = await getBacktestAvailability(spec, [...cachedDays].sort());
-      const liquidity = getLiquidityHistoryCoverage(spec.id);
-      return res.json({
-        ...avail,
-        liquidity_days: liquidity.days,
-        liquidity_frame_count: liquidity.frame_count,
-        liquidity_verified_frame_count: liquidity.verified_frame_count,
-        liquidity_earliest_date: liquidity.earliest_date,
-        liquidity_latest_date: liquidity.latest_date,
-        liquidity_source_note: liquidity.source_note,
-      });
+      return res.json(avail);
     } catch (err) {
       return res.status(500).json({ error: err instanceof Error ? err.message : 'Backtest availability check failed' });
     }
@@ -4284,28 +4247,6 @@ async function startServer() {
               (_, i) => i === 0 || i === rawZoneFrames.length - 1 || i % Math.ceil(rawZoneFrames.length / MAX_SESSION_ZONES) === 0,
             );
 
-      const storedDepthFrames = spec.hlCoin
-        ? loadLiquidityDepthHistory(spec.id, startMs, endMs, 20_000).filter((frame) =>
-            spec.id === 'BTC' ? frame.source === 'Binance Spot L2' : frame.source === 'NinjaTrader CME L2',
-          )
-        : [];
-      const depthByTime = new Map<number, (typeof storedDepthFrames)[number]>();
-      for (const frame of storedDepthFrames) depthByTime.set(frame.t, frame);
-      if (spec.hlCoin) {
-        for (const frame of feed.getDepthHistory(startMs, endMs)) {
-          const isRealSource = spec.id === 'BTC' ? frame.source === 'Binance Spot L2' : frame.source === 'NinjaTrader CME L2';
-          if (isRealSource && !depthByTime.has(frame.t)) depthByTime.set(frame.t, frame);
-        }
-      }
-      const rawDepthFrames = Array.from(depthByTime.values()).sort((a, b) => a.t - b.t);
-      const MAX_SESSION_DEPTH = 400;
-      const depthFrames =
-        rawDepthFrames.length <= MAX_SESSION_DEPTH
-          ? rawDepthFrames
-          : rawDepthFrames.filter(
-              (_, i) => i === 0 || i === rawDepthFrames.length - 1 || i % Math.ceil(rawDepthFrames.length / MAX_SESSION_DEPTH) === 0,
-            );
-
       const hasProxyTicks =
         candleRes.tick_sources.has_dukascopy_ticks ||
         candleRes.tick_sources.has_alpaca_iex_ticks ||
@@ -4370,7 +4311,6 @@ async function startServer() {
         intraday_gex_frames: intradayGexFrames.length,
         alpaca_5m_frames: alpaca5mCount,
         live_recorded_frames: liveRecordedCount,
-        depth_frames: depthFrames.length,
         has_dukascopy_ticks: candleRes.tick_sources.has_dukascopy_ticks,
         has_alpaca_iex_ticks: candleRes.tick_sources.has_alpaca_iex_ticks,
         has_binance_agg_trades: candleRes.tick_sources.has_binance_agg_trades,
@@ -4393,10 +4333,9 @@ async function startServer() {
         candles: candleRes.candles,
         greeks_timeline: greeksTimeline,
         intraday_gex_frames: intradayGexFrames,
-        depth_frames: depthFrames,
         data_summary: dataSummary,
         history_source: candleRes.history_source,
-        storage_note: `Cached locally (${candleRes.candles.length} bars · ${fpNote} · ${greeksTimeline.length} daily Greek frames · ${intradayGexFrames.length} GEX/DEX frames${depthFrames.length ? ` · ${depthFrames.length} DOM frames` : ''})`,
+        storage_note: `Cached locally (${candleRes.candles.length} bars · ${fpNote} · ${greeksTimeline.length} daily Greek frames · ${intradayGexFrames.length} GEX/DEX frames)`,
       };
 
       if (payload.candles.length > 0) {
@@ -4436,6 +4375,7 @@ async function startServer() {
     if (!normalized) return path.resolve(DATA_ROOT);
     const segments = normalized.split('/');
     if (segments.some((s) => s === '..' || s === '.')) return null;
+    if (segments[0] === 'LiquidityHistory') return null;
 
     const rootResolved = path.resolve(DATA_ROOT);
     const candidate = path.resolve(rootResolved, normalized);
@@ -4481,6 +4421,7 @@ async function startServer() {
     }
 
     for (const ent of entries) {
+      if (absDir === rootResolved && ent.name === 'LiquidityHistory') continue;
       if (ent.name.endsWith('.tmp') || ent.name === '.DS_Store') continue;
       const full = path.join(absDir, ent.name);
       if (ent.isSymbolicLink()) continue;
@@ -4523,17 +4464,15 @@ async function startServer() {
     };
   };
 
-  const exportAllGreeksAndDomSnapshots = () => {
+  const exportAllGreeksSnapshots = () => {
     ensureDataDirs();
     const today = tsToIsoDate(Date.now());
     let greeksFiles = 0;
-    let domFiles = 0;
     const markets: string[] = [];
 
     for (const m of MARKET_CATALOG) {
       const snap = snapshotByMarket.get(m.id);
       const archivedDays = loadArchivedGexDays(m.id);
-      const hlFeed = m.hlCoin ? feedManager.getExisting(m.hlCoin) : undefined;
       let marketTouched = false;
 
       if (snap || archivedDays.length > 0) {
@@ -4643,55 +4582,19 @@ async function startServer() {
         }
       }
 
-      const bids = (snap?.orderflow?.dom_top_bids || hlFeed?.domTopBids || []).slice(0, 200);
-      const asks = (snap?.orderflow?.dom_top_asks || hlFeed?.domTopAsks || []).slice(0, 200);
-      const depthFrames = hlFeed ? hlFeed.getDepthHistory() : [];
-      if (bids.length > 0 || asks.length > 0 || depthFrames.length > 0) {
-        const dDir = getDomExportDir(m.id);
-        fs.mkdirSync(dDir, { recursive: true });
-        const domHeader = 'side,level,price,size\n';
-        const domRows = [
-          ...bids.map((b, idx) => `BID,${idx + 1},${b.price},${b.size}`),
-          ...asks.map((a, idx) => `ASK,${idx + 1},${a.price},${a.size}`),
-        ].join('\n');
-        replaceDatedFile(dDir, `${m.id}_dom_depth`, today, today, '.csv', Buffer.from(domHeader + domRows, 'utf-8'));
-        domFiles += 1;
-
-        const domJson = {
-          symbol: m.id,
-          exported_at_iso: new Date().toISOString(),
-          best_bid: snap?.orderflow?.best_bid ?? bids[0]?.price ?? null,
-          best_ask: snap?.orderflow?.best_ask ?? asks[0]?.price ?? null,
-          bids,
-          asks,
-          history_frames_count: depthFrames.length,
-          history_frames: depthFrames.slice(-120),
-        };
-        replaceDatedFile(
-          dDir,
-          `${m.id}_dom_depth`,
-          today,
-          today,
-          '.json.gz',
-          zlib.gzipSync(JSON.stringify(domJson)),
-        );
-        domFiles += 1;
-        marketTouched = true;
-      }
-
       if (marketTouched) markets.push(m.id);
     }
 
-    return { ok: true, greeksFiles, domFiles, markets };
+    return { ok: true, greeksFiles, markets };
   };
 
   app.post('/api/data-files/export-now', (_req, res) => {
     try {
-      const result = exportAllGreeksAndDomSnapshots();
+      const result = exportAllGreeksSnapshots();
       return res.json(result);
     } catch (err) {
       console.error('[DataFiles] export-now error:', err);
-      return res.status(500).json({ error: 'Unable to export Greeks, DEX, and DOM snapshots.' });
+      return res.status(500).json({ error: 'Unable to export Greeks and DEX snapshots.' });
     }
   });
 
@@ -4764,7 +4667,9 @@ async function startServer() {
         return res.status(400).json({ error: 'Requested path is not a folder.' });
       }
 
-      const entries = collectFilesForZip(absTarget, absTarget);
+      const entries = collectFilesForZip(absTarget, absTarget).filter(
+        (entry) => !(absTarget === fs.realpathSync(rootResolved) && entry.entryName.startsWith('LiquidityHistory/')),
+      );
       if (entries.length === 0) {
         return res.status(404).json({ error: 'Folder contains no downloadable files.' });
       }
@@ -4793,6 +4698,48 @@ async function startServer() {
     } catch (err) {
       console.error('[DataFiles] download-zip error:', err);
       return res.status(500).json({ error: 'Unable to build ZIP archive.' });
+    }
+  });
+
+  app.get('/api/data-files/download-bundle', (req, res) => {
+    if (!enforceRateLimit(req, res, 'zip-download', 20, 60_000, 'ZIP download limit reached. Please wait briefly before downloading another folder.')) {
+      return;
+    }
+    const bundles: Record<string, string[]> = {
+      options: ['Greeks_All', 'GEX'],
+      orderflow: ['Candles', 'DOM'],
+      volatility: ['Spot_Daily'],
+      Backtests: ['Backtests'],
+      Config: ['Config'],
+    };
+    const bundleKey = typeof req.query.category === 'string' ? req.query.category : '';
+    const folders = bundles[bundleKey];
+    if (!folders) return res.status(400).json({ error: 'Unknown data bundle.' });
+
+    try {
+      ensureDataDirs();
+      const rootResolved = fs.realpathSync(path.resolve(DATA_ROOT));
+      const entries = folders.flatMap((folder) => {
+        const target = path.join(rootResolved, folder);
+        if (!fs.existsSync(target) || !fs.statSync(target).isDirectory()) return [];
+        return collectFilesForZip(target, rootResolved);
+      });
+      if (!entries.length) return res.status(404).json({ error: 'This bundle has no stored files yet.' });
+      let totalBytes = 0;
+      for (const entry of entries) {
+        totalBytes += fs.statSync(entry.filePath).size;
+        if (totalBytes > MAX_ZIP_BYTES) {
+          return res.status(413).json({ error: 'This bundle exceeds the 250 MB ZIP limit. Download its folders separately.' });
+        }
+      }
+      const zipBuf = buildZipBufferFromFiles(entries);
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('Content-Length', String(zipBuf.length));
+      res.setHeader('Content-Disposition', `attachment; filename="${bundleKey.toLowerCase()}_data.zip"`);
+      return res.send(zipBuf);
+    } catch (err) {
+      console.error('[DataFiles] download-bundle error:', err);
+      return res.status(500).json({ error: 'Unable to build data bundle.' });
     }
   });
 
@@ -4855,10 +4802,10 @@ async function startServer() {
         }),
       );
     }, 350);
-    // Silent initial snapshot export so Greeks_All/ and DOM/ folders stay populated
+    // Silent initial snapshot export so Greeks_All/ stays populated
     setTimeout(() => {
       try {
-        exportAllGreeksAndDomSnapshots();
+        exportAllGreeksSnapshots();
       } catch {
         // non-blocking
       }
@@ -4867,4 +4814,3 @@ async function startServer() {
 }
 
 startServer();
-

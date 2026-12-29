@@ -278,13 +278,6 @@ export interface SessionLevelsCfg {
   showHistoric: boolean;
 }
 
-export interface DepthHistoryFrame {
-  t: number;
-  mid: number;
-  bids: { price: number; size: number }[];
-  asks: { price: number; size: number }[];
-}
-
 export interface ReplaySimPosition {
   side: 'LONG' | 'SHORT';
   qty: number;
@@ -365,4 +358,3 @@ export const TPO_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
 export const DRAWING_COLORS = ['#B69CFF', '#F7F7FA', '#D9B45B'];
 
 export type { ChartOverlaySeries, ChartTimezone };
-

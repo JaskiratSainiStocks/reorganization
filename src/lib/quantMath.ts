@@ -60,13 +60,6 @@ export interface DomAnomalyAlert {
   detail: string;
 }
 
-export interface DepthHistoryFrame {
-  t: number;
-  bids: Array<[number, number]>;
-  asks: Array<[number, number]>;
-  source?: string;
-}
-
 export interface GexStrikeRow {
   strike: number;
   nq_strike: number;
@@ -501,12 +494,6 @@ export interface BacktestAvailabilityResponse {
   footprint_earliest_date?: string | null;
   footprint_latest_date?: string | null;
   footprint_sources?: string | null;
-  liquidity_days?: string[];
-  liquidity_frame_count?: number;
-  liquidity_verified_frame_count?: number;
-  liquidity_earliest_date?: string | null;
-  liquidity_latest_date?: string | null;
-  liquidity_source_note?: string;
 }
 
 export interface BacktestDataSummary {
@@ -524,7 +511,6 @@ export interface BacktestDataSummary {
   intraday_gex_frames: number;
   alpaca_5m_frames: number;
   live_recorded_frames: number;
-  depth_frames: number;
   has_dukascopy_ticks: boolean;
   has_alpaca_iex_ticks: boolean;
   has_binance_agg_trades: boolean;
@@ -540,7 +526,6 @@ export interface BacktestSessionResponse {
   candles: OrderflowCandle[];
   greeks_timeline: HistoricalGreekProfile[];
   intraday_gex_frames?: GexZoneFrame[];
-  depth_frames?: DepthHistoryFrame[];
   data_summary?: BacktestDataSummary;
   storage_note: string;
   history_source: string;
@@ -1290,6 +1275,5 @@ export function computeStrikeGexAndDexAccuracyPct(
     dexReason: `DEX OI ${totalOi.toLocaleString()} · Δ convergence · ${(distPct * 100).toFixed(1)}% from spot`,
   };
 }
-
 
 

@@ -42,6 +42,13 @@ export const MARKET_DATA_SOURCES: SourceMeta[] = [
     url: 'https://www.kaggle.com/datasets/tgtanalytics/nq-futures-1min-bar-2022-2025',
   },
   {
+    id: 'binance-btc-worker', name: 'Cloudflare BTC spot bar collector', datasets: ['futures_bars'], symbols: ['BTC'],
+    coverage: { from: 'since Worker deployment', to: null }, license: 'public', commercialUse: false,
+    realtime: false, delayedMinutes: 5, availability: 'manual_import',
+    note: 'Free Binance Spot 1-minute candles polled by the scheduled Cloudflare Worker every five minutes while the app is closed. History begins at Worker deployment; this is BTC spot, not CME futures.',
+    url: 'https://data-api.binance.vision/',
+  },
+  {
     id: 'alpaca-basic', name: 'Alpaca Basic options bars', datasets: ['options_bars'], symbols: ['SPY', 'QQQ', 'GLD'],
     coverage: { from: '2024-02-01', to: null }, license: 'broker', commercialUse: false,
     realtime: false, delayedMinutes: 15, availability: 'manual_import',
@@ -51,7 +58,7 @@ export const MARKET_DATA_SOURCES: SourceMeta[] = [
     id: 'alpaca-indicative-collector', name: 'Alpaca scheduled indicative snapshots', datasets: ['options_chain'], symbols: ['SPY', 'QQQ', 'GLD'],
     coverage: { from: 'since worker deployment', to: null }, license: 'broker', commercialUse: false,
     realtime: false, delayedMinutes: 15, availability: 'manual_import',
-    note: 'Optional private Cloudflare Worker archive. Requires free Alpaca and Cloudflare accounts. Indicative feed only; snapshots begin after deployment.',
+    note: 'Cloudflare Worker captures 15-minute delayed indicative snapshots (14-day rolling) plus one durable daily sample per symbol under a conservative tracked storage cap. These are not OPRA quotes and have no OI/volume.',
     url: 'https://docs.alpaca.markets/us/v1.1/docs/about-market-data-api',
   },
 ];

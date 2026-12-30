@@ -21,10 +21,10 @@ export const MARKET_DATA_SOURCES: SourceMeta[] = [
     note: 'Runs only while the app and local bridge are running; CME depth requires the user’s existing feed entitlement.',
   },
   {
-    id: 'syncster', name: 'Syncster historical market data', datasets: ['futures_bars', 'options_bars', 'options_chain', 'vol_index'], symbols: ['NQ', 'ES', 'GC'],
-    coverage: { from: 'source-dependent', to: null }, license: 'restricted', commercialUse: false,
+    id: 'syncster', name: 'Syncster historical market data', datasets: ['futures_bars', 'options_bars'], symbols: ['NQ', 'ES', 'GC', 'BTC', 'SPY', 'QQQ', 'GLD'],
+    coverage: { from: '2014-06-02', to: '2026-10-26' }, license: 'restricted', commercialUse: false,
     realtime: false, delayedMinutes: 0, availability: 'unverified',
-    note: 'Dataset page has no clear reuse license. Not queried or cached until usage rights are clarified.',
+    note: 'Queried on demand from Hugging Face over HTTPS Parquet range reads; the full archive is not copied. Dataset card lists license as “other”; personal research use only until reuse terms are clear.',
     url: 'https://huggingface.co/datasets/syncster-data/historical-market-data',
   },
   {

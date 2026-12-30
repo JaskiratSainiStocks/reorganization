@@ -94,7 +94,7 @@ export const MarketDataSourcesPanel: React.FC = () => {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-slate-100">Market data sources</h3>
-          <p className="mt-1 text-xs text-slate-400">Clear source coverage, access limits, and delay labels. No paid keys or hosted collector are used.</p>
+          <p className="mt-1 text-xs text-slate-400">Working app sources and data leads that still need access or reuse rights verified.</p>
         </div>
         <button type="button" onClick={() => void checkHealth()} disabled={checking} className="inline-flex items-center gap-1.5 rounded border border-[var(--dc-border)] dc-subpanel px-2.5 py-1.5 text-xs text-slate-200 disabled:opacity-50">
           <Activity className={`h-3.5 w-3.5 ${checking ? 'animate-pulse' : ''}`} /> {checking ? 'Checking…' : 'Check live sources'}
@@ -150,4 +150,5 @@ export const MarketDataSourcesPanel: React.FC = () => {
     </section>
   );
 };
+
 

@@ -11,7 +11,7 @@ interface Env {
 interface KVNamespace {
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
   get<T = unknown>(key: string, type: 'json'): Promise<T | null>;
-  list(options: { prefix: string; limit?: number; cursor?: string }): Promise<{ keys: Array<{ name: string }>; list_complete: boolean; cursor?: string }>;
+  list(options: { prefix: string; limit?: number; cursor?: string; start?: string }): Promise<{ keys: Array<{ name: string }>; list_complete: boolean; cursor?: string }>;
 }
 interface ScheduledController { cron: string; scheduledTime: number; }
 
@@ -195,7 +195,7 @@ async function handleBtcHistory(request: Request, env: Env): Promise<Response> {
     return Response.json({ error: 'Use valid from/to dates in YYYY-MM-DD format.' }, { status: 400 });
   }
   const prefix = 'bars/BTCUSDT/1m/';
-  const listing = await env.SNAPSHOTS.list({ prefix, limit: Math.max(1, Math.ceil(limit / 6)), cursor });
+  const listing = await env.SNAPSHOTS.list({ prefix, limit: Math.max(1, Math.ceil(limit / 6) + 1), cursor, ...(!cursor ? { start: `${prefix}${from}` } : {}) });
   const rows: Array<Record<string, number>> = [];
   for (const item of listing.keys) {
     const day = item.name.slice(prefix.length, prefix.length + 10);
@@ -209,7 +209,7 @@ async function handleBtcHistory(request: Request, env: Env): Promise<Response> {
     if (rows.length >= limit) break;
   }
   rows.sort((a, b) => Number(a.t) - Number(b.t));
-  return Response.json({ rows: rows.slice(0, limit), sourceId: 'binance-btc-worker', venue: 'Binance Spot', interval: '1m', fetchedAt: new Date().toISOString(), nextCursor: listing.list_complete ? undefined : listing.cursor });
+  return Response.json({ rows, sourceId: 'binance-btc-worker', venue: 'Binance Spot', interval: '1m', fetchedAt: new Date().toISOString(), nextCursor: listing.list_complete ? undefined : listing.cursor });
 }
 
 async function handleHistory(request: Request, env: Env): Promise<Response> {

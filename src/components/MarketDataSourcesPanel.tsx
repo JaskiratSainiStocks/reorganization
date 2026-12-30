@@ -14,12 +14,22 @@ interface SourceRow {
   url?: string;
 }
 interface QueryResult { rows: Array<Record<string, unknown>>; sourceId: string; coverage: { from: string; to: string }; nextCursor?: string; }
+interface LocalCoverage {
+  symbol: string;
+  candle_days?: string[];
+  greeks_days?: string[];
+  volume_days?: string[];
+  orderflow_days?: string[];
+  error?: string;
+}
 
 const defaultFrom = '2025-01-01';
 const defaultTo = '2025-12-31';
 
 export const MarketDataSourcesPanel: React.FC = () => {
   const [sources, setSources] = useState<SourceRow[]>([]);
+  const [coverage, setCoverage] = useState<LocalCoverage[]>([]);
+  const [coverageLoading, setCoverageLoading] = useState(true);
   const [health, setHealth] = useState<Record<string, { ok: boolean; message?: string }> | null>(null);
   const [checking, setChecking] = useState(false);
   const [symbol, setSymbol] = useState('QQQ');
@@ -40,6 +50,21 @@ export const MarketDataSourcesPanel: React.FC = () => {
 
   useEffect(() => {
     void fetch('/api/market-data/sources').then((response) => response.json()).then((payload) => setSources(payload.sources || [])).catch(() => setSources([]));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all(['NQ', 'ES', 'GC', 'BTC'].map(async (symbol) => {
+      try {
+        const response = await fetch(`/api/backtest/availability?symbol=${symbol}`);
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Coverage unavailable');
+        return { symbol, candle_days: payload.candle_days ?? payload.available_days ?? [], greeks_days: payload.greeks_days ?? [], volume_days: payload.volume_days ?? [], orderflow_days: payload.orderflow_days ?? [] } as LocalCoverage;
+      } catch (error) {
+        return { symbol, error: error instanceof Error ? error.message : 'Coverage unavailable' } as LocalCoverage;
+      }
+    })).then((rows) => { if (active) setCoverage(rows); }).finally(() => { if (active) setCoverageLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const checkHealth = useCallback(async () => {
@@ -156,6 +181,25 @@ export const MarketDataSourcesPanel: React.FC = () => {
             </article>
           );
         })}
+      </div>
+
+      <div className="rounded border border-[var(--dc-border)] bg-[#0d1118] p-3">
+        <div className="text-xs font-semibold text-slate-200">Installed archive coverage</div>
+        <p className="mt-1 text-[10px] text-slate-500">Dates reported by the app’s backtest archive for each market. Blank means that data type has no saved dates locally.</p>
+        {coverageLoading ? <div className="mt-2 text-[10px] text-slate-400">Reading local coverage…</div> : <div className="mt-2 grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+          {coverage.map((item) => <div key={item.symbol} className="rounded border border-[var(--dc-border)] bg-[#111722] p-2">
+            <div className="text-xs font-semibold text-slate-100">{item.symbol}</div>
+            {item.error ? <div className="mt-1 text-[10px] text-rose-300">{item.error}</div> : ([
+              ['Candles', item.candle_days ?? []],
+              ['Greeks', item.greeks_days ?? []],
+              ['Volume', item.volume_days ?? []],
+              ['Order flow', item.orderflow_days ?? []],
+            ] as Array<[string, string[]]>).map(([label, days]) => {
+              const sorted = [...days].sort();
+              return <div key={label} className="mt-1 flex justify-between gap-2 text-[10px] text-slate-400"><span>{label}</span><span className="text-right text-slate-300">{sorted.length ? `${sorted.length.toLocaleString()} days · ${sorted[0]} to ${sorted[sorted.length - 1]}` : 'no saved dates'}</span></div>;
+            })}
+          </div>)}
+        </div>}
       </div>
 
       <div className="grid gap-3 xl:grid-cols-[1fr_1fr]">

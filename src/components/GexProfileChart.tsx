@@ -243,22 +243,24 @@ function ExposureButterflyPanel({
             {hovered.item.putVal !== null && (
               <div className="flex justify-between gap-3">
                 <span style={{ color: '#c084fc' }}>{putLabel}</span>
-                <span className="text-slate-100">{formatSignedCompact(hovered.item.putVal)}</span>
+                <span className="text-slate-100">{cloudId === 'iv_walls' ? `${hovered.item.putVal.toFixed(1)}%` : formatSignedCompact(hovered.item.putVal)}</span>
               </div>
             )}
             {hovered.item.callVal !== null && (
               <div className="flex justify-between gap-3">
                 <span style={{ color: '#fcd34d' }}>{callLabel}</span>
-                <span className="text-slate-100">{formatSignedCompact(hovered.item.callVal)}</span>
+                <span className="text-slate-100">{cloudId === 'iv_walls' ? `${hovered.item.callVal.toFixed(1)}%` : formatSignedCompact(hovered.item.callVal)}</span>
               </div>
             )}
             <div className="flex justify-between gap-3">
               <span style={{ color: '#fb7185' }}>{netLabel}</span>
-              <span className="text-slate-100 font-semibold">{formatSignedCompact(hovered.item.netVal)}</span>
+              <span className="text-slate-100 font-semibold">{cloudId === 'iv_walls' ? `${hovered.item.netVal > 0 ? '+' : ''}${hovered.item.netVal.toFixed(1)} pp` : formatSignedCompact(hovered.item.netVal)}</span>
             </div>
             <div className="flex justify-between gap-3 pt-1 mt-1 border-t border-slate-800 text-slate-400">
               <span>OI C:{hovered.item.callOi.toLocaleString()} P:{hovered.item.putOi.toLocaleString()}</span>
-              <span className={accuracyColorClass(hovered.item.accPct)}>{hovered.item.accPct.toFixed(0)}%</span>
+              {cloudId !== 'iv_walls' && (
+                <span className={accuracyColorClass(hovered.item.accPct)}>{hovered.item.accPct.toFixed(0)}%</span>
+              )}
             </div>
           </div>
         </div>
@@ -431,6 +433,102 @@ function buildButterflyItems(
   });
 }
 
+
+function buildIvWallButterflyItems(
+  feed: FeedProfileData,
+  maxRows: number,
+  nqSpot: number,
+  chain: OptionRow[],
+): ButterflyRowItem[] {
+  const rows = feed.rows || [];
+  if (!rows.length || !chain.length) return [];
+
+  const ivByStrike = new Map<number, {
+    callSum: number; callWeight: number; callOi: number;
+    putSum: number; putWeight: number; putOi: number;
+  }>();
+  for (const contract of chain) {
+    if (!Number.isFinite(contract.iv) || contract.iv <= 0) continue;
+    const key = Math.round(contract.strike * 100);
+    const values = ivByStrike.get(key) || {
+      callSum: 0, callWeight: 0, callOi: 0,
+      putSum: 0, putWeight: 0, putOi: 0,
+    };
+    const ivPct = contract.iv <= 5 ? contract.iv * 100 : contract.iv;
+    const oi = Number.isFinite(contract.open_interest) ? Math.max(0, contract.open_interest) : 0;
+    const weight = oi > 0 ? oi : 1;
+    if (contract.right === 'C') {
+      values.callSum += ivPct * weight;
+      values.callWeight += weight;
+      values.callOi += oi;
+    } else {
+      values.putSum += ivPct * weight;
+      values.putWeight += weight;
+      values.putOi += oi;
+    }
+    ivByStrike.set(key, values);
+  }
+
+  const available = rows.filter((row) => {
+    const iv = ivByStrike.get(Math.round(row.strike * 100));
+    return Boolean(iv && (iv.callWeight > 0 || iv.putWeight > 0));
+  });
+  const byDistance = nqSpot > 0
+    ? [...available].sort((a, b) => Math.abs(a.nq_strike - nqSpot) - Math.abs(b.nq_strike - nqSpot))
+    : [...available];
+  const ordered = byDistance.slice(0, maxRows).sort((a, b) => b.nq_strike - a.nq_strike);
+  if (!ordered.length) return [];
+
+  let spotRowKey = '';
+  if (nqSpot > 0) {
+    const nearest = ordered.reduce((best, row) =>
+      Math.abs(row.nq_strike - nqSpot) < Math.abs(best.nq_strike - nqSpot) ? row : best
+    );
+    spotRowKey = `${nearest.strike}-${nearest.nq_strike}`;
+  }
+
+  const items = ordered.map((row) => {
+    const key = `${row.strike}-${row.nq_strike}`;
+    const iv = ivByStrike.get(Math.round(row.strike * 100))!;
+    const putIv = iv.putWeight > 0 ? iv.putSum / iv.putWeight : null;
+    const callIv = iv.callWeight > 0 ? iv.callSum / iv.callWeight : null;
+    return {
+      key,
+      strike: row.strike,
+      nqStrike: row.nq_strike,
+      putVal: putIv === null ? null : -putIv,
+      callVal: callIv,
+      netVal: (callIv ?? 0) - (putIv ?? 0),
+      callOi: iv.callOi || row.call_oi,
+      putOi: iv.putOi || row.put_oi,
+      accPct: 0,
+      accReason: 'Option-chain implied volatility',
+      isSpot: key === spotRowKey,
+      isCw: false,
+      isPw: false,
+      isFlip: false,
+    };
+  });
+
+  let callWallIndex = -1;
+  let putWallIndex = -1;
+  let maxCallIv = Number.NEGATIVE_INFINITY;
+  let maxPutIv = Number.NEGATIVE_INFINITY;
+  items.forEach((item, index) => {
+    if (item.callVal !== null && item.callVal > maxCallIv) {
+      maxCallIv = item.callVal;
+      callWallIndex = index;
+    }
+    if (item.putVal !== null && -item.putVal > maxPutIv) {
+      maxPutIv = -item.putVal;
+      putWallIndex = index;
+    }
+  });
+  if (callWallIndex >= 0) items[callWallIndex].isCw = true;
+  if (putWallIndex >= 0) items[putWallIndex].isPw = true;
+  return items;
+}
+
 function buildVolumeDeltaButterflyItems(
   feed: FeedProfileData,
   maxRows: number,
@@ -546,7 +644,10 @@ export function GexProfileChart({
     if (slotId === 'volume_delta' || meta.metric === 'vp_delta') {
       return buildVolumeDeltaButterflyItems(feed, maxRows, nqSpot, chain);
     }
-    return buildButterflyItems(feed, meta.metric, maxRows, nqSpot, chain, underlyingSpot);
+    if (slotId === 'iv_walls') {
+      return buildIvWallButterflyItems(feed, maxRows, nqSpot, chain);
+    }
+    return buildButterflyItems(feed, meta.metric as 'gex' | 'dex', maxRows, nqSpot, chain, underlyingSpot);
   };
 
   const panel0Items = useMemo(() => {
@@ -671,9 +772,9 @@ export function GexProfileChart({
                   key={`${slot}-${idx}`}
                   cloudId={slot}
                   symbolLabel={symbolLabel}
-                  putLabel={isVp ? 'Put Vol/OI' : meta.metric === 'gex' ? 'Put γ' : '- Δ'}
-                  callLabel={isVp ? 'Call Vol/OI' : meta.metric === 'gex' ? 'Call γ' : '+ Δ'}
-                  netLabel={isVp ? 'Net' : meta.metric === 'gex' ? 'Net γ' : 'Net Δ'}
+                  putLabel={isVp ? 'Put Vol/OI' : slot === 'iv_walls' ? 'Put IV' : meta.metric === 'gex' ? 'Put γ' : '- Δ'}
+                  callLabel={isVp ? 'Call Vol/OI' : slot === 'iv_walls' ? 'Call IV' : meta.metric === 'gex' ? 'Call γ' : '+ Δ'}
+                  netLabel={isVp ? 'Net' : slot === 'iv_walls' ? 'IV Skew' : meta.metric === 'gex' ? 'Net γ' : 'Net Δ'}
                   items={items}
                 />
               );

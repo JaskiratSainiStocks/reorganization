@@ -184,6 +184,33 @@ async function collectBtcBars(env: Env): Promise<{ bars: number; stored: boolean
   return { bars: bars.length, stored: true };
 }
 
+async function handleBtcHistory(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const from = url.searchParams.get('from') ?? '1970-01-01';
+  const to = url.searchParams.get('to') ?? '9999-12-31';
+  const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 500, 1), MAX_LIMIT);
+  const cursor = url.searchParams.get('cursor') ?? undefined;
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to) || from > to) {
+    return Response.json({ error: 'Use valid from/to dates in YYYY-MM-DD format.' }, { status: 400 });
+  }
+  const prefix = 'bars/BTCUSDT/1m/';
+  const listing = await env.SNAPSHOTS.list({ prefix, limit: 1000, cursor });
+  const rows: Array<Record<string, number>> = [];
+  for (const item of listing.keys) {
+    const day = item.name.slice(prefix.length, prefix.length + 10);
+    if (day < from || day > to) continue;
+    const payload = await env.SNAPSHOTS.get<{ bars?: Array<Record<string, number>> }>(item.name, 'json');
+    for (const bar of payload?.bars ?? []) {
+      const barDay = new Date(Number(bar.t)).toISOString().slice(0, 10);
+      if (barDay >= from && barDay <= to) rows.push(bar);
+      if (rows.length >= limit) break;
+    }
+    if (rows.length >= limit) break;
+  }
+  rows.sort((a, b) => Number(a.t) - Number(b.t));
+  return Response.json({ rows: rows.slice(0, limit), sourceId: 'binance-btc-worker', venue: 'Binance Spot', interval: '1m', fetchedAt: new Date().toISOString(), nextCursor: listing.list_complete ? undefined : listing.cursor });
+}
+
 async function handleHistory(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const symbol = (url.searchParams.get('symbol') ?? '').toUpperCase();
@@ -286,6 +313,10 @@ export default {
     if (url.pathname === '/options-history') {
       if (!authorized(request, env)) return new Response('Unauthorized', { status: 401 });
       return handleHistory(request, env);
+    }
+    if (url.pathname === '/btc-history') {
+      if (!authorized(request, env)) return new Response('Unauthorized', { status: 401 });
+      return handleBtcHistory(request, env);
     }
     return new Response('Not found', { status: 404 });
   },

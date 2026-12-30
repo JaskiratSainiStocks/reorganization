@@ -3086,7 +3086,28 @@ async function startServer() {
         limit: req.query.limit === undefined ? 500 : Number(req.query.limit),
         cursor: typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
       });
-      return res.json({ ...result, remote: true, cachedLocally: false, resolution: '1m', license: 'other / unverified reuse terms' });
+      const bars = dataset === 'futures_bars' ? result.rows as Array<{ ts?: string; open?: number; high?: number; low?: number; close?: number }> : [];
+      const timestamps = bars.map((row) => Date.parse(String(row.ts || ''))).filter(Number.isFinite).sort((a, b) => a - b);
+      const duplicateTimestamps = timestamps.length - new Set(timestamps).size;
+      const invalidOhlc = bars.filter((row) => {
+        const o = Number(row.open), h = Number(row.high), l = Number(row.low), close = Number(row.close);
+        return ![o, h, l, close].every(Number.isFinite) || h < Math.max(o, l, close) || l > Math.min(o, h, close);
+      }).length;
+      let missingBtcMinutes = 0;
+      if (symbol === 'BTC') for (let index = 1; index < timestamps.length; index += 1) {
+        const gapMinutes = Math.round((timestamps[index] - timestamps[index - 1]) / 60_000) - 1;
+        if (gapMinutes > 0) missingBtcMinutes += gapMinutes;
+      }
+      return res.json({
+        ...result,
+        remote: true,
+        cachedLocally: false,
+        resolution: '1m',
+        license: 'other / unverified reuse terms',
+        quality: dataset === 'futures_bars'
+          ? { checkedRows: bars.length, duplicateTimestamps, invalidOhlc, ...(symbol === 'BTC' ? { missingBtcMinutes } : {}) }
+          : { checkedRows: result.rows.length, note: 'Options bars have no chain OI or Greeks in this source.' },
+      });
     } catch (error) {
       return res.status(502).json({ error: error instanceof Error ? error.message : 'Syncster remote query failed.' });
     }

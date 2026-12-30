@@ -4,7 +4,7 @@ import path from 'path';
 import zlib from 'zlib';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { checkMarketDataHealth, fetchCollectorBtcHistory, fetchOptionHistory, fetchSyncsterHistory, listMarketDataSources } from './server/marketData/service.ts';
+import { checkMarketDataHealth, fetchCollectorBtcFootprint, fetchCollectorBtcHistory, fetchOptionHistory, fetchSyncsterHistory, listMarketDataSources } from './server/marketData/service.ts';
 import { importOptionCsv } from './server/marketData/store.ts';
 import {
   computeBsmGreeks,
@@ -3063,6 +3063,24 @@ async function startServer() {
     }
   });
 
+  app.get('/api/market-data/collector-btc-footprint', async (req, res) => {
+    const from = String(req.query.from || '');
+    const to = String(req.query.to || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) return res.status(400).json({ error: 'Use ordered from/to dates in YYYY-MM-DD format.' });
+    if (!enforceRateLimit(req, res, 'collector-btc-footprint', 20, 60_000, 'Too many BTC footprint archive requests.')) return;
+    try {
+      const result = await fetchCollectorBtcFootprint({
+        dataset: 'orderflow_footprint', symbols: ['BTC'], from, to,
+        interval: '1m',
+        limit: req.query.limit === undefined ? 500 : Number(req.query.limit),
+        cursor: typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
+      });
+      return res.json({ ...result, remote: true, cachedLocally: false, venue: 'Binance Spot', interval: '1m', quality: { source: 'aggregate trades', exactVenueData: false, note: 'BTC spot footprint; not CME futures orderflow.' } });
+    } catch (error) {
+      return res.status(502).json({ error: error instanceof Error ? error.message : 'Collected BTC footprint query failed.' });
+    }
+  });
+
   app.get('/api/market-data/syncster-history', async (req, res) => {
     const dataset = String(req.query.dataset || 'futures_bars');
     const symbol = String(req.query.symbol || '').toUpperCase();
@@ -3117,7 +3135,7 @@ async function startServer() {
     const symbol = String(req.query.symbol || '').toUpperCase();
     const from = String(req.query.from || '');
     const to = String(req.query.to || '');
-    if (!['SPY', 'QQQ', 'IWM', 'SPX', 'NDX'].includes(symbol)) return res.status(400).json({ error: 'Choose SPY, QQQ, IWM, SPX, or NDX.' });
+    if (!['SPY', 'QQQ', 'IWM', 'SPX', 'NDX', 'BTC'].includes(symbol)) return res.status(400).json({ error: 'Choose SPY, QQQ, IWM, SPX, NDX, or BTC.' });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return res.status(400).json({ error: 'Use YYYY-MM-DD for both dates.' });
     const strikeMin = req.query.strikeMin === undefined ? undefined : Number(req.query.strikeMin);
     const strikeMax = req.query.strikeMax === undefined ? undefined : Number(req.query.strikeMax);
@@ -3134,7 +3152,7 @@ async function startServer() {
         limit: req.query.limit === undefined ? 500 : Number(req.query.limit),
         cursor: typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
       });
-      return res.json({ ...result, delayed: false, resolution: 'daily EOD', license: 'MIT' });
+      return res.json({ ...result, delayed: symbol !== 'BTC', resolution: symbol === 'BTC' ? 'daily captured snapshot; model-derived Greeks' : 'daily EOD', license: symbol === 'BTC' ? 'Deribit public API terms' : 'MIT' });
     } catch (error) {
       return res.status(502).json({ error: error instanceof Error ? error.message : 'Remote options history query failed.' });
     }

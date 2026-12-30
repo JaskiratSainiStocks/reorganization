@@ -3,7 +3,8 @@ export type ButterflyCloudId =
   | '15m_dex'
   | 'daily_gex'
   | 'daily_dex'
-  | 'volume_delta';
+  | 'volume_delta'
+  | 'iv_walls';
 export type ButterflyCloudSlot = ButterflyCloudId | 'none';
 export type ButterflyCloudPair = [ButterflyCloudSlot, ButterflyCloudSlot, ButterflyCloudSlot];
 
@@ -106,8 +107,8 @@ export interface ButterflyCloudOption {
   id: ButterflyCloudId;
   label: string;
   shortLabel: string;
-  feed: '15m' | 'daily' | 'volume_delta';
-  metric: 'gex' | 'dex' | 'vp_delta';
+  feed: '15m' | 'daily' | 'volume_delta' | 'chain_iv';
+  metric: 'gex' | 'dex' | 'vp_delta' | 'iv';
   description: string;
 }
 
@@ -152,6 +153,14 @@ export const BUTTERFLY_CLOUD_OPTIONS: ButterflyCloudOption[] = [
     metric: 'vp_delta',
     description: 'Delta (left) & Volume (right) profile butterfly cloud',
   },
+  {
+    id: 'iv_walls',
+    label: 'IV Walls',
+    shortLabel: 'IV Walls',
+    feed: 'chain_iv',
+    metric: 'iv',
+    description: 'Put and call implied volatility by strike, with the highest-IV walls highlighted',
+  },
 ];
 
 export const BUTTERFLY_STORAGE_KEY = 'deepgex_butterfly_pair_v1';
@@ -164,7 +173,8 @@ export function isButterflyCloudId(val: unknown): val is ButterflyCloudId {
     val === '15m_dex' ||
     val === 'daily_gex' ||
     val === 'daily_dex' ||
-    val === 'volume_delta'
+    val === 'volume_delta' ||
+    val === 'iv_walls'
   );
 }
 

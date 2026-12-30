@@ -38,13 +38,17 @@ export async function fetchCollectorBtcHistory(params: FetchRangeParams) {
   return remoteCollectorSource.fetchRange(params);
 }
 
+export async function fetchCollectorBtcFootprint(params: FetchRangeParams) {
+  return remoteCollectorSource.fetchRange(params);
+}
+
 export async function fetchOptionHistory(params: FetchRangeParams) {
   const symbol = params.symbols[0]?.toUpperCase() ?? '';
   const local = queryImportedOptions({
     symbol, from: params.from, to: params.to, expiry: params.expiry, strikeMin: params.strikeMin,
     strikeMax: params.strikeMax, limit: params.limit, cursor: params.cursor,
   });
-  if (isCollectorConfigured() && ['SPY', 'QQQ', 'GLD'].includes(symbol)) {
+  if (isCollectorConfigured() && ['SPY', 'QQQ', 'GLD', 'BTC'].includes(symbol)) {
     try {
       const collected = await remoteCollectorSource.fetchRange(params);
       if (collected.rows.length) return collected;

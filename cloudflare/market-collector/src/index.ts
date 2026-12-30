@@ -168,6 +168,7 @@ async function collectBtcBars(env: Env): Promise<{ bars: number; stored: boolean
   if (!response.ok) throw new Error(`Binance BTC 1m: HTTP ${response.status}`);
   const raw = await response.json() as unknown[][];
   const now = Date.now();
+  const lastSaved = await env.SNAPSHOTS.get<{ t?: number }>('meta/btc-last-open', 'json');
   const bars = raw
     .filter((row) => Number(row[6]) < now)
     .map((row) => ({
@@ -175,12 +176,12 @@ async function collectBtcBars(env: Env): Promise<{ bars: number; stored: boolean
       l: Number(row[3]), c: Number(row[4]), v: Number(row[5]), n: Number(row[8] ?? 0),
       quoteVol: Number(row[7] ?? 0), takerBuyQuoteVol: Number(row[10] ?? 0),
     }))
-    .filter((bar) => Number.isFinite(bar.t) && Number.isFinite(bar.c) && bar.c > 0);
+    .filter((bar) => Number.isFinite(bar.t) && Number.isFinite(bar.c) && bar.c > 0 && bar.t > (Number(lastSaved?.t) || 0));
   if (!bars.length) return { bars: 0, stored: false };
   const lastOpen = bars[bars.length - 1].t;
   const key = `bars/BTCUSDT/1m/${new Date(lastOpen).toISOString().replace(/[:.]/g, '-')}.json`;
-  if (await env.SNAPSHOTS.get(key, 'json')) return { bars: bars.length, stored: false };
   await env.SNAPSHOTS.put(key, JSON.stringify({ source: 'binance_spot_1m', venue: 'Binance', bars, capturedAt: new Date().toISOString() }));
+  await env.SNAPSHOTS.put('meta/btc-last-open', JSON.stringify({ t: lastOpen }));
   return { bars: bars.length, stored: true };
 }
 

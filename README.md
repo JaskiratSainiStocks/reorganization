@@ -2,7 +2,7 @@
 
 Full-stack real-time options, Greeks, GEX/DEX, volatility, and orderflow analytics terminal built with **React + Vite + TypeScript + Express**.
 
-- **Zero-cost default stack:** Cboe delayed chains (`QQQ` / `NDX`), US Treasury yields, live WebSocket/SSE orderflow, and historical parquet archives — works out of the box with no paid keys.
+- **Free data stack:** MIT-licensed daily ETF option history, local archives, and live WebSocket/SSE orderflow. Optional Alpaca and Cloudflare setup adds delayed indicative option snapshots.
 - **Optional upgrades:** Free Alpaca Basic API key (5m intraday options history back to Feb 2024), optional `GEMINI_API_KEY` (AI strategy & trade review), optional NinjaTrader 8 bridge (`/ninjatrader/NQBridge.cs`), and Firebase Cloud Sync.
 
 ---
@@ -55,15 +55,14 @@ Serves the pre-built frontend from `dist/` and API/SSE/WebSockets from `server.t
 
 - The **Files & Downloads → Market data sources** panel shows source coverage, access state, license notes, and delayed-feed labels.
 - SPY, QQQ, and IWM daily EOD option chains can be queried from MIT-licensed yearly Parquet files stored in Git LFS. DuckDB reads selected columns and row groups from the LFS media endpoint with HTTP range requests; the app does not copy the full archive. This source ends in 2025 and is not an intraday/live options feed.
-- Cboe snapshots remain marked **Delayed (15m)**. They are current snapshots only, not historical chain archives.
-- QuantConnect files can be imported manually. The app does not call a QuantConnect runtime API or download gated archives.
 - Options CSV files can be imported locally from the same panel. Imports are normalized to UTC, deduplicated by session/contract, compressed under `data/MarketData/Options/`, and appear in Files & Downloads.
-- A separately deployed Cloudflare Worker can collect Alpaca's free indicative option snapshots while this app is off. It captures SPY, QQQ, and GLD every 15 minutes, keeps 14 days, and labels the feed delayed. It does not supply open interest, OPRA, CME depth, or historical order flow. The Worker must be deployed and its URL/token added to `.env` before the app can read the archive.
-- Sources with unclear reuse rights or payment gates are marked unavailable and are not queried. The ticksstart sample is research-only and is not used in app charts or redistributed.
+- A separately deployed Cloudflare Worker can collect Alpaca's free indicative option snapshots while this app is off. It captures SPY, QQQ, and GLD every 15 minutes, keeps 14 days in the free Workers KV allowance, and labels the feed delayed. It does not supply open interest, OPRA, CME depth, or historical order flow. The Worker must be deployed and its URL/token added to `.env` before the app can read the archive.
+- Syncster, Kaggle NQ bars, and the 2026 QQQ mirror are listed as unverified leads. They are not queried or imported until data access and reuse rights are clear.
 - Local live feeds still collect only while the app and their bridge are running. Scheduled worker collection is independent and limited to the delayed indicative options snapshots above.
 
-Source references: [Dubach options dataset and MIT license](https://github.com/waterscep/sks-options-dataset-hist), [DuckDB remote Parquet reads](https://duckdb.org/docs/lts/core_extensions/httpfs/https), [Cboe delayed quote policies](https://cdn.cboe.com/resources/membership/Market_Data_Policies.pdf), [GitHub Actions schedule limits](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+Source references: [Dubach options dataset and MIT license](https://github.com/waterscep/sks-options-dataset-hist), [DuckDB remote Parquet reads](https://duckdb.org/docs/lts/core_extensions/httpfs/https).
 
 ## Hosting on a Remote Server (Optional)
 Because `server.ts` maintains persistent WebSockets, SSE streams, and local `data/` files, deploy to a persistent Node host (e.g., **Railway**, **Render**, or **Fly.io**) rather than a static-only host. Mount a persistent disk on `./data` if you want cached archives to persist across redeploys.
+
 

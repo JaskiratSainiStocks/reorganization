@@ -34,6 +34,10 @@ export async function fetchSyncsterHistory(params: FetchRangeParams) {
   return syncsterSource.fetchRange(params);
 }
 
+export async function fetchCollectorBtcHistory(params: FetchRangeParams) {
+  return remoteCollectorSource.fetchRange(params);
+}
+
 export async function fetchOptionHistory(params: FetchRangeParams) {
   const symbol = params.symbols[0]?.toUpperCase() ?? '';
   const local = queryImportedOptions({

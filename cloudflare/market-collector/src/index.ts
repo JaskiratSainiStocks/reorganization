@@ -5,6 +5,7 @@ interface Env {
   ACCESS_TOKEN?: string;
   SYMBOLS?: string;
   MAX_PAGES_PER_SYMBOL?: string;
+  DURABLE_MAX_BYTES?: string;
 }
 
 interface KVNamespace {
@@ -112,7 +113,7 @@ function authorized(request: Request, env: Env): boolean {
   return Boolean(env.ACCESS_TOKEN) && request.headers.get('authorization') === `Bearer ${env.ACCESS_TOKEN}`;
 }
 
-async function collectSymbol(symbol: string, env: Env): Promise<{ contracts: number; pages: number }> {
+async function collectSymbol(symbol: string, env: Env, saveDaily = false): Promise<{ contracts: number; pages: number; durableSaved?: boolean }> {
   if (!env.ALPACA_API_KEY || !env.ALPACA_API_SECRET) throw new Error('Alpaca credentials are not configured.');
   const capturedAt = new Date().toISOString();
   const collected: OptionRow[] = [];
@@ -135,13 +136,52 @@ async function collectSymbol(symbol: string, env: Env): Promise<{ contracts: num
     if (!pageToken) break;
   }
 
+  let durableSaved = false;
   if (collected.length) {
+    const payload = JSON.stringify({ symbol, capturedAt, feed: 'indicative', delayedMinutes: 15, rows: collected });
     const key = `options/${symbol}/${capturedAt.replace(/[:.]/g, '-')}.json`;
-    await env.SNAPSHOTS.put(key, JSON.stringify({ symbol, capturedAt, feed: 'indicative', delayedMinutes: 15, rows: collected }), {
-      expirationTtl: 14 * 24 * 60 * 60,
-    });
+    await env.SNAPSHOTS.put(key, payload, { expirationTtl: 14 * 24 * 60 * 60 });
+    if (saveDaily) {
+      const day = capturedAt.slice(0, 10);
+      const dailyKey = `options/${symbol}/${day}-daily.json`;
+      if (!await env.SNAPSHOTS.get(dailyKey, 'json')) {
+        const counter = await env.SNAPSHOTS.get<{ bytes?: number }>('meta/durable-bytes', 'json');
+        const used = Number(counter?.bytes) || 0;
+        const payloadBytes = new TextEncoder().encode(payload).byteLength;
+        const configuredCap = Number(env.DURABLE_MAX_BYTES) || 700_000_000;
+        const cap = Math.min(Math.max(configuredCap, 50_000_000), 750_000_000);
+        if (used + payloadBytes <= cap) {
+          await env.SNAPSHOTS.put(dailyKey, payload);
+          await env.SNAPSHOTS.put('meta/durable-bytes', JSON.stringify({ bytes: used + payloadBytes, updatedAt: new Date().toISOString() }));
+          durableSaved = true;
+        } else {
+          console.warn(JSON.stringify({ event: 'durable_archive_cap_reached', usedBytes: used, capBytes: cap }));
+        }
+      } else durableSaved = true;
+    }
   }
-  return { contracts: collected.length, pages };
+  return { contracts: collected.length, pages, durableSaved };
+}
+
+async function collectBtcBars(env: Env): Promise<{ bars: number; stored: boolean }> {
+  const response = await fetch('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=6');
+  if (!response.ok) throw new Error(`Binance BTC 1m: HTTP ${response.status}`);
+  const raw = await response.json() as unknown[][];
+  const now = Date.now();
+  const bars = raw
+    .filter((row) => Number(row[6]) < now)
+    .map((row) => ({
+      t: Number(row[0]), T: Number(row[6]), o: Number(row[1]), h: Number(row[2]),
+      l: Number(row[3]), c: Number(row[4]), v: Number(row[5]), n: Number(row[8] ?? 0),
+      quoteVol: Number(row[7] ?? 0), takerBuyQuoteVol: Number(row[10] ?? 0),
+    }))
+    .filter((bar) => Number.isFinite(bar.t) && Number.isFinite(bar.c) && bar.c > 0);
+  if (!bars.length) return { bars: 0, stored: false };
+  const lastOpen = bars[bars.length - 1].t;
+  const key = `bars/BTCUSDT/1m/${new Date(lastOpen).toISOString().replace(/[:.]/g, '-')}.json`;
+  if (await env.SNAPSHOTS.get(key, 'json')) return { bars: bars.length, stored: false };
+  await env.SNAPSHOTS.put(key, JSON.stringify({ source: 'binance_spot_1m', venue: 'Binance', bars, capturedAt: new Date().toISOString() }));
+  return { bars: bars.length, stored: true };
 }
 
 async function handleHistory(request: Request, env: Env): Promise<Response> {
@@ -206,22 +246,34 @@ async function handleHistory(request: Request, env: Env): Promise<Response> {
 
 export default {
   async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    try {
+      const btc = await collectBtcBars(env);
+      console.log(JSON.stringify({ event: 'btc_bar_collector_run', completedAt: new Date().toISOString(), ...btc }));
+    } catch (error) {
+      console.warn(`BTC collector: ${error instanceof Error ? error.message : String(error)}`);
+    }
     if (!env.ALPACA_API_KEY || !env.ALPACA_API_SECRET) {
-      console.warn('Collector is paused until ALPACA_API_KEY and ALPACA_API_SECRET are added as Worker secrets.');
+      console.warn('Alpaca option collection is paused until its Worker secrets are configured; BTC capture remains active.');
       return;
     }
     const nyNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
     const weekday = nyNow.getDay();
     const minuteOfDay = nyNow.getHours() * 60 + nyNow.getMinutes();
     if (weekday === 0 || weekday === 6 || minuteOfDay < 570 || minuteOfDay >= 960) return;
-    const symbols = (env.SYMBOLS ?? 'SPY,QQQ,GLD').split(',').map((value) => value.trim().toUpperCase()).filter((value) => ['SPY', 'QQQ', 'GLD'].includes(value));
-    const symbolIndex = Math.floor(nyNow.getMinutes() / 5) % symbols.length;
-    const symbol = symbols[symbolIndex];
     try {
+      if (minuteOfDay >= 950 && minuteOfDay < 955) {
+        for (const symbol of ['SPY', 'QQQ', 'GLD']) {
+          const result = await collectSymbol(symbol, env, true);
+          console.log(JSON.stringify({ event: 'daily_option_snapshot', symbol, completedAt: new Date().toISOString(), ...result }));
+        }
+        return;
+      }
+      const symbols = (env.SYMBOLS ?? 'SPY,QQQ,GLD').split(',').map((value) => value.trim().toUpperCase()).filter((value) => ['SPY', 'QQQ', 'GLD'].includes(value));
+      const symbol = symbols[Math.floor(nyNow.getMinutes() / 5) % symbols.length];
       const result = await collectSymbol(symbol, env);
       console.log(JSON.stringify({ event: 'collector_run', symbol, completedAt: new Date().toISOString(), ...result }));
     } catch (error) {
-      throw new Error(`${symbol}: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`Collector: ${error instanceof Error ? error.message : String(error)}`);
     }
   },
 
@@ -229,7 +281,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/health') {
       if (!authorized(request, env)) return new Response('Unauthorized', { status: 401 });
-      return Response.json({ ok: true, provider: 'Alpaca indicative', delayedMinutes: 15, symbols: (env.SYMBOLS ?? 'SPY,QQQ,GLD').split(',') });
+      return Response.json({ ok: true, provider: 'Alpaca indicative + Binance BTC spot bars', delayedMinutes: 15, symbols: [...(env.SYMBOLS ?? 'SPY,QQQ,GLD').split(','), 'BTC'] });
     }
     if (url.pathname === '/options-history') {
       if (!authorized(request, env)) return new Response('Unauthorized', { status: 401 });

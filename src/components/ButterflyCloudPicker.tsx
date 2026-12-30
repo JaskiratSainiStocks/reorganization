@@ -95,7 +95,7 @@ export function ButterflyCloudInlineSetup({ onConfirm, compact = false }: Butter
         </div>
       </div>
 
-      <div className={`grid gap-1.5 ${compact ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-5'}`}>
+      <div className={`grid gap-1.5 ${compact ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'}`}>
         {BUTTERFLY_CLOUD_OPTIONS.map((opt, idx) => {
           const slotIdx = selected.indexOf(opt.id);
           const active = slotIdx !== -1;

@@ -30,6 +30,13 @@ export const MarketDataSourcesPanel: React.FC = () => {
   const [querying, setQuerying] = useState(false);
   const [message, setMessage] = useState('');
   const [importing, setImporting] = useState(false);
+  const [syncDataset, setSyncDataset] = useState<'futures_bars' | 'options_bars'>('futures_bars');
+  const [syncSymbol, setSyncSymbol] = useState('NQ');
+  const [syncFrom, setSyncFrom] = useState('2025-01-02');
+  const [syncTo, setSyncTo] = useState('2025-01-03');
+  const [syncResult, setSyncResult] = useState<QueryResult | null>(null);
+  const [syncCursor, setSyncCursor] = useState<string | undefined>();
+  const [syncQuerying, setSyncQuerying] = useState(false);
 
   useEffect(() => {
     void fetch('/api/market-data/sources').then((response) => response.json()).then((payload) => setSources(payload.sources || [])).catch(() => setSources([]));
@@ -61,6 +68,32 @@ export const MarketDataSourcesPanel: React.FC = () => {
       setMessage(error instanceof Error ? error.message : 'Remote query failed');
     } finally { setQuerying(false); }
   }, [symbol, from, to]);
+
+  const runSyncsterQuery = useCallback(async (nextCursor?: string) => {
+    setSyncQuerying(true);
+    setMessage('');
+    const params = new URLSearchParams({ dataset: syncDataset, symbol: syncSymbol, from: syncFrom, to: syncTo, limit: '1000' });
+    if (nextCursor) params.set('cursor', nextCursor);
+    try {
+      const response = await fetch(`/api/market-data/syncster-history?${params}`);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || 'Syncster query failed');
+      setSyncResult((previous) => nextCursor && previous ? { ...payload, rows: [...previous.rows, ...payload.rows] } : payload);
+      setSyncCursor(payload.nextCursor);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Syncster query failed');
+    } finally { setSyncQuerying(false); }
+  }, [syncDataset, syncSymbol, syncFrom, syncTo]);
+
+  const downloadSyncsterPage = () => {
+    if (!syncResult) return;
+    const blob = new Blob([JSON.stringify(syncResult.rows, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `syncster_${syncDataset}_${syncSymbol}_${syncFrom}_${syncTo}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
 
   const importCsv = useCallback(async (file?: File) => {
     if (!file) return;
@@ -136,6 +169,19 @@ export const MarketDataSourcesPanel: React.FC = () => {
           </div>
           {result && <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-400"><span>{result.rows.length.toLocaleString()} rows · {result.coverage.from} to {result.coverage.to}</span><button type="button" onClick={downloadPage} className="inline-flex items-center gap-1 rounded border border-[var(--dc-border)] px-2 py-1 text-slate-200"><Download className="h-3 w-3" />Download page</button>{cursor && <button type="button" onClick={() => void runQuery(cursor)} disabled={querying} className="inline-flex items-center gap-1 rounded border border-[var(--dc-border)] px-2 py-1 text-slate-200"><RefreshCw className="h-3 w-3" />Load next page</button>}</div>}
           {result && <div className="max-h-36 overflow-auto rounded border border-[var(--dc-border)]"><table className="w-full text-left text-[10px]"><thead className="sticky top-0 bg-[#111722] text-slate-400"><tr>{['Date', 'Expiry', 'Type', 'Strike', 'OI', 'IV'].map((heading) => <th key={heading} className="px-2 py-1.5">{heading}</th>)}</tr></thead><tbody>{result.rows.slice(-12).map((row, index) => <tr key={`${row.ts}-${row.expiry}-${row.right}-${row.strike}-${index}`} className="border-t border-[var(--dc-border)] text-slate-300"><td className="px-2 py-1">{String(row.ts).slice(0, 10)}</td><td className="px-2 py-1">{String(row.expiry)}</td><td className="px-2 py-1">{String(row.right)}</td><td className="px-2 py-1">{String(row.strike)}</td><td className="px-2 py-1">{String(row.openInterest ?? '—')}</td><td className="px-2 py-1">{String(row.iv ?? '—')}</td></tr>)}</tbody></table></div>}
+        </div>
+        <div className="rounded border border-[var(--dc-border)] bg-[#0d1118] p-3 space-y-2">
+          <div className="text-xs font-semibold text-slate-200">Syncster remote 1-minute history · query only what you need</div>
+          <p className="text-[10px] leading-relaxed text-slate-500">Reads the selected date range from Hugging Face as needed. It does not download or save the full 66+ GB dataset. Syncster’s reuse terms are marked “other”; use is unverified.</p>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="text-[10px] text-slate-400">Data<select value={syncDataset} onChange={(event) => { const next = event.target.value as 'futures_bars' | 'options_bars'; setSyncDataset(next); setSyncSymbol(next === 'futures_bars' ? 'NQ' : 'QQQ'); setSyncResult(null); }} className="mt-1 block rounded border border-[var(--dc-border)] bg-[#111722] px-2 py-1.5 text-xs text-slate-100"><option value="futures_bars">1m futures/crypto bars</option><option value="options_bars">1m options bars</option></select></label>
+            <label className="text-[10px] text-slate-400">Market<select value={syncSymbol} onChange={(event) => { setSyncSymbol(event.target.value); setSyncResult(null); }} className="mt-1 block rounded border border-[var(--dc-border)] bg-[#111722] px-2 py-1.5 text-xs text-slate-100">{(syncDataset === 'futures_bars' ? ['NQ', 'ES', 'GC', 'BTC'] : ['QQQ', 'SPY', 'GLD']).map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="text-[10px] text-slate-400">From<input type="date" value={syncFrom} onChange={(event) => setSyncFrom(event.target.value)} className="mt-1 block rounded border border-[var(--dc-border)] bg-[#111722] px-2 py-1.5 text-xs text-slate-100" /></label>
+            <label className="text-[10px] text-slate-400">To<input type="date" value={syncTo} onChange={(event) => setSyncTo(event.target.value)} className="mt-1 block rounded border border-[var(--dc-border)] bg-[#111722] px-2 py-1.5 text-xs text-slate-100" /></label>
+            <button type="button" onClick={() => { setSyncResult(null); setSyncCursor(undefined); void runSyncsterQuery(); }} disabled={syncQuerying} className="inline-flex items-center gap-1.5 rounded bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"><Search className="h-3.5 w-3.5" />{syncQuerying ? 'Querying…' : 'Query remote'}</button>
+          </div>
+          {syncResult && <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-400"><span>{syncResult.rows.length.toLocaleString()} rows · remote only · not cached locally</span><button type="button" onClick={downloadSyncsterPage} className="inline-flex items-center gap-1 rounded border border-[var(--dc-border)] px-2 py-1 text-slate-200"><Download className="h-3 w-3" />Download results</button>{syncCursor && <button type="button" onClick={() => void runSyncsterQuery(syncCursor)} disabled={syncQuerying} className="inline-flex items-center gap-1 rounded border border-[var(--dc-border)] px-2 py-1 text-slate-200"><RefreshCw className="h-3 w-3" />Next 1,000 rows</button>}</div>}
+          {syncResult && <div className="max-h-36 overflow-auto rounded border border-[var(--dc-border)]"><table className="w-full text-left text-[10px]"><thead className="sticky top-0 bg-[#111722] text-slate-400"><tr>{['Timestamp', 'Symbol', 'Open', 'High', 'Low', 'Close', 'Volume'].map((heading) => <th key={heading} className="px-2 py-1.5">{heading}</th>)}</tr></thead><tbody>{syncResult.rows.slice(-12).map((row, index) => <tr key={`${row.ts}-${row.strike ?? index}`} className="border-t border-[var(--dc-border)] text-slate-300"><td className="px-2 py-1">{String(row.ts ?? '').slice(0, 19)}</td><td className="px-2 py-1">{String(row.symbol ?? row.underlying ?? syncSymbol)}</td><td className="px-2 py-1">{String(row.open ?? '—')}</td><td className="px-2 py-1">{String(row.high ?? '—')}</td><td className="px-2 py-1">{String(row.low ?? '—')}</td><td className="px-2 py-1">{String(row.close ?? '—')}</td><td className="px-2 py-1">{String(row.volume ?? '—')}</td></tr>)}</tbody></table></div>}
         </div>
         <div className="rounded border border-[var(--dc-border)] bg-[#0d1118] p-3 space-y-2">
           <div className="text-xs font-semibold text-slate-200">Offline options CSV import</div>

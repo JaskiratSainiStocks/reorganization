@@ -1,12 +1,10 @@
 import { MARKET_DATA_SOURCES } from './registry.ts';
 import { RemoteParquetSource } from './remoteParquet.ts';
-import { CboeDelayedSource } from './cboeDelayed.ts';
 import { queryImportedOptions } from './store.ts';
 import { isCollectorConfigured, RemoteCollectorSource } from './collector.ts';
 import type { FetchRangeParams } from './types.ts';
 
 export const remoteParquetSource = new RemoteParquetSource();
-export const cboeDelayedSource = new CboeDelayedSource();
 export const remoteCollectorSource = new RemoteCollectorSource();
 
 export function listMarketDataSources() {
@@ -14,15 +12,14 @@ export function listMarketDataSources() {
 }
 
 export async function checkMarketDataHealth(signal?: AbortSignal) {
-  const [parquet, cboe, collector] = await Promise.all([
-    remoteParquetSource.healthCheck(signal), cboeDelayedSource.healthCheck(signal),
+  const [parquet, collector] = await Promise.all([
+    remoteParquetSource.healthCheck(signal),
     isCollectorConfigured() ? remoteCollectorSource.healthCheck(signal) : Promise.resolve(null),
   ]);
   return {
     checkedAt: new Date().toISOString(),
     sources: [
       { id: 'dubach-options', ...parquet },
-      { id: 'cboe-delayed', ...cboe },
       ...(collector ? [{ id: remoteCollectorSource.meta.id, ...collector }] : []),
     ],
     note: 'The health panel checks configured live endpoints; other source entries are availability/license notes, not active probes.',
@@ -55,4 +52,5 @@ export async function fetchOptionHistory(params: FetchRangeParams) {
     throw error;
   }
 }
+
 

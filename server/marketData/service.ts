@@ -1,20 +1,23 @@
 import { MARKET_DATA_SOURCES } from './registry.ts';
 import { RemoteParquetSource } from './remoteParquet.ts';
+import { SyncsterSource } from './syncster.ts';
 import { queryImportedOptions } from './store.ts';
 import { isCollectorConfigured, RemoteCollectorSource } from './collector.ts';
 import type { FetchRangeParams } from './types.ts';
 
 export const remoteParquetSource = new RemoteParquetSource();
 export const remoteCollectorSource = new RemoteCollectorSource();
+export const syncsterSource = new SyncsterSource();
 
 export function listMarketDataSources() {
   return MARKET_DATA_SOURCES.map((source) => ({ ...source, datasets: [...source.datasets], symbols: [...source.symbols], coverage: { ...source.coverage } }));
 }
 
 export async function checkMarketDataHealth(signal?: AbortSignal) {
-  const [parquet, collector] = await Promise.all([
+  const [parquet, collector, syncster] = await Promise.all([
     remoteParquetSource.healthCheck(signal),
     isCollectorConfigured() ? remoteCollectorSource.healthCheck(signal) : Promise.resolve(null),
+    syncsterSource.healthCheck(signal),
   ]);
   return {
     checkedAt: new Date().toISOString(),
@@ -24,6 +27,10 @@ export async function checkMarketDataHealth(signal?: AbortSignal) {
     ],
     note: 'The health panel checks configured live endpoints; other source entries are availability/license notes, not active probes.',
   };
+}
+
+export async function fetchSyncsterHistory(params: FetchRangeParams) {
+  return syncsterSource.fetchRange(params);
 }
 
 export async function fetchOptionHistory(params: FetchRangeParams) {

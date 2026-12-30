@@ -44,7 +44,7 @@ function timestamp(value: unknown): string {
 function parquetPath(dataset: FetchRangeParams['dataset'], symbol: string, year?: number): string {
   if (dataset === 'futures_bars') {
     if (['NQ', 'ES', 'GC'].includes(symbol)) return `${ROOT}/futures/1m/${symbol}.parquet`;
-    if (symbol === 'BTC') return `${ROOT}/crypto/1m/BTCUSDT.parquet`;
+    if (symbol === 'BTC') return `${ROOT}/crypto/1m/BTCUSD.parquet`;
     throw new Error('Syncster futures bars support NQ, ES, GC, and BTC.');
   }
   if (dataset === 'options_bars') {

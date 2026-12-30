@@ -1,4 +1,4 @@
-import type { DataBatch, FetchRangeParams, HistoricalSource, HealthStatus, BarRow, OptionChainRow, SourceMeta } from './types.ts';
+import type { DataBatch, FetchRangeParams, HistoricalSource, HealthStatus, OptionChainRow, SourceMeta } from './types.ts';
 
 const COLLECTOR_SYMBOLS = ['SPY', 'QQQ', 'GLD'] as const;
 function collectorUrl(): string { return (process.env.MARKET_COLLECTOR_URL ?? '').trim().replace(/\/$/, ''); }

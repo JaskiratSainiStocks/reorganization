@@ -4,7 +4,7 @@ import path from 'path';
 import zlib from 'zlib';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { checkMarketDataHealth, fetchOptionHistory, fetchSyncsterHistory, listMarketDataSources } from './server/marketData/service.ts';
+import { checkMarketDataHealth, fetchCollectorBtcHistory, fetchOptionHistory, fetchSyncsterHistory, listMarketDataSources } from './server/marketData/service.ts';
 import { importOptionCsv } from './server/marketData/store.ts';
 import {
   computeBsmGreeks,
@@ -3047,6 +3047,19 @@ async function startServer() {
       return res.json(await checkMarketDataHealth());
     } catch (error) {
       return res.status(502).json({ error: error instanceof Error ? error.message : 'Market data health check failed.' });
+    }
+  });
+
+  app.get('/api/market-data/collector-btc-history', async (req, res) => {
+    const from = String(req.query.from || '');
+    const to = String(req.query.to || '');
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to) || from > to) return res.status(400).json({ error: 'Use ordered from/to dates in YYYY-MM-DD format.' });
+    if (!enforceRateLimit(req, res, 'collector-btc-history', 20, 60_000, 'Too many BTC archive requests.')) return;
+    try {
+      const result = await fetchCollectorBtcHistory({ dataset: 'futures_bars', symbols: ['BTC'], from, to, interval: '1m', limit: req.query.limit === undefined ? 500 : Number(req.query.limit), cursor: typeof req.query.cursor === 'string' ? req.query.cursor : undefined });
+      return res.json({ ...result, remote: true, cachedLocally: false, venue: 'Binance Spot', interval: '1m' });
+    } catch (error) {
+      return res.status(502).json({ error: error instanceof Error ? error.message : 'Collected BTC history query failed.' });
     }
   });
 

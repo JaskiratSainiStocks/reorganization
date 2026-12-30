@@ -1,6 +1,6 @@
 # QuantLab scheduled options collector
 
-This Cloudflare Worker polls Alpaca's free `indicative` options feed and stores normalized chain snapshots in a private Workers KV namespace. It runs independently of the QuantLab app. The feed is indicative and delayed; it is not OPRA, and it does not supply CME futures depth, liquidity, or footprint data. Alpaca's free historical window is limited, so snapshots begin only after this collector is deployed.
+This Cloudflare Worker runs independently of the QuantLab app. It polls Binance Spot for BTC 1-minute candles every five minutes and polls Alpaca's free `indicative` option feed for SPY, QQQ, and GLD during US market hours. Alpaca data is indicative and delayed; it is not OPRA and does not supply CME futures depth, real liquidity, or footprint data.
 
 ## Free account setup
 
@@ -11,7 +11,7 @@ This Cloudflare Worker polls Alpaca's free `indicative` options feed and stores 
 5. Add the Alpaca key and secret as Worker secrets: `npx wrangler secret put ALPACA_API_KEY` and `npx wrangler secret put ALPACA_API_SECRET`.
 6. Create a long random token and add it with `npx wrangler secret put ACCESS_TOKEN`. Save that same token for the app connection.
 
-The Worker uses the free Workers and KV allowances: up to 1 GB storage, 1,000 writes per day, and 100,000 reads per day. KV operations stop when a free limit is reached; this setup does not enable a paid plan. The Worker retains 14 days of snapshots. Current settings rotate through SPY, QQQ, and GLD every five minutes, so each underlying is captured every 15 minutes. The worker stores up to two pages (2,000 contracts) per underlying per poll.
+The Worker uses the free Workers and KV allowances. It stores BTC candle batches without expiry (about 288 writes/day) and keeps recent option snapshots for 14 days. Once per weekday near the close, it also stores one daily indicative option sample per underlying without expiry. Durable option samples stop when a tracked 700 MB cap is reached; this is an approximate cap for newly stored daily samples, not a guarantee against other KV usage. Normal option polls rotate SPY, QQQ, and GLD every five minutes, so each is captured about every 15 minutes. The worker reads at most two pages (2,000 contracts) per poll. No paid plan is enabled.
 
 ## Connect QuantLab
 
@@ -26,8 +26,8 @@ Restart the app server after setting these variables. The token is used server-s
 
 ## Data caveats
 
-- The collector records snapshots only from its deployment time onward and retains 14 days.
-- Each capture is 15-minute delayed and uses Alpaca's indicative feed, which is not an official consolidated OPRA quote.
-- Alpaca snapshots do not provide open interest in this endpoint; `openInterest` and `volume` stay empty.
-- This data is not real liquidity, CME depth, or order-flow history.
-- Keep the Worker private behind its access token. Do not redistribute the collected data.
+- BTC candles are Binance Spot 1-minute bars polled every five minutes. Gaps can occur if the scheduled Worker is delayed or reaches a free limit; history starts at deployment.
+- Recent Alpaca snapshots are 15-minute delayed and indicative, not consolidated OPRA quotes. One daily sample per underlying is stored beyond the 14-day rolling window until the tracked cap is reached.
+- Alpaca's snapshot endpoint does not provide open interest or volume; those fields remain empty.
+- This data is not CME futures volume, real liquidity, CME depth, or footprint history.
+- Keep the Worker behind its access token. Follow each provider's terms and do not publish private account data.

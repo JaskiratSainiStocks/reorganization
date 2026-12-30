@@ -55,10 +55,10 @@ export const MARKET_DATA_SOURCES: SourceMeta[] = [
     note: 'Existing optional API-key integration. Account and key required; only use if already configured. Not an options chain or CME source.',
   },
   {
-    id: 'alpaca-indicative-collector', name: 'Alpaca scheduled indicative snapshots', datasets: ['options_chain'], symbols: ['SPY', 'QQQ', 'GLD'],
+    id: 'alpaca-indicative-collector', name: 'Scheduled free data collector', datasets: ['options_chain', 'futures_bars', 'orderflow_footprint'], symbols: ['SPY', 'QQQ', 'GLD', 'BTC'],
     coverage: { from: 'since worker deployment', to: null }, license: 'broker', commercialUse: false,
     realtime: false, delayedMinutes: 15, availability: 'manual_import',
-    note: 'Cloudflare Worker captures 15-minute delayed indicative snapshots (14-day rolling) plus one durable daily sample per symbol under a conservative tracked storage cap. These are not OPRA quotes and have no OI/volume.',
+    note: 'Cloudflare Worker captures BTC spot 1-minute candles and Binance spot footprint, daily Deribit BTC options with model-derived Greeks, and Alpaca indicative ETF option snapshots with IV/Greeks (no OI/volume). Recent options roll off after 14 days; retained archives stop at tracked KV caps. No exact CME depth.',
     url: 'https://docs.alpaca.markets/us/v1.1/docs/about-market-data-api',
   },
 ];

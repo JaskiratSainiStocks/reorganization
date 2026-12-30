@@ -4,7 +4,7 @@ import path from 'path';
 import zlib from 'zlib';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { checkMarketDataHealth, fetchOptionHistory, listMarketDataSources } from './server/marketData/service.ts';
+import { checkMarketDataHealth, fetchOptionHistory, fetchSyncsterHistory, listMarketDataSources } from './server/marketData/service.ts';
 import { importOptionCsv } from './server/marketData/store.ts';
 import {
   computeBsmGreeks,
@@ -3047,6 +3047,35 @@ async function startServer() {
       return res.json(await checkMarketDataHealth());
     } catch (error) {
       return res.status(502).json({ error: error instanceof Error ? error.message : 'Market data health check failed.' });
+    }
+  });
+
+  app.get('/api/market-data/syncster-history', async (req, res) => {
+    const dataset = String(req.query.dataset || 'futures_bars');
+    const symbol = String(req.query.symbol || '').toUpperCase();
+    const from = String(req.query.from || '');
+    const to = String(req.query.to || '');
+    if (!['futures_bars', 'options_bars'].includes(dataset)) return res.status(400).json({ error: 'Syncster supports 1-minute futures and options bars.' });
+    if (!['NQ', 'ES', 'GC', 'BTC', 'SPY', 'QQQ', 'GLD'].includes(symbol)) return res.status(400).json({ error: 'Choose NQ, ES, GC, BTC, SPY, QQQ, or GLD.' });
+    if (dataset === 'options_bars' && symbol === 'BTC') return res.status(400).json({ error: 'Syncster options bars currently support listed US underlyings only.' });
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to)) return res.status(400).json({ error: 'Use YYYY-MM-DD for both dates.' });
+    if (!enforceRateLimit(req, res, 'syncster-range-query', 20, 60_000, 'Too many Syncster requests. Wait briefly and retry.')) return;
+    try {
+      const result = await fetchSyncsterHistory({
+        dataset: dataset as 'futures_bars' | 'options_bars',
+        symbols: [symbol],
+        from,
+        to,
+        interval: '1m',
+        expiry: typeof req.query.expiry === 'string' ? req.query.expiry : undefined,
+        strikeMin: req.query.strikeMin === undefined ? undefined : Number(req.query.strikeMin),
+        strikeMax: req.query.strikeMax === undefined ? undefined : Number(req.query.strikeMax),
+        limit: req.query.limit === undefined ? 500 : Number(req.query.limit),
+        cursor: typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
+      });
+      return res.json({ ...result, remote: true, cachedLocally: false, resolution: '1m', license: 'other / unverified reuse terms' });
+    } catch (error) {
+      return res.status(502).json({ error: error instanceof Error ? error.message : 'Syncster remote query failed.' });
     }
   });
 

@@ -23,6 +23,7 @@ export async function checkMarketDataHealth(signal?: AbortSignal) {
     checkedAt: new Date().toISOString(),
     sources: [
       { id: 'dubach-options', ...parquet },
+      { id: 'syncster', ...syncster },
       ...(collector ? [{ id: remoteCollectorSource.meta.id, ...collector }] : []),
     ],
     note: 'The health panel checks configured live endpoints; other source entries are availability/license notes, not active probes.',

@@ -194,7 +194,7 @@ async function handleBtcHistory(request: Request, env: Env): Promise<Response> {
     return Response.json({ error: 'Use valid from/to dates in YYYY-MM-DD format.' }, { status: 400 });
   }
   const prefix = 'bars/BTCUSDT/1m/';
-  const listing = await env.SNAPSHOTS.list({ prefix, limit: 1000, cursor });
+  const listing = await env.SNAPSHOTS.list({ prefix, limit: Math.max(1, Math.ceil(limit / 6)), cursor });
   const rows: Array<Record<string, number>> = [];
   for (const item of listing.keys) {
     const day = item.name.slice(prefix.length, prefix.length + 10);

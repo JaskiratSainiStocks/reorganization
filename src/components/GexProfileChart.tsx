@@ -634,7 +634,7 @@ export function GexProfileChart({
     const saved = sanitizeButterflyCloudList(cloudPrefs?.marketFeedButterflyClouds, 10);
     return saved ?? readLocalMarketFeedButterflyClouds() ?? DEFAULT_MARKET_FEED_BUTTERFLY_CLOUDS;
   });
-  const activeCloudIds = maxClouds > 3
+  const activeCloudIds: ButterflyCloudId[] = maxClouds > 3
     ? sanitizeButterflyCloudList(cloudPrefs?.marketFeedButterflyClouds, maxClouds) ?? localMarketFeedClouds.slice(0, maxClouds)
     : (activePair || []).filter((id): id is ButterflyCloudId => id !== 'none');
 
@@ -654,8 +654,8 @@ export function GexProfileChart({
   const handleShowIvWalls = () => {
     if (activeCloudIds.includes('iv_walls')) return;
     const next = activeCloudIds.length < maxClouds
-      ? [...activeCloudIds, 'iv_walls']
-      : [...activeCloudIds.slice(0, maxClouds - 1), 'iv_walls'];
+      ? [...activeCloudIds, 'iv_walls' as ButterflyCloudId]
+      : [...activeCloudIds.slice(0, maxClouds - 1), 'iv_walls' as ButterflyCloudId];
     handleCloudListChange(next);
   };
 

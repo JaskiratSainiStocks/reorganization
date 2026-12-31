@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import { isEdgeRuntime } from './runtime.ts';
 import zlib from 'zlib';
 import {
   ensureDataDirs,
@@ -208,7 +207,6 @@ export class HyperliquidInstrumentFeed {
   private cmePollTimer: NodeJS.Timeout | null = null;
   private flushTimer: NodeJS.Timeout | null = null;
   private notifyTimer: NodeJS.Timeout | null = null;
-  private edgeSeededAtMs = 0;
   private yahooWideUntilMs = 0;
   private startPromise: Promise<void> | null = null;
   private stopped = false;
@@ -684,7 +682,6 @@ export class HyperliquidInstrumentFeed {
   }
 
   private scheduleNotify() {
-    if (isEdgeRuntime) return;
     if (this.notifyTimer || this.stopped) return;
     this.notifyTimer = setTimeout(() => {
       this.notifyTimer = null;
@@ -694,13 +691,6 @@ export class HyperliquidInstrumentFeed {
 
   public async start() {
     this.lastAccessMs = Date.now();
-    if (isEdgeRuntime) {
-      // Requests share no sockets or pending promises here: each one refreshes over REST when stale.
-      if (Date.now() - this.edgeSeededAtMs < 3_000) return;
-      await this.seedInitialRest();
-      this.edgeSeededAtMs = Date.now();
-      return;
-    }
     if (this.startPromise) return this.startPromise;
     this.stopped = false;
     this.startPromise = (async () => {
@@ -841,7 +831,7 @@ export class HyperliquidInstrumentFeed {
           this.updateCmeBasisFromBars(bars, hlBars);
           const lastBar = bars[bars.length - 1];
           const lastPx = this.authoritativeYahooSpot > 0 ? this.snapPrice(this.authoritativeYahooSpot) : lastBar.c;
-          if (lastPx > 0 && (this.nqSpot <= 0 || isEdgeRuntime)) {
+          if (lastPx > 0 && this.nqSpot <= 0) {
             this.lastTradePx = lastPx;
             this.nqSpot = lastPx;
             this.bestBid = lastPx;

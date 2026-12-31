@@ -4,7 +4,7 @@ import { BootScreen } from "@/components/shell/BootScreen";
 
 const TerminalApp = lazy(() => import("@/components/TerminalApp"));
 
-const title = "DeepGEX — NQ options, Greeks and orderflow terminal";
+const title = "DataCharts — NQ options, Greeks and orderflow terminal";
 const description =
   "Live gamma exposure, Greeks, volatility and orderflow for NQ, ES, gold and Bitcoin, with backtesting and paper trading.";
 

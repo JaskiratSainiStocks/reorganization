@@ -43,7 +43,7 @@ export const MARKET_DATA_SOURCES: SourceMeta[] = [
   {
     id: 'alpaca-indicative-collector', name: 'Scheduled Cloudflare market collector', datasets: ['options_chain', 'futures_bars', 'orderflow_footprint'], symbols: ['SPY', 'QQQ', 'GLD', 'BTC'],
     coverage: { from: 'since worker deployment', to: null }, license: 'broker', commercialUse: false,
-    realtime: false, delayedMinutes: 15, availability: 'manual_import',
+    realtime: false, delayedMinutes: 15, availability: 'scheduled',
     note: 'Runs on Cloudflare’s schedule while the app is closed. Captures BTC spot 1-minute candles and Binance aggregate-trade footprints, daily Deribit BTC options with model-derived Greeks, and Alpaca indicative ETF option snapshots (15-minute delayed, IV/Greeks; no OI/volume). Archives stop at tracked free-storage caps. No exact CME depth.',
     url: 'https://docs.alpaca.markets/us/v1.1/docs/about-market-data-api',
   },

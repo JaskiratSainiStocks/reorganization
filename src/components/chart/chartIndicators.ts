@@ -12,7 +12,6 @@ import type {
   HvnIndicatorCfg,
   OrbCfg,
   PoorHighLowCfg,
-  SessionLevelsCfg,
   SimpleTpoCfg,
   VwapIndicatorCfg,
 } from './chartTypes';
@@ -796,6 +795,14 @@ function buildProfileForGroup(
  * - Developing POC / VAH / VAL (dPOC, dVAH, dVAL) for active session (zero lookahead!)
  * - Naked POCs (nPOC) from completed prior daily sessions not yet touched by subsequent candles
  */
+export interface DeltaFlipSignalOut {
+  index: number;
+  ts: number;
+  price: number;
+  side: 'BULL_FLIP' | 'BEAR_FLIP';
+  deltaChange: number;
+}
+
 export function computeDeltaFlipSignals(
   candles: OrderflowCandle[],
   cfg: DeltaFlipCfg,

@@ -5578,7 +5578,7 @@ export function OrderflowFootprintChart({
         if (hvnCfg.showBadges && zx1 - zx0 >= 56 && !placedHvnLabelYs.some((py) => Math.abs(py - midY) < 16)) {
           placedHvnLabelYs.push(midY);
           const volTxt = fmtCellQty(Math.round(z.vol));
-          const txt = `HVN ${volTxt} · ${z.imbPct}%`;
+          const txt = `${z.kind} ${volTxt} · ${z.imbPct}%`;
           ctx.font = "bold 8.5px 'JetBrains Mono', ui-monospace, monospace";
           const tw = ctx.measureText(txt).width;
           const pillW = tw + 10;
@@ -11316,12 +11316,13 @@ export function OrderflowFootprintChart({
                 (emaCfg.enabled && emaCfg.visible ? 1 : 0) +
                 (rsiCfg.enabled && rsiCfg.visible ? 1 : 0) +
                 (showCvdPane && cvdVisible ? 1 : 0) +
-                (effectiveDomActive ? 1 : 0);
+                (effectiveDomActive ? 1 : 0) +
+                (hvnCfg.enabled && hvnCfg.visible ? 1 : 0);
               return (
                 <button
                   type="button"
                   onClick={() => setSettingsOpen((v) => !v)}
-                  title="Indicators: VWAP, RSI, CVD, EMA, DOM & Chart Style"
+                  title="Indicators: VWAP, RSI, CVD, EMA, DOM, Volume Nodes & Chart Style"
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border transition-colors whitespace-nowrap shrink-0 ${
                     settingsOpen
                       ? 'border-sky-500 control-lit font-semibold'
@@ -11454,6 +11455,16 @@ export function OrderflowFootprintChart({
                               setDomCfg((p) => ({ ...p, enabled: v }));
                             },
                             onVis: () => setDomCfg((p) => ({ ...p, visible: !p.visible })),
+                          },
+                          {
+                            id: 'hvn' as const,
+                            title: 'Volume Nodes (HVN / LVN)',
+                            subtitle: `${hvnCfg.showHvn ? 'HVN' : ''}${hvnCfg.showHvn && hvnCfg.showLvn ? ' + ' : ''}${hvnCfg.showLvn ? 'LVN' : ''} · ${hvnCfg.maxZones} zones`,
+                            enabled: hvnCfg.enabled,
+                            visible: hvnCfg.visible,
+                            accent: 'text-violet-300',
+                            onToggle: (v: boolean) => setHvnCfg((p) => ({ ...p, enabled: v })),
+                            onVis: () => setHvnCfg((p) => ({ ...p, visible: !p.visible })),
                           },
                         ]
                       )
@@ -12318,6 +12329,55 @@ export function OrderflowFootprintChart({
                         />
                       </label>
                     </div>
+                  </div>
+                )}
+
+                {/* High and low volume node settings */}
+                {indicatorsTab === 'hvn' && (
+                  <div className="space-y-3 font-mono text-[11px]">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-violet-300">Volume Nodes · HVN / LVN</span>
+                      <label className="flex items-center gap-1.5 cursor-pointer text-slate-200">
+                        <input type="checkbox" checked={hvnCfg.enabled}
+                          onChange={(e) => setHvnCfg((p) => ({ ...p, enabled: e.target.checked }))}
+                          className="accent-violet-500" />
+                        <span>Enabled</span>
+                      </label>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="flex items-center justify-between gap-2 rounded border border-line bg-surface-1 p-2">
+                        <span>High Volume Nodes</span>
+                        <input type="checkbox" checked={hvnCfg.showHvn}
+                          onChange={(e) => setHvnCfg((p) => ({ ...p, showHvn: e.target.checked }))}
+                          className="accent-violet-500" />
+                      </label>
+                      <label className="flex items-center justify-between gap-2 rounded border border-line bg-surface-1 p-2">
+                        <span>Low Volume Nodes</span>
+                        <input type="checkbox" checked={hvnCfg.showLvn}
+                          onChange={(e) => setHvnCfg((p) => ({ ...p, showLvn: e.target.checked }))}
+                          className="accent-violet-500" />
+                      </label>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="space-y-1">
+                        <span className="block text-[10px] text-slate-400">Volume ratio</span>
+                        <input type="number" min={1.05} max={8} step={0.05} value={hvnCfg.volRatioThreshold}
+                          onChange={(e) => setHvnCfg((p) => ({ ...p, volRatioThreshold: Math.max(1.05, Math.min(8, Number(e.target.value) || 1.35)) }))}
+                          className="w-full rounded border border-line bg-surface-0 px-2 py-1 text-right text-slate-100" />
+                      </label>
+                      <label className="space-y-1">
+                        <span className="block text-[10px] text-slate-400">Max zones</span>
+                        <input type="number" min={1} max={40} value={hvnCfg.maxZones}
+                          onChange={(e) => setHvnCfg((p) => ({ ...p, maxZones: Math.max(1, Math.min(40, Number(e.target.value) || 14)) }))}
+                          className="w-full rounded border border-line bg-surface-0 px-2 py-1 text-right text-slate-100" />
+                      </label>
+                    </div>
+                    <label className="flex items-center justify-between rounded border border-line bg-surface-1 p-2">
+                      <span>Show historical nodes</span>
+                      <input type="checkbox" checked={hvnCfg.showHistoric}
+                        onChange={(e) => setHvnCfg((p) => ({ ...p, showHistoric: e.target.checked }))}
+                        className="accent-violet-500" />
+                    </label>
                   </div>
                 )}
 

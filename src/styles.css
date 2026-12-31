@@ -116,12 +116,12 @@
   --color-rise-600: #6D28D9;
   --color-rise-700: #4C1D95;
   /* fall: puts, asks, losses */
-  --color-fall-200: #F5D0FE;
-  --color-fall-300: #E879F9;
-  --color-fall-400: #C026D3;
-  --color-fall-500: #A21CAF;
-  --color-fall-600: #86198F;
-  --color-fall-700: #701A75;
+  --color-fall-200: #DDD6FE;
+  --color-fall-300: #C4B5FD;
+  --color-fall-400: #8B5CF6;
+  --color-fall-500: #6D28D9;
+  --color-fall-600: #4C1D95;
+  --color-fall-700: #3B3053;
   /* solar: gamma flip, volatility, alerts */
   --color-solar-200: #F8F7FC;
   --color-solar-300: #EDE9FE;
@@ -309,14 +309,14 @@
   --muted-foreground: #A9A0C4;
   --accent: #4C1D95;
   --accent-foreground: #F8F7FC;
-  --destructive: #C026D3;
+  --destructive: #A78BFA;
   --destructive-foreground: #F8F7FC;
   --border: #2A2140;
   --input: #2A2140;
   --ring: #8B5CF6;
   --chart-1: #8B5CF6;
   --chart-2: #A78BFA;
-  --chart-3: #C026D3;
+  --chart-3: #A78BFA;
   --chart-4: #DDD6FE;
   --chart-5: #6D28D9;
   --sidebar: var(--card);
@@ -443,8 +443,8 @@ section.dc-panel::before {
   inset: -20%;
   background:
     radial-gradient(38% 34% at 24% 16%, oklch(0.5 0.17 274 / 34%), transparent 70%),
-    radial-gradient(34% 30% at 82% 10%, oklch(0.6 0.12 172 / 20%), transparent 70%),
-    radial-gradient(36% 34% at 74% 88%, oklch(0.5 0.19 10 / 17%), transparent 70%);
+    radial-gradient(34% 30% at 82% 10%, oklch(0.62 0.17 280 / 20%), transparent 70%),
+    radial-gradient(36% 34% at 74% 88%, oklch(0.56 0.16 295 / 16%), transparent 70%);
   animation: drift 46s ease-in-out infinite alternate;
 }
 .backdrop::after {

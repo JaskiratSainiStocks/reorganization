@@ -674,15 +674,6 @@ export function GexProfileChart({
     return buildSlotItems(id);
   }, [activePair, resolvedStatic, resolvedDelayed, maxRows, nqSpot, chain, underlyingSpot]);
 
-  const hasAnyRows = resolvedDelayed.rows.length > 0 || resolvedStatic.rows.length > 0;
-  if (!hasAnyRows) {
-    return (
-      <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-6 text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900/60">
-        No exposure cloud data available yet. Waiting for options chain calculation.
-      </div>
-    );
-  }
-
   const slot0 = activePair && activePair[0] !== 'none' ? activePair[0] : null;
   const slot1 = activePair && activePair[1] !== 'none' ? activePair[1] : null;
   const slot2 = activePair && activePair[2] !== 'none' ? activePair[2] : null;

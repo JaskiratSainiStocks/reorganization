@@ -1648,11 +1648,6 @@ function DeepGexTerminalApp() {
                             activeNetGex !== null && activeNetGex !== undefined
                               ? `${activeNetGex >= 0 ? '+' : ''}${(activeNetGex / 1_000_000).toFixed(1)}M`
                               : '—',
-                          sub: `DEX ${
-                            activeNetDex !== null && activeNetDex !== undefined
-                              ? `${activeNetDex >= 0 ? '+' : ''}${(activeNetDex / 1_000_000).toFixed(1)}M`
-                              : '—'
-                          }`,
                           tone: (activeNetGex ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400',
                         },
                       ].map((cell) => (

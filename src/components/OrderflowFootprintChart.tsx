@@ -5303,7 +5303,7 @@ export function OrderflowFootprintChart({
             );
             ctx.fillRect(bx, ryTop, blockW, rh);
             if (blockW >= 6 && rh >= 8) {
-              ctx.fillStyle = isLight ? '#080B12' : '#F8F7FC';
+              ctx.fillStyle = isLight ? '#09070F' : '#F8F7FC';
               ctx.font = "bold 7.5px 'JetBrains Mono', ui-monospace, monospace";
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
@@ -7275,7 +7275,7 @@ export function OrderflowFootprintChart({
 
           if (rowH < 10) continue;
 
-          const cellTextColor = isLight ? '#080B12' : '#F8F7FC';
+          const cellTextColor = isLight ? '#09070F' : '#F8F7FC';
           const sepColor = isLight ? 'rgba(42,33,64, 0.72)' : 'rgba(169,160,196, 0.72)';
 
           const fontSize = Math.min(colW >= 82 ? 10.5 : colW >= 60 ? 9.5 : 8.5, Math.max(7.5, rowH - 4));
@@ -7343,7 +7343,7 @@ export function OrderflowFootprintChart({
         // Crisp POC outline drawn cleanly on top so adjacent rows never clip it
         if (pocCellBounds && pocCellBounds.h >= 4) {
           ctx.save();
-          ctx.strokeStyle = isLight ? '#080B12' : '#F8F7FC';
+          ctx.strokeStyle = isLight ? '#09070F' : '#F8F7FC';
           ctx.lineWidth = 1.6;
           ctx.strokeRect(
             cellX + 0.8,
@@ -7500,7 +7500,7 @@ export function OrderflowFootprintChart({
           ctx.fillStyle = hexToRgba(domHex, 0.34 + ratio * 0.56);
           ctx.fillRect(boxCenterX - bw * 0.5, y0, bw, bh);
           if (row.isPoc) {
-            ctx.strokeStyle = isLight ? '#080B12' : pocBorderCol;
+            ctx.strokeStyle = isLight ? '#09070F' : pocBorderCol;
             ctx.lineWidth = 1.25;
             ctx.strokeRect(boxCenterX - bw * 0.5 + 0.5, y0 + 0.5, Math.max(bw - 1, 1), Math.max(bh - 1, 1));
           }
@@ -8032,7 +8032,7 @@ export function OrderflowFootprintChart({
         if (mk.label) {
           ctx.font = "bold 9px 'JetBrains Mono', ui-monospace, monospace";
           ctx.textAlign = 'center';
-          ctx.fillStyle = isLight ? '#080B12' : '#F8F7FC';
+          ctx.fillStyle = isLight ? '#09070F' : '#F8F7FC';
           ctx.fillText(mk.label, mx, mk.side === 'BUY' ? my + 22 : my - 19);
         }
         ctx.restore();
@@ -8044,7 +8044,7 @@ export function OrderflowFootprintChart({
     for (const drw of allDrawingsToRender) {
       const isSelected = drw.id === selectedDrawingId;
       ctx.save();
-      ctx.strokeStyle = isSelected ? (isLight ? '#080B12' : '#ffffff') : drw.color;
+      ctx.strokeStyle = isSelected ? (isLight ? '#09070F' : '#ffffff') : drw.color;
       ctx.lineWidth = isSelected ? Math.max((drw.lineWidth || 1.6) + 0.7, 2.2) : (drw.lineWidth || 1.6);
       if (drw.dashed) ctx.setLineDash([5, 4]);
 
@@ -8100,7 +8100,7 @@ export function OrderflowFootprintChart({
         ctx.strokeRect(x1 + 0.5, slTop + 0.5, Math.max(1, bw - 1), Math.max(1, slH - 1));
 
         // Crisp Entry Center Divider
-        ctx.strokeStyle = isSelected ? '#ffffff' : isLight ? '#080B12' : '#EDE9FE';
+        ctx.strokeStyle = isSelected ? '#ffffff' : isLight ? '#09070F' : '#EDE9FE';
         ctx.lineWidth = isSelected ? 1.8 : 1.3;
         ctx.beginPath();
         ctx.moveTo(x1, Math.round(yEntry) + 0.5);
@@ -8215,7 +8215,7 @@ export function OrderflowFootprintChart({
         const boxW = Math.max(label.length * 6.0 + 16, 150);
         const lx = Math.min(Math.max(rx + rw * 0.5 - boxW * 0.5, padLeft + 6), priceAxisX - boxW - 6);
         const ly = Math.max(padTop + 6, ry - 22);
-        ctx.fillStyle = isLight ? '#080B12' : 'rgba(6,8,13, 0.94)';
+        ctx.fillStyle = isLight ? '#09070F' : 'rgba(6,8,13, 0.94)';
         ctx.fillRect(lx, ly, boxW, 18);
         ctx.strokeStyle = mColor;
         ctx.lineWidth = 0.8;
@@ -8255,7 +8255,7 @@ export function OrderflowFootprintChart({
 
         ctx.save();
         ctx.setLineDash([4, 3]);
-        ctx.strokeStyle = isSelected ? (isLight ? '#080B12' : '#ffffff') : 'rgba(169,160,196, 0.65)';
+        ctx.strokeStyle = isSelected ? (isLight ? '#09070F' : '#ffffff') : 'rgba(169,160,196, 0.65)';
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
@@ -8268,7 +8268,7 @@ export function OrderflowFootprintChart({
           const lvlPrice = drw.p2 + (drw.p1 - drw.p2) * ratio;
           const fy = Math.round(priceToY(lvlPrice)) + 0.5;
           if (fy < padTop || fy > padTop + plotH) continue;
-          const lCol = isSelected ? (isLight ? '#080B12' : '#ffffff') : lvlColorMap[ratio] || drw.color;
+          const lCol = isSelected ? (isLight ? '#09070F' : '#ffffff') : lvlColorMap[ratio] || drw.color;
           ctx.save();
           ctx.strokeStyle = lCol;
           ctx.lineWidth = ratio === 0.618 || ratio === 0.5 || ratio === 1.618 ? 1.5 : 1.1;
@@ -8751,7 +8751,7 @@ export function OrderflowFootprintChart({
             ctx.fillStyle = NET_COL;
             ctx.fillRect(zeroX, gy - barH * 0.5, vw, barH);
             if (item.isPoc) {
-              ctx.strokeStyle = isLight ? '#080B12' : '#ffffff';
+              ctx.strokeStyle = isLight ? '#09070F' : '#ffffff';
               ctx.lineWidth = 1;
               ctx.strokeRect(zeroX + 0.5, gy - barH * 0.5 + 0.5, Math.max(1, vw - 1), Math.max(1, barH - 1));
             }
@@ -9232,7 +9232,7 @@ export function OrderflowFootprintChart({
       ctx.textBaseline = 'middle';
       ctx.fillText('CVD Δ', padLeft * 0.5, cvdY0 + cvdPaneH * 0.5);
 
-      ctx.fillStyle = isLight ? '#080B12' : 'rgba(8,11,18, 0.85)';
+      ctx.fillStyle = isLight ? '#09070F' : 'rgba(8,11,18, 0.85)';
       ctx.fillRect(candleLeft + 4, cvdY0 + 2, 134, 12);
       ctx.fillStyle = lastCvdVal >= 0 ? cvdCfg.posBarColor : cvdCfg.negBarColor;
       ctx.textAlign = 'left';
@@ -9315,7 +9315,7 @@ export function OrderflowFootprintChart({
       ctx.textBaseline = 'middle';
       ctx.fillText(`RSI(${rsiCfg.period})`, padLeft * 0.5, rsiY0 + rsiPaneH * 0.5);
 
-      ctx.fillStyle = isLight ? '#080B12' : 'rgba(8,11,18, 0.85)';
+      ctx.fillStyle = isLight ? '#09070F' : 'rgba(8,11,18, 0.85)';
       ctx.fillRect(candleLeft + 4, rsiY0 + 2, 134, 12);
       ctx.fillStyle = lastRsi >= rsiCfg.ob ? rsiCfg.obColor : lastRsi <= rsiCfg.os ? rsiCfg.osColor : rsiCfg.lineColor;
       ctx.textAlign = 'left';
@@ -9416,7 +9416,7 @@ export function OrderflowFootprintChart({
       maxAbsCumDelta = Math.max(maxAbsCumDelta, Math.abs(s.cumDelta));
     }
 
-    ctx.fillStyle = isLight ? '#ffffff' : '#080B12';
+    ctx.fillStyle = isLight ? '#ffffff' : '#09070F';
     ctx.fillRect(0, sumY0, priceAxisX, footerH);
 
     ctx.fillStyle = isLight ? '#EDE9FE' : '#181326';
@@ -9471,7 +9471,7 @@ export function OrderflowFootprintChart({
       for (let r = 0; r < summaryRowsCount; r++) {
         const logicalRow = r === 0 ? 2 : r === 1 ? 5 : r === 2 ? 6 : 7;
         const ry = sumY0 + r * summaryRowH;
-        let cellBg = isLight ? '#ffffff' : '#080B12';
+        let cellBg = isLight ? '#ffffff' : '#09070F';
         if (logicalRow === 2 && grpHasVolData) {
           const t = Math.min(Math.abs(deltaSum / Math.max(sliceGrp.length, 1)) / maxAbsDelta, 1);
           if (deltaSum >= 0) cellBg = isLight ? (t > 0.55 ? '#A78BFA' : t > 0.2 ? '#EDE9FE' : '#EDE9FE') : 'rgba(167,139,250,0.38)';
@@ -9665,7 +9665,7 @@ export function OrderflowFootprintChart({
     }
 
     if (spotY !== null) {
-      const tagBg = !replayActive && endTs === null && panBars <= 0 ? '#080B12' : '#6d28d9';
+      const tagBg = !replayActive && endTs === null && panBars <= 0 ? '#09070F' : '#6d28d9';
       ctx.fillStyle = tagBg;
       ctx.fillRect(priceAxisX + 2, spotY - 9, priceAxisW - 4, 18);
       ctx.strokeStyle = '#C4B5FD';

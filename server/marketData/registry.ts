@@ -28,20 +28,6 @@ export const MARKET_DATA_SOURCES: SourceMeta[] = [
     url: 'https://huggingface.co/datasets/syncster-data/historical-market-data',
   },
   {
-    id: 'nasdaq-qqq-mirror', name: 'Nasdaq QQQ options mirror', datasets: ['options_chain'], symbols: ['QQQ'],
-    coverage: { from: 'source-dependent', to: null }, license: 'restricted', commercialUse: false,
-    realtime: false, delayedMinutes: 0, availability: 'unverified',
-    note: 'Potential 2026 QQQ option history. Verify the Yahoo-derived folder’s data rights before using or importing it; older Dubach files overlap the source above.',
-    url: 'https://github.com/Darthh/Nasdaq-QQQ-Options-Data',
-  },
-  {
-    id: 'kaggle-nq', name: 'Kaggle NQ minute bars', datasets: ['futures_bars'], symbols: ['NQ'],
-    coverage: { from: '2022-01-01', to: '2025-12-31' }, license: 'restricted', commercialUse: false,
-    realtime: false, delayedMinutes: 0, availability: 'unverified',
-    note: 'Public redistribution rights and direct unauthenticated file access were not verified.',
-    url: 'https://www.kaggle.com/datasets/tgtanalytics/nq-futures-1min-bar-2022-2025',
-  },
-  {
     id: 'binance-btc-worker', name: 'Cloudflare BTC spot bar collector', datasets: ['futures_bars'], symbols: ['BTC'],
     coverage: { from: 'since Worker deployment', to: null }, license: 'public', commercialUse: false,
     realtime: false, delayedMinutes: 5, availability: 'manual_import',
@@ -55,10 +41,10 @@ export const MARKET_DATA_SOURCES: SourceMeta[] = [
     note: 'Existing optional API-key integration. Account and key required; only use if already configured. Not an options chain or CME source.',
   },
   {
-    id: 'alpaca-indicative-collector', name: 'Scheduled free data collector', datasets: ['options_chain', 'futures_bars', 'orderflow_footprint'], symbols: ['SPY', 'QQQ', 'GLD', 'BTC'],
+    id: 'alpaca-indicative-collector', name: 'Scheduled Cloudflare market collector', datasets: ['options_chain', 'futures_bars', 'orderflow_footprint'], symbols: ['SPY', 'QQQ', 'GLD', 'BTC'],
     coverage: { from: 'since worker deployment', to: null }, license: 'broker', commercialUse: false,
     realtime: false, delayedMinutes: 15, availability: 'manual_import',
-    note: 'Cloudflare Worker captures BTC spot 1-minute candles and Binance spot footprint, daily Deribit BTC options with model-derived Greeks, and Alpaca indicative ETF option snapshots with IV/Greeks (no OI/volume). Recent options roll off after 14 days; retained archives stop at tracked KV caps. No exact CME depth.',
+    note: 'Runs on Cloudflare’s schedule while the app is closed. Captures BTC spot 1-minute candles and Binance aggregate-trade footprints, daily Deribit BTC options with model-derived Greeks, and Alpaca indicative ETF option snapshots (15-minute delayed, IV/Greeks; no OI/volume). Archives stop at tracked free-storage caps. No exact CME depth.',
     url: 'https://docs.alpaca.markets/us/v1.1/docs/about-market-data-api',
   },
 ];

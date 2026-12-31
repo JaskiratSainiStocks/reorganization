@@ -402,6 +402,7 @@ export function GreeksWorkspace({
           }
           cloudPrefs={cloudPrefs}
           onCloudPrefsChange={onCloudPrefsChange}
+          maxClouds={10}
         />
       )}
 

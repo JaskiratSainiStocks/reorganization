@@ -130,7 +130,6 @@ import {
   computeAutoSwingAvwaps,
   computeCompositeMultiDayVp,
   computeDeltaFlipSignals,
-  computeDevelopingVaCurves,
   computeEmaSeries,
   computeHvnZones,
   computeOrbBoxes,
@@ -3475,10 +3474,6 @@ export function OrderflowFootprintChart({
   const computedAutoAvwaps = useMemo(
     () => computeAutoSwingAvwaps(indicatorSlice, vwapCfg),
     [indicatorSlice, vwapCfg],
-  );
-  const computedDevelopingVa = useMemo(
-    () => [],
-    [],
   );
   const computedCompositeVp = useMemo(
     () => computeCompositeMultiDayVp(indicatorSlice, compositeVpCfg),
@@ -9915,7 +9910,6 @@ export function OrderflowFootprintChart({
     computedAnchoredVp,
     computedDeltaFlips,
     computedAutoAvwaps,
-    computedDevelopingVa,
     computedCompositeVp,
     computedPoorHl,
     computedOrbBoxes,

@@ -1349,7 +1349,7 @@ function DeepGexTerminalApp() {
                   {(
                     [
                       { id: 'superchart', label: 'Live Chart' },
-                      { id: 'gex_greeks', label: 'GEX · DEX · 3D Map' },
+                      { id: 'gex_greeks', label: 'GEX · 3D Map' },
                       { id: 'multiscreen', label: 'Multi-Screen' },
                     ] as const
                   ).map((sub) => (
@@ -1512,7 +1512,7 @@ function DeepGexTerminalApp() {
               />
             )}
 
-            {/* SUB-TAB 1B: GEX, DEX & 3D MAP */}
+            {/* SUB-TAB 1B: GEX & 3D MAP */}
             {liveSubTab === 'gex_greeks' &&
               (() => {
                 const hasStrikeReplay = Boolean(
@@ -1643,7 +1643,7 @@ function DeepGexTerminalApp() {
                           tone: 'text-rose-400',
                         },
                         {
-                          label: 'Net GEX / DEX',
+                          label: 'Net GEX',
                           val:
                             activeNetGex !== null && activeNetGex !== undefined
                               ? `${activeNetGex >= 0 ? '+' : ''}${(activeNetGex / 1_000_000).toFixed(1)}M`
@@ -1728,7 +1728,7 @@ function DeepGexTerminalApp() {
                         {[
                           { id: 'histgex', label: 'Historical GEX & Vol', active: showHistGex, toggle: () => setShowHistGex((v) => !v) },
                           { id: '3d', label: '3D GEX Map', active: show3dGex, toggle: () => setShow3dGex((v) => !v) },
-                          { id: 'split', label: 'GEX & DEX Profile', active: showGexSplit, toggle: () => setShowGexSplit((v) => !v) },
+                          { id: 'split', label: 'GEX Profile', active: showGexSplit, toggle: () => setShowGexSplit((v) => !v) },
                           { id: 'vix', label: 'VIX Correlation', active: showVixCorr, toggle: () => setShowVixCorr((v) => !v) },
                           { id: 'chain', label: 'Options Chain', active: showChain, toggle: () => setShowChain((v) => !v) },
                         ].map((mod) => (

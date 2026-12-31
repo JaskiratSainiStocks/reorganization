@@ -1424,9 +1424,7 @@ export function GexHeatmap3D({
           <span className="text-emerald-400">+GEX Peaks</span>
           <span className="text-rose-400">-GEX Valleys</span>
           {netDex !== null && Number.isFinite(netDex) && (
-            <span className={netDex >= 0 ? 'text-sky-300 font-semibold' : 'text-amber-300 font-semibold'}>
-              DEX {fmtUsdMillions(netDex)}
-            </span>
+
           )}
           {vixSpot !== null && vixSpot > 0 && (
             <span className="text-amber-400 font-semibold">VIX {vixSpot.toFixed(2)}</span>

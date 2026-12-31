@@ -385,8 +385,8 @@ function drawButterflyBar(
   ctx.save();
   if (opts?.alpha !== undefined) ctx.globalAlpha = opts.alpha;
   ctx.fillStyle = isPos
-    ? opts?.posFill || (isLight ? 'rgba(23,179,140, 0.88)' : 'rgba(47,230,184, 0.88)')
-    : opts?.negFill || (isLight ? 'rgba(233,58,97, 0.88)' : 'rgba(255,84,120, 0.88)');
+    ? opts?.posFill || (isLight ? 'rgba(167,139,250, 0.88)' : 'rgba(167,139,250, 0.88)')
+    : opts?.negFill || (isLight ? 'rgba(192,38,211, 0.88)' : 'rgba(192,38,211, 0.88)');
 
   ctx.beginPath();
   if (goRight) {
@@ -408,7 +408,7 @@ function drawButterflyBar(
   ctx.fill();
 
   if (opts?.isHighlighted) {
-    ctx.strokeStyle = opts.highlightColor || '#FFC861';
+    ctx.strokeStyle = opts.highlightColor || '#C4B5FD';
     ctx.lineWidth = 1.25;
     ctx.stroke();
   }
@@ -639,8 +639,8 @@ export function OrderflowFootprintChart({
       minSizeFilter: typeof raw?.minSizeFilter === 'number' ? Math.max(0, raw.minSizeFilter) : 0,
       showPullStack: raw?.showPullStack ?? true,
       showSpoofAlerts: false,
-      bidColor: raw?.bidColor ?? '#2FE6B8',
-      askColor: raw?.askColor ?? '#FF5478',
+      bidColor: raw?.bidColor ?? '#A78BFA',
+      askColor: raw?.askColor ?? '#C026D3',
       opacity: typeof raw?.opacity === 'number' ? Math.max(0.2, Math.min(1, raw.opacity)) : 0.9,
       showSpreadLines: raw?.showSpreadLines ?? true,
       barHeightPx: typeof raw?.barHeightPx === 'number' ? Math.max(1, Math.min(8, raw.barHeightPx)) : 2.6,
@@ -657,10 +657,10 @@ export function OrderflowFootprintChart({
   const [cvdCfg, setCvdCfg] = useState<CvdIndicatorCfg>(() => {
     const raw = savedPrefs.cvdCfg as Partial<CvdIndicatorCfg> | undefined;
     return {
-      lineColor: raw?.lineColor ?? '#B69CFF',
+      lineColor: raw?.lineColor ?? '#C4B5FD',
       lineWidth: typeof raw?.lineWidth === 'number' ? Math.max(1, Math.min(4, raw.lineWidth)) : 1.6,
-      posBarColor: raw?.posBarColor ?? '#2FE6B8',
-      negBarColor: raw?.negBarColor ?? '#FF5478',
+      posBarColor: raw?.posBarColor ?? '#A78BFA',
+      negBarColor: raw?.negBarColor ?? '#C026D3',
       showHistogram: raw?.showHistogram ?? true,
       showDivergence: raw?.showDivergence ?? true,
       showZeroLine: raw?.showZeroLine ?? true,
@@ -670,9 +670,9 @@ export function OrderflowFootprintChart({
   const [emaCfg, setEmaCfg] = useState<EmaIndicatorCfg>(() => {
     const raw = savedPrefs.emaCfg as Partial<EmaIndicatorCfg> | undefined;
     const defaultLines: EmaLineCfg[] = [
-      { id: 'ema1', enabled: false, period: 9, source: 'close', color: '#B69CFF', lineWidth: 1.5, lineStyle: 'solid' },
-      { id: 'ema2', enabled: false, period: 21, source: 'close', color: '#FFC861', lineWidth: 1.5, lineStyle: 'solid' },
-      { id: 'ema3', enabled: false, period: 50, source: 'close', color: '#B69CFF', lineWidth: 1.75, lineStyle: 'dashed' },
+      { id: 'ema1', enabled: false, period: 9, source: 'close', color: '#C4B5FD', lineWidth: 1.5, lineStyle: 'solid' },
+      { id: 'ema2', enabled: false, period: 21, source: 'close', color: '#C4B5FD', lineWidth: 1.5, lineStyle: 'solid' },
+      { id: 'ema3', enabled: false, period: 50, source: 'close', color: '#C4B5FD', lineWidth: 1.75, lineStyle: 'dashed' },
     ];
     return {
       enabled: raw?.enabled ?? false,
@@ -688,8 +688,8 @@ export function OrderflowFootprintChart({
       visible: raw?.visible ?? true,
       showAbsorption: raw?.showAbsorption ?? true,
       showExhaustion: raw?.showExhaustion ?? false,
-      bullColor: raw?.bullColor ?? '#2FE6B8',
-      bearColor: raw?.bearColor ?? '#FF5478',
+      bullColor: raw?.bullColor ?? '#A78BFA',
+      bearColor: raw?.bearColor ?? '#C026D3',
       minLots: typeof raw?.minLots === 'number' ? Math.max(1, raw.minLots) : 15,
       volRatio: typeof raw?.volRatio === 'number' ? Math.max(1.1, raw.volRatio) : 1.5,
       sizeScale: typeof raw?.sizeScale === 'number' ? Math.max(0.4, Math.min(2.5, raw.sizeScale)) : 1.0,
@@ -801,10 +801,10 @@ export function OrderflowFootprintChart({
       source: (raw?.source as PriceSource) ?? 'close',
       ob: typeof raw?.ob === 'number' ? raw.ob : 70,
       os: typeof raw?.os === 'number' ? raw.os : 30,
-      lineColor: raw?.lineColor ?? '#B69CFF',
+      lineColor: raw?.lineColor ?? '#C4B5FD',
       lineWidth: typeof raw?.lineWidth === 'number' ? Math.max(1, Math.min(4, raw.lineWidth)) : 1.65,
-      obColor: raw?.obColor ?? '#FF5478',
-      osColor: raw?.osColor ?? '#2FE6B8',
+      obColor: raw?.obColor ?? '#C026D3',
+      osColor: raw?.osColor ?? '#A78BFA',
       showBandFill: raw?.showBandFill ?? true,
       showMidline: raw?.showMidline ?? true,
       paneHeight: typeof raw?.paneHeight === 'number' ? Math.max(52, Math.min(180, raw.paneHeight)) : 72,
@@ -818,18 +818,18 @@ export function OrderflowFootprintChart({
       visible: raw?.visible ?? true,
       anchor: raw?.anchor ?? 'daily',
       source: raw?.source ?? 'hlc3',
-      lineColor: raw?.lineColor ?? '#B69CFF',
+      lineColor: raw?.lineColor ?? '#C4B5FD',
       lineWidth: typeof raw?.lineWidth === 'number' ? Math.max(1, Math.min(4, raw.lineWidth)) : 1.75,
       lineStyle: raw?.lineStyle === 'dashed' ? 'dashed' : 'solid',
       band1Enabled: raw?.band1Enabled ?? true,
       band1Mult: typeof raw?.band1Mult === 'number' ? raw.band1Mult : 1.0,
-      band1Color: raw?.band1Color ?? '#B69CFF',
+      band1Color: raw?.band1Color ?? '#C4B5FD',
       band2Enabled: raw?.band2Enabled ?? true,
       band2Mult: typeof raw?.band2Mult === 'number' ? raw.band2Mult : 2.0,
-      band2Color: raw?.band2Color ?? '#FFC861',
+      band2Color: raw?.band2Color ?? '#C4B5FD',
       band3Enabled: raw?.band3Enabled ?? false,
       band3Mult: typeof raw?.band3Mult === 'number' ? raw.band3Mult : 3.0,
-      band3Color: raw?.band3Color ?? '#B69CFF',
+      band3Color: raw?.band3Color ?? '#C4B5FD',
       fillBands: raw?.fillBands ?? true,
       showHistoric: raw?.showHistoric ?? true,
       autoSwingHigh: raw?.autoSwingHigh ?? false,
@@ -867,8 +867,8 @@ export function OrderflowFootprintChart({
       widthPct: typeof raw?.widthPct === 'number' ? Math.max(10, Math.min(65, raw.widthPct)) : 28,
       showPoc: raw?.showPoc ?? true,
       showVaLines: raw?.showVaLines ?? true,
-      vaColor: raw?.vaColor ?? '#B69CFF',
-      pocColor: raw?.pocColor ?? '#FFC861',
+      vaColor: raw?.vaColor ?? '#C4B5FD',
+      pocColor: raw?.pocColor ?? '#C4B5FD',
       showDevelopingVa: raw?.showDevelopingVa ?? false,
       nodeColorMode: raw?.nodeColorMode ?? 'total',
     };
@@ -884,8 +884,8 @@ export function OrderflowFootprintChart({
       widthPx: typeof raw?.widthPx === 'number' ? raw.widthPx : 92,
       showPoc: raw?.showPoc ?? true,
       showVaLines: raw?.showVaLines ?? true,
-      vaColor: raw?.vaColor ?? '#B69CFF',
-      pocColor: raw?.pocColor ?? '#FFC861',
+      vaColor: raw?.vaColor ?? '#C4B5FD',
+      pocColor: raw?.pocColor ?? '#C4B5FD',
       nodeColorMode: raw?.nodeColorMode ?? 'total',
     };
   });
@@ -900,8 +900,8 @@ export function OrderflowFootprintChart({
       showPoc: raw?.showPoc ?? true,
       showVa: raw?.showVa ?? true,
       opacity: typeof raw?.opacity === 'number' ? raw.opacity : 0.72,
-      color: raw?.color ?? '#B69CFF',
-      pocColor: raw?.pocColor ?? '#FFC861',
+      color: raw?.color ?? '#C4B5FD',
+      pocColor: raw?.pocColor ?? '#C4B5FD',
     };
   });
 
@@ -911,8 +911,8 @@ export function OrderflowFootprintChart({
       enabled: raw?.enabled ?? false,
       visible: raw?.visible ?? true,
       minDeltaMag: typeof raw?.minDeltaMag === 'number' ? raw.minDeltaMag : 25,
-      bullColor: raw?.bullColor ?? '#2FE6B8',
-      bearColor: raw?.bearColor ?? '#FF5478',
+      bullColor: raw?.bullColor ?? '#A78BFA',
+      bearColor: raw?.bearColor ?? '#C026D3',
       showLabels: raw?.showLabels ?? true,
     };
   });
@@ -924,8 +924,8 @@ export function OrderflowFootprintChart({
       visible: raw?.visible ?? true,
       toleranceTicks: typeof raw?.toleranceTicks === 'number' ? raw.toleranceTicks : 2,
       hideMitigated: raw?.hideMitigated ?? false,
-      highColor: raw?.highColor ?? '#FFC861',
-      lowColor: raw?.lowColor ?? '#B69CFF',
+      highColor: raw?.highColor ?? '#C4B5FD',
+      lowColor: raw?.lowColor ?? '#C4B5FD',
     };
   });
 
@@ -938,7 +938,7 @@ export function OrderflowFootprintChart({
       showMid: raw?.showMid ?? true,
       showTargets: raw?.showTargets ?? true,
       showHistoric: raw?.showHistoric ?? false,
-      boxColor: raw?.boxColor ?? '#B69CFF',
+      boxColor: raw?.boxColor ?? '#C4B5FD',
     };
   });
 
@@ -949,9 +949,9 @@ export function OrderflowFootprintChart({
       showDexZones: raw?.showDexZones ?? true,
       showTouchInteractions: false,
       touchLockRadiusMult: typeof raw?.touchLockRadiusMult === 'number' ? Math.max(0, Math.min(3, raw.touchLockRadiusMult)) : 1.0,
-      cwColor: raw?.cwColor ?? '#2FE6B8',
-      pwColor: raw?.pwColor ?? '#FF5478',
-      flipColor: raw?.flipColor ?? '#FFC861',
+      cwColor: raw?.cwColor ?? '#A78BFA',
+      pwColor: raw?.pwColor ?? '#C026D3',
+      flipColor: raw?.flipColor ?? '#C4B5FD',
       lineWidth: typeof raw?.lineWidth === 'number' ? raw.lineWidth : 1.4,
       lineStyle: raw?.lineStyle === 'solid' ? 'solid' : 'dashed',
     };
@@ -1212,8 +1212,8 @@ export function OrderflowFootprintChart({
       // ignore
     }
     return [
-      { id: 'tpl-key', name: 'Key Level Gold', color: '#FFC861', lineWidth: 2, dashed: false },
-      { id: 'tpl-violet-dashed', name: 'Violet Dashed', color: '#B69CFF', lineWidth: 1.5, dashed: true },
+      { id: 'tpl-key', name: 'Key Level Gold', color: '#C4B5FD', lineWidth: 2, dashed: false },
+      { id: 'tpl-violet-dashed', name: 'Violet Dashed', color: '#C4B5FD', lineWidth: 1.5, dashed: true },
     ];
   });
   const [tplNameDraft, setTplNameDraft] = useState<string>('');
@@ -1698,7 +1698,7 @@ export function OrderflowFootprintChart({
   // Drawings Tool + Magnet Snap + Single-Click Object Inspector
   const [activeTool, setActiveTool] = useState<DrawingTool>('pan');
   const [magnetEnabled, setMagnetEnabled] = useState<boolean>(() => Boolean(savedPrefs.magnetEnabled));
-  const [drawColor, setDrawColor] = useState<string>('#B69CFF');
+  const [drawColor, setDrawColor] = useState<string>('#C4B5FD');
   const [drawings, setDrawings] = useState<ChartDrawing[]>([]);
   const [draftDrawing, setDraftDrawing] = useState<ChartDrawing | null>(null);
   const [selectedObject, setSelectedObject] = useState<SelectedChartObject>(null);
@@ -5012,16 +5012,16 @@ export function OrderflowFootprintChart({
     const gexCallLineCol = cw.bullFill;
     const gexPutTextCol = cw.bearFill;
     const gexCallTextCol = cw.bullFill;
-    const gexNetFlipBarCol = '#FFC861';
-    const gexNetFlipLineCol = '#FFC861';
-    const gexNetFlipTextCol = '#FFC861';
+    const gexNetFlipBarCol = '#C4B5FD';
+    const gexNetFlipLineCol = '#C4B5FD';
+    const gexNetFlipTextCol = '#C4B5FD';
     const gexPutBg = isLight
       ? cw.bearHeatLight[0]
       : cw.bearHeatDark[1];
     const gexCallBg = isLight
       ? cw.bullHeatLight[0]
       : cw.bullHeatDark[1];
-    const gexFlipBg = 'rgba(255,200,97, 0.14)';
+    const gexFlipBg = 'rgba(196,181,253, 0.14)';
 
     const {
       padLeft,
@@ -5054,16 +5054,16 @@ export function OrderflowFootprintChart({
     const hvnRightCap = effectiveDomActive && domEdgeW > 0 ? Math.max(candleLeft + 40, domLeft - 6) : candleRight - 4;
 
     // Theme Palette Tokens
-    const bgMain = '#06080D';
-    const panelBg = '#0B0E16';
-    const headerBg = '#10141E';
+    const bgMain = '#09070F';
+    const panelBg = '#09070F';
+    const headerBg = '#181326';
     const gridRowCol = 'rgba(247,247,250, 0.07)';
     const gridColLine = 'rgba(247,247,250, 0.05)';
-    const borderCol = '#232A3A';
-    const textPrimary = '#F2F5FF';
-    const textMuted = '#97A2BC';
-    const imbBlue = '#B69CFF';
-    const pocBorderCol = '#FFC861';
+    const borderCol = '#2A2140';
+    const textPrimary = '#F8F7FC';
+    const textMuted = '#A9A0C4';
+    const imbBlue = '#C4B5FD';
+    const pocBorderCol = '#C4B5FD';
 
     ctx.fillStyle = bgMain;
     ctx.fillRect(0, 0, width, height);
@@ -5090,7 +5090,7 @@ export function OrderflowFootprintChart({
     if (showTpoCol && tpoInnerMaxW > 0) {
       ctx.font = "bold 9.5px 'JetBrains Mono', ui-monospace, monospace";
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#FFC861';
+      ctx.fillStyle = '#C4B5FD';
       ctx.fillText('TPO', priceAxisX - 8, padTop * 0.5);
     }
 
@@ -5102,7 +5102,7 @@ export function OrderflowFootprintChart({
     const vis = visibleWindow.slice;
     const sumSlice = visibleWindow.summarySlice;
     if (!candles.length || chartStats.maxP <= chartStats.minP) {
-      ctx.fillStyle = unavailableReason ? '#E89A2B' : textMuted;
+      ctx.fillStyle = unavailableReason ? '#C4B5FD' : textMuted;
       ctx.font = "12px 'JetBrains Mono', ui-monospace, monospace";
       ctx.textAlign = 'left';
       ctx.fillText(
@@ -5207,19 +5207,19 @@ export function OrderflowFootprintChart({
       const sessColors: Record<ReturnType<typeof getSessKind>, string> = isLight
         ? {
             asia: 'rgba(139,92,246, 0.032)',
-            london: 'rgba(255,184,77, 0.035)',
-            rth_open: 'rgba(111,139,255, 0.055)',
-            lunch: 'rgba(100,116,139, 0.025)',
-            power: 'rgba(47,230,184, 0.048)',
-            eth: 'rgba(111,139,255, 0.015)',
+            london: 'rgba(196,181,253, 0.035)',
+            rth_open: 'rgba(139,92,246, 0.055)',
+            lunch: 'rgba(110,100,139, 0.025)',
+            power: 'rgba(167,139,250, 0.048)',
+            eth: 'rgba(139,92,246, 0.015)',
           }
         : {
             asia: 'rgba(139,92,246, 0.032)',
-            london: 'rgba(255,184,77, 0.028)',
-            rth_open: 'rgba(143,168,255, 0.045)',
-            lunch: 'rgba(100,116,139, 0.018)',
-            power: 'rgba(47,230,184, 0.038)',
-            eth: 'rgba(143,168,255, 0.012)',
+            london: 'rgba(196,181,253, 0.028)',
+            rth_open: 'rgba(139,92,246, 0.045)',
+            lunch: 'rgba(110,100,139, 0.018)',
+            power: 'rgba(167,139,250, 0.038)',
+            eth: 'rgba(139,92,246, 0.012)',
           };
       let runStart = 0;
       let prevKind = getSessKind(getEtParts(vis[0].t).minutesFromMidnight);
@@ -5256,7 +5256,7 @@ export function OrderflowFootprintChart({
             const lx = priceAxisX - 3 - (li + 1) * cellMaxW;
             if (lx < priceAxisX - tpoInnerMaxW) break;
             ctx.fillStyle = isTpoPoc
-              ? 'rgba(255,184,77, 0.58)'
+              ? 'rgba(196,181,253, 0.58)'
               : inTpoVa
                 ? isLight
                   ? 'rgba(139,92,246, 0.36)'
@@ -5308,7 +5308,7 @@ export function OrderflowFootprintChart({
             );
             ctx.fillRect(bx, ryTop, blockW, rh);
             if (blockW >= 6 && rh >= 8) {
-              ctx.fillStyle = isLight ? '#080B12' : '#f8fafc';
+              ctx.fillStyle = isLight ? '#080B12' : '#F8F7FC';
               ctx.font = "bold 7.5px 'JetBrains Mono', ui-monospace, monospace";
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
@@ -5493,7 +5493,7 @@ export function OrderflowFootprintChart({
         ctx.lineWidth = 1;
         ctx.strokeRect(sx0 + 0.5, boxTop + 0.5, spanW - 1, boxBot - boxTop - 1);
 
-        ctx.strokeStyle = isLight ? 'rgba(71,85,105, 0.30)' : 'rgba(255,255,255, 0.28)';
+        ctx.strokeStyle = isLight ? 'rgba(42,33,64, 0.30)' : 'rgba(255,255,255, 0.28)';
         ctx.beginPath();
         ctx.moveTo(Math.round(zeroX) + 0.5, boxTop);
         ctx.lineTo(Math.round(zeroX) + 0.5, boxBot);
@@ -5552,13 +5552,13 @@ export function OrderflowFootprintChart({
         const strength = Math.min(1, Math.max(0.35, (z.imbPct - 50) / 40));
 
         ctx.fillStyle = isBull
-          ? `rgba(47,230,184, ${isMit ? 0.05 : 0.08 + strength * 0.08})`
-          : `rgba(255,84,120, ${isMit ? 0.05 : 0.08 + strength * 0.08})`;
+          ? `rgba(167,139,250, ${isMit ? 0.05 : 0.08 + strength * 0.08})`
+          : `rgba(192,38,211, ${isMit ? 0.05 : 0.08 + strength * 0.08})`;
         ctx.fillRect(zx0, boxY, zx1 - zx0, boxH);
 
         ctx.strokeStyle = isBull
-          ? `rgba(47,230,184, ${isMit ? 0.2 : 0.35 + strength * 0.25})`
-          : `rgba(255,84,120, ${isMit ? 0.2 : 0.35 + strength * 0.25})`;
+          ? `rgba(167,139,250, ${isMit ? 0.2 : 0.35 + strength * 0.25})`
+          : `rgba(192,38,211, ${isMit ? 0.2 : 0.35 + strength * 0.25})`;
         ctx.lineWidth = 1;
         ctx.strokeRect(zx0 + 0.5, boxY + 0.5, Math.max(zx1 - zx0 - 1, 1), Math.max(boxH - 1, 1));
 
@@ -5566,8 +5566,8 @@ export function OrderflowFootprintChart({
         const pocY = Math.round(priceToY(z.price)) + 0.5;
         ctx.save();
         ctx.strokeStyle = isBull
-          ? `rgba(92,240,200, ${isMit ? 0.28 : 0.65})`
-          : `rgba(255,125,152, ${isMit ? 0.28 : 0.65})`;
+          ? `rgba(237,233,254, ${isMit ? 0.28 : 0.65})`
+          : `rgba(192,38,211, ${isMit ? 0.28 : 0.65})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(zx0, pocY);
@@ -5588,10 +5588,10 @@ export function OrderflowFootprintChart({
           ctx.beginPath();
           ctx.roundRect(pillX, pillY, pillW, 13, 2.5);
           ctx.fill();
-          ctx.strokeStyle = isBull ? 'rgba(47,230,184,0.5)' : 'rgba(255,84,120,0.5)';
+          ctx.strokeStyle = isBull ? 'rgba(167,139,250,0.5)' : 'rgba(192,38,211,0.5)';
           ctx.lineWidth = 0.8;
           ctx.stroke();
-          ctx.fillStyle = isBull ? (isLight ? '#0E7A60' : '#93F7DA') : isLight ? '#B82349' : '#FFA9BB';
+          ctx.fillStyle = isBull ? (isLight ? '#6D28D9' : '#EDE9FE') : isLight ? '#7E22CE' : '#E879F9';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           ctx.fillText(txt, pillX + 5, midY + 0.5);
@@ -5657,9 +5657,9 @@ export function OrderflowFootprintChart({
           const yTp = priceToY(effTp);
           const rTop = Math.min(yEntry, yTp);
           const rH = Math.max(Math.abs(yTp - yEntry), 2);
-          ctx.fillStyle = isLight ? 'rgba(47,230,184, 0.17)' : 'rgba(47,230,184, 0.16)';
+          ctx.fillStyle = isLight ? 'rgba(167,139,250, 0.17)' : 'rgba(167,139,250, 0.16)';
           ctx.fillRect(xStart, rTop, boxW, rH);
-          ctx.strokeStyle = 'rgba(47,230,184, 0.55)';
+          ctx.strokeStyle = 'rgba(167,139,250, 0.55)';
           ctx.lineWidth = 1;
           ctx.strokeRect(xStart + 0.5, rTop + 0.5, Math.max(boxW - 1, 1), Math.max(rH - 1, 1));
 
@@ -5668,7 +5668,7 @@ export function OrderflowFootprintChart({
           const slPts = effSl !== null && Number.isFinite(effSl) ? Math.abs(pz.entryPrice - effSl) : 0;
           const rrTxt = slPts > 1e-6 ? ` · R:R ${(tpPts / slPts).toFixed(2)}` : '';
           if (rH >= 14 && boxW >= 95) {
-            ctx.fillStyle = isLight ? '#0E7A60' : '#93F7DA';
+            ctx.fillStyle = isLight ? '#6D28D9' : '#EDE9FE';
             ctx.font = "bold 9.5px 'JetBrains Mono', ui-monospace, monospace";
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
@@ -5683,14 +5683,14 @@ export function OrderflowFootprintChart({
             if (yTp1 >= padTop && yTp1 <= padTop + plotH) {
               ctx.save();
               ctx.setLineDash([4, 3]);
-              ctx.strokeStyle = '#B69CFF';
+              ctx.strokeStyle = '#C4B5FD';
               ctx.lineWidth = 1.25;
               ctx.beginPath();
               ctx.moveTo(xStart, yTp1);
               ctx.lineTo(xEnd, yTp1);
               ctx.stroke();
               ctx.setLineDash([]);
-              ctx.fillStyle = isLight ? '#0B5A48' : '#C6FCEB';
+              ctx.fillStyle = isLight ? '#4C1D95' : '#EDE9FE';
               ctx.font = "bold 9px 'JetBrains Mono', ui-monospace, monospace";
               ctx.textAlign = 'left';
               ctx.fillText(`TP1 50% @ ${fmtAxisPrice(pz.tp1Price)}`, xStart + 8, yTp1 - 5);
@@ -5703,16 +5703,16 @@ export function OrderflowFootprintChart({
           const ySl = priceToY(effSl);
           const rTop = Math.min(yEntry, ySl);
           const rH = Math.max(Math.abs(ySl - yEntry), 2);
-          ctx.fillStyle = isLight ? 'rgba(255,84,120, 0.17)' : 'rgba(255,84,120, 0.16)';
+          ctx.fillStyle = isLight ? 'rgba(192,38,211, 0.17)' : 'rgba(192,38,211, 0.16)';
           ctx.fillRect(xStart, rTop, boxW, rH);
-          ctx.strokeStyle = 'rgba(255,84,120, 0.55)';
+          ctx.strokeStyle = 'rgba(192,38,211, 0.55)';
           ctx.lineWidth = 1;
           ctx.strokeRect(xStart + 0.5, rTop + 0.5, Math.max(boxW - 1, 1), Math.max(rH - 1, 1));
 
           const slPts = Math.abs(pz.entryPrice - effSl);
           const slDollars = slPts * pz.qty * (pz.pointMultiplier || 1);
           if (rH >= 14 && boxW >= 95) {
-            ctx.fillStyle = isLight ? '#B82349' : '#FFA9BB';
+            ctx.fillStyle = isLight ? '#7E22CE' : '#E879F9';
             ctx.font = "bold 9.5px 'JetBrains Mono', ui-monospace, monospace";
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
@@ -5726,7 +5726,7 @@ export function OrderflowFootprintChart({
 
         // Crisp entry baseline inside holographic zone
         if (yEntry >= padTop && yEntry <= padTop + plotH) {
-          ctx.strokeStyle = '#B69CFF';
+          ctx.strokeStyle = '#C4B5FD';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.moveTo(xStart, Math.round(yEntry) + 0.5);
@@ -6531,15 +6531,15 @@ export function OrderflowFootprintChart({
               const alpha = 0.05 + lum * 0.62;
               const gHex = isPos
                 ? gNorm >= 0.8
-                  ? '#93F7DA'
+                  ? '#EDE9FE'
                   : gNorm >= 0.42
-                    ? '#5CF0C8'
-                    : '#2FE6B8'
+                    ? '#EDE9FE'
+                    : '#A78BFA'
                 : gNorm >= 0.8
-                  ? '#FFA9BB'
+                  ? '#E879F9'
                   : gNorm >= 0.42
-                    ? '#FF7D98'
-                    : '#FF5478';
+                    ? '#C026D3'
+                    : '#C026D3';
 
               pushHeatRect(0, sKey, sl.x0, sl.x1, yTop, bandH, gHex, alpha * 0.42);
 
@@ -6547,7 +6547,7 @@ export function OrderflowFootprintChart({
               pushHeatRect(1, sKey, sl.x0, sl.x1, yMid - coreH * 0.5, coreH, gHex, alpha);
 
               if (gNorm >= 0.68) {
-                pushHeatRect(2, sKey, sl.x0, sl.x1, yMid - 1, 2, isPos ? '#C6FCEB' : '#FFD0DA', Math.min(0.96, 0.4 + gNorm * 0.54));
+                pushHeatRect(2, sKey, sl.x0, sl.x1, yMid - 1, 2, isPos ? '#EDE9FE' : '#F5D0FE', Math.min(0.96, 0.4 + gNorm * 0.54));
               }
             }
 
@@ -6565,11 +6565,11 @@ export function OrderflowFootprintChart({
               const dAlpha = 0.05 + dLum * 0.52;
               const dHex = isPosDex
                 ? dNorm >= 0.78
-                  ? '#C3CFFF'
-                  : '#8FA8FF'
+                  ? '#DDD6FE'
+                  : '#8B5CF6'
                 : dNorm >= 0.78
                   ? '#c4b5fd'
-                  : '#B69CFF';
+                  : '#C4B5FD';
               if (gNorm >= 0.015) {
                 const subH = Math.max(2, Math.min(6, bandH * 0.28));
                 pushHeatRect(4, sKey, sl.x0, sl.x1, yTop + bandH - subH, subH, dHex, Math.min(0.88, dAlpha + 0.14));
@@ -6857,7 +6857,7 @@ export function OrderflowFootprintChart({
           if (py < padTop + 6 || py > padTop + plotH - 6) continue;
           ctx.save();
           ctx.setLineDash([6, 3]);
-          ctx.strokeStyle = '#FFC861';
+          ctx.strokeStyle = '#C4B5FD';
           ctx.lineWidth = 1.35;
           ctx.globalAlpha = 0.9;
           ctx.beginPath();
@@ -6866,7 +6866,7 @@ export function OrderflowFootprintChart({
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.font = "bold 9.5px 'JetBrains Mono', ui-monospace, monospace";
-          ctx.fillStyle = '#fde68a';
+          ctx.fillStyle = '#F8F7FC';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'bottom';
           ctx.fillText(`PINNED ${fmtAxisPrice(strike)}`, candleLeft + 10, py - 2);
@@ -7215,7 +7215,7 @@ export function OrderflowFootprintChart({
 
           // Skip zero-volume gap ticks cleanly so we don't crowd the candle with "0 × 0" noise
           if (lv.totalVol <= 0.0001) {
-            ctx.fillStyle = isLight ? 'rgba(148,163,184, 0.06)' : 'rgba(28,34,48, 0.14)';
+            ctx.fillStyle = isLight ? 'rgba(169,160,196, 0.06)' : 'rgba(17,13,27, 0.14)';
             ctx.fillRect(cellX, topY, cellW, rowH);
             if (ri > 0 && rowH >= 6) {
               ctx.fillStyle = rowDividerColor;
@@ -7229,7 +7229,7 @@ export function OrderflowFootprintChart({
           const meetsMinVol = minCellVol <= 0 || lv.totalVol >= minCellVol;
 
           if (!meetsMinVol) {
-            ctx.fillStyle = isLight ? 'rgba(148,163,184, 0.10)' : 'rgba(28,34,48, 0.22)';
+            ctx.fillStyle = isLight ? 'rgba(169,160,196, 0.10)' : 'rgba(17,13,27, 0.22)';
             ctx.fillRect(cellX, topY, cellW, rowH);
             if (lv.isPoc) pocCellBounds = { y0: topY, h: rowH };
             continue;
@@ -7248,8 +7248,8 @@ export function OrderflowFootprintChart({
           if (styleCfg.footprintMode === 'delta') {
             const dAbs = Math.min(1, Math.abs(lv.delta) / Math.max(localMaxTotal * 0.65, 1));
             ctx.fillStyle = lv.delta >= 0
-              ? `rgba(47,230,184, ${(0.14 + dAbs * 0.42).toFixed(3)})`
-              : `rgba(255,84,120, ${(0.14 + dAbs * 0.42).toFixed(3)})`;
+              ? `rgba(167,139,250, ${(0.14 + dAbs * 0.42).toFixed(3)})`
+              : `rgba(192,38,211, ${(0.14 + dAbs * 0.42).toFixed(3)})`;
           } else {
             ctx.fillStyle = heatPalette[tier];
           }
@@ -7261,9 +7261,9 @@ export function OrderflowFootprintChart({
             const halfW = cellW * 0.48;
             const bRatio = Math.min(1, lv.bidVol / Math.max(localMaxTotal * 0.75, 1e-6));
             const aRatio = Math.min(1, lv.askVol / Math.max(localMaxTotal * 0.75, 1e-6));
-            ctx.fillStyle = isLight ? 'rgba(233,58,97, 0.30)' : 'rgba(255,84,120, 0.34)';
+            ctx.fillStyle = isLight ? 'rgba(192,38,211, 0.30)' : 'rgba(192,38,211, 0.34)';
             ctx.fillRect(midCellX - bRatio * halfW, topY + 1, bRatio * halfW, Math.max(1, rowH - 2));
-            ctx.fillStyle = isLight ? 'rgba(23,179,140, 0.30)' : 'rgba(47,230,184, 0.34)';
+            ctx.fillStyle = isLight ? 'rgba(167,139,250, 0.30)' : 'rgba(167,139,250, 0.34)';
             ctx.fillRect(midCellX, topY + 1, aRatio * halfW, Math.max(1, rowH - 2));
           }
           ctx.globalAlpha = 1;
@@ -7280,8 +7280,8 @@ export function OrderflowFootprintChart({
 
           if (rowH < 10) continue;
 
-          const cellTextColor = isLight ? '#080B12' : '#f1f5f9';
-          const sepColor = isLight ? 'rgba(71,85,105, 0.72)' : 'rgba(148,163,184, 0.72)';
+          const cellTextColor = isLight ? '#080B12' : '#F8F7FC';
+          const sepColor = isLight ? 'rgba(42,33,64, 0.72)' : 'rgba(169,160,196, 0.72)';
 
           const fontSize = Math.min(colW >= 82 ? 10.5 : colW >= 60 ? 9.5 : 8.5, Math.max(7.5, rowH - 4));
           const midX = cellX + cellW * 0.5;
@@ -7297,7 +7297,7 @@ export function OrderflowFootprintChart({
           } else if (styleCfg.footprintMode === 'delta') {
             ctx.font = `700 ${fontSize}px 'JetBrains Mono', ui-monospace, monospace`;
             ctx.textAlign = 'center';
-            ctx.fillStyle = lv.delta >= 0 ? (isLight ? '#0E7A60' : '#93F7DA') : (isLight ? '#B82349' : '#FFA9BB');
+            ctx.fillStyle = lv.delta >= 0 ? (isLight ? '#6D28D9' : '#EDE9FE') : (isLight ? '#7E22CE' : '#E879F9');
             ctx.fillText(fmtSummarySigned(lv.delta, true), midX, textY);
           } else {
             // Strictly Bid × Ask (Bid left, Ask right)
@@ -7329,10 +7329,10 @@ export function OrderflowFootprintChart({
             const isUnfinishedAuction = minSide >= Math.max(avgCandleCellVol * 0.16, 1) && lv.bidVol > 0 && lv.askVol > 0;
             const isExhaustionPrint = adj && adj.totalVol >= avgCandleCellVol * 0.85 && lv.totalVol <= adj.totalVol * 0.34;
             if (isUnfinishedAuction) {
-              ctx.fillStyle = '#FFC861';
+              ctx.fillStyle = '#C4B5FD';
               ctx.fillRect(cellX + 1, isTop ? topY + 1 : topY + rowH - 3, Math.max(cellW - 2, 4), 2);
             } else if (isExhaustionPrint) {
-              ctx.fillStyle = '#B69CFF';
+              ctx.fillStyle = '#C4B5FD';
               ctx.fillRect(cellX + 1, isTop ? topY + 1 : topY + rowH - 3, Math.max(cellW - 2, 4), 2);
             }
           }
@@ -7348,7 +7348,7 @@ export function OrderflowFootprintChart({
         // Crisp POC outline drawn cleanly on top so adjacent rows never clip it
         if (pocCellBounds && pocCellBounds.h >= 4) {
           ctx.save();
-          ctx.strokeStyle = isLight ? '#080B12' : '#f8fafc';
+          ctx.strokeStyle = isLight ? '#080B12' : '#F8F7FC';
           ctx.lineWidth = 1.6;
           ctx.strokeRect(
             cellX + 0.8,
@@ -7387,7 +7387,7 @@ export function OrderflowFootprintChart({
           const deltaLabelY = Math.min(maxBotY + 12, padTop + plotH - 8);
           ctx.save();
           ctx.globalAlpha = styleCfg.cellTextOpacity;
-          ctx.fillStyle = cDelta >= 0 ? (isLight ? '#128F70' : '#5CF0C8') : isLight ? '#E93A61' : '#FF7D98';
+          ctx.fillStyle = cDelta >= 0 ? (isLight ? '#8B5CF6' : '#EDE9FE') : isLight ? '#C026D3' : '#C026D3';
           ctx.font = `600 ${colW >= 68 ? 10 : 9}px 'JetBrains Mono', ui-monospace, monospace`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
@@ -8000,7 +8000,7 @@ export function OrderflowFootprintChart({
         if (mx < padLeft - 8 || mx > priceAxisX + 8) continue;
         ctx.save();
         if (mk.side === 'BUY') {
-          ctx.fillStyle = '#17B38C';
+          ctx.fillStyle = '#A78BFA';
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
@@ -8011,7 +8011,7 @@ export function OrderflowFootprintChart({
           ctx.fill();
           ctx.stroke();
         } else if (mk.side === 'SELL') {
-          ctx.fillStyle = '#E93A61';
+          ctx.fillStyle = '#C026D3';
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
@@ -8022,7 +8022,7 @@ export function OrderflowFootprintChart({
           ctx.fill();
           ctx.stroke();
         } else {
-          ctx.fillStyle = '#E89A2B';
+          ctx.fillStyle = '#C4B5FD';
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
@@ -8037,7 +8037,7 @@ export function OrderflowFootprintChart({
         if (mk.label) {
           ctx.font = "bold 9px 'JetBrains Mono', ui-monospace, monospace";
           ctx.textAlign = 'center';
-          ctx.fillStyle = isLight ? '#080B12' : '#f8fafc';
+          ctx.fillStyle = isLight ? '#080B12' : '#F8F7FC';
           ctx.fillText(mk.label, mx, mk.side === 'BUY' ? my + 22 : my - 19);
         }
         ctx.restore();
@@ -8091,21 +8091,21 @@ export function OrderflowFootprintChart({
         const slH = Math.max(2, Math.abs(ySl - yEntry));
 
         // Green Profit Zone
-        ctx.fillStyle = isLight ? 'rgba(47,230,184, 0.22)' : 'rgba(47,230,184, 0.20)';
+        ctx.fillStyle = isLight ? 'rgba(167,139,250, 0.22)' : 'rgba(167,139,250, 0.20)';
         ctx.fillRect(x1, tpTop, bw, tpH);
-        ctx.strokeStyle = isSelected ? '#B69CFF' : '#B69CFF';
+        ctx.strokeStyle = isSelected ? '#C4B5FD' : '#C4B5FD';
         ctx.lineWidth = isSelected ? 1.6 : 1;
         ctx.strokeRect(x1 + 0.5, tpTop + 0.5, Math.max(1, bw - 1), Math.max(1, tpH - 1));
 
         // Red Risk Zone
-        ctx.fillStyle = isLight ? 'rgba(255,84,120, 0.22)' : 'rgba(255,84,120, 0.20)';
+        ctx.fillStyle = isLight ? 'rgba(192,38,211, 0.22)' : 'rgba(192,38,211, 0.20)';
         ctx.fillRect(x1, slTop, bw, slH);
-        ctx.strokeStyle = isSelected ? '#B69CFF' : '#B69CFF';
+        ctx.strokeStyle = isSelected ? '#C4B5FD' : '#C4B5FD';
         ctx.lineWidth = isSelected ? 1.6 : 1;
         ctx.strokeRect(x1 + 0.5, slTop + 0.5, Math.max(1, bw - 1), Math.max(1, slH - 1));
 
         // Crisp Entry Center Divider
-        ctx.strokeStyle = isSelected ? '#ffffff' : isLight ? '#080B12' : '#e2e8f0';
+        ctx.strokeStyle = isSelected ? '#ffffff' : isLight ? '#080B12' : '#EDE9FE';
         ctx.lineWidth = isSelected ? 1.8 : 1.3;
         ctx.beginPath();
         ctx.moveTo(x1, Math.round(yEntry) + 0.5);
@@ -8122,11 +8122,11 @@ export function OrderflowFootprintChart({
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         if (bw >= 90 && tpH >= 14) {
-          ctx.fillStyle = isLight ? '#0B5A48' : '#93F7DA';
+          ctx.fillStyle = isLight ? '#4C1D95' : '#EDE9FE';
           ctx.fillText(`Target: +${tpPts.toFixed(2)} (${tpPct.toFixed(2)}%)`, midX, tpTop + Math.min(tpH * 0.5, 11));
         }
         if (bw >= 90 && slH >= 14) {
-          ctx.fillStyle = isLight ? '#8E1A39' : '#FFA9BB';
+          ctx.fillStyle = isLight ? '#701A75' : '#E879F9';
           ctx.fillText(`Stop: -${slPts.toFixed(2)} (${slPct.toFixed(2)}%)`, midX, slTop + Math.max(slH - 10, slH * 0.5));
         }
 
@@ -8138,19 +8138,19 @@ export function OrderflowFootprintChart({
           ctx.beginPath();
           ctx.roundRect(midX - rw * 0.5, yEntry - 9, rw, 18, 3);
           ctx.fill();
-          ctx.strokeStyle = isLongPos ? '#2FE6B8' : '#FF5478';
+          ctx.strokeStyle = isLongPos ? '#A78BFA' : '#C026D3';
           ctx.lineWidth = 1;
           ctx.stroke();
-          ctx.fillStyle = '#f8fafc';
+          ctx.fillStyle = '#F8F7FC';
           ctx.fillText(rrLabel, midX, yEntry + 0.5);
         }
 
         // Interactive Drag Handles when selected
         if (isSelected) {
-          drawSelHandle(midX, yTp, '#2FE6B8');
-          drawSelHandle(midX, ySl, '#FF5478');
-          drawSelHandle(x1, yEntry, '#B69CFF');
-          drawSelHandle(x2, yEntry, '#97A2BC');
+          drawSelHandle(midX, yTp, '#A78BFA');
+          drawSelHandle(midX, ySl, '#C026D3');
+          drawSelHandle(x1, yEntry, '#C4B5FD');
+          drawSelHandle(x2, yEntry, '#A9A0C4');
         }
       } else if (drw.type === 'trendline' && drw.t2 !== undefined && drw.p2 !== undefined) {
         const x1 = tsToX(drw.t1);
@@ -8193,8 +8193,8 @@ export function OrderflowFootprintChart({
         const dp = drw.p2 - drw.p1;
         const pct = drw.p1 > 0 ? (dp / drw.p1) * 100 : 0;
         const isRange = drw.type === 'date_price_range';
-        const mColor = isRange ? (drw.color || '#B69CFF') : dp >= 0 ? '#17B38C' : '#E93A61';
-        ctx.fillStyle = isRange ? hexToRgba(mColor, 0.14) : dp >= 0 ? 'rgba(23,179,140, 0.14)' : 'rgba(233,58,97, 0.14)';
+        const mColor = isRange ? (drw.color || '#C4B5FD') : dp >= 0 ? '#A78BFA' : '#C026D3';
+        ctx.fillStyle = isRange ? hexToRgba(mColor, 0.14) : dp >= 0 ? 'rgba(167,139,250, 0.14)' : 'rgba(192,38,211, 0.14)';
         ctx.fillRect(rx, ry, rw, rh);
         ctx.strokeStyle = mColor;
         ctx.setLineDash([4, 3]);
@@ -8241,26 +8241,26 @@ export function OrderflowFootprintChart({
         const xMin = Math.min(x1, x2);
         const xMax = Math.max(xMin + 96, Math.max(x1, x2));
         const lvlColorMap: Record<number, string> = {
-          0: '#97A2BC',
-          0.236: '#B69CFF',
-          0.382: '#FFC861',
-          0.5: '#B69CFF',
-          0.618: '#B69CFF',
-          0.786: '#B69CFF',
-          1: '#97A2BC',
-          1.272: '#2FE6B8',
-          1.618: '#FFC861',
-          2: '#f472b6',
-          2.618: '#C9B6FF',
+          0: '#A9A0C4',
+          0.236: '#C4B5FD',
+          0.382: '#C4B5FD',
+          0.5: '#C4B5FD',
+          0.618: '#C4B5FD',
+          0.786: '#C4B5FD',
+          1: '#A9A0C4',
+          1.272: '#A78BFA',
+          1.618: '#C4B5FD',
+          2: '#E879F9',
+          2.618: '#C4B5FD',
         };
         const y382 = priceToY(drw.p2 + (drw.p1 - drw.p2) * 0.382);
         const y618 = priceToY(drw.p2 + (drw.p1 - drw.p2) * 0.618);
-        ctx.fillStyle = isLight ? 'rgba(255,184,77, 0.10)' : 'rgba(255,209,102, 0.08)';
+        ctx.fillStyle = isLight ? 'rgba(196,181,253, 0.10)' : 'rgba(255,209,102, 0.08)';
         ctx.fillRect(xMin, Math.min(y382, y618), xMax - xMin, Math.abs(y618 - y382));
 
         ctx.save();
         ctx.setLineDash([4, 3]);
-        ctx.strokeStyle = isSelected ? (isLight ? '#080B12' : '#ffffff') : 'rgba(148,163,184, 0.65)';
+        ctx.strokeStyle = isSelected ? (isLight ? '#080B12' : '#ffffff') : 'rgba(169,160,196, 0.65)';
         ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
@@ -8446,7 +8446,7 @@ export function OrderflowFootprintChart({
         }
 
         // Single faint center zero spine (Delta ← | → Volume)
-        ctx.strokeStyle = isLight ? 'rgba(71,85,105, 0.34)' : 'rgba(255,255,255, 0.30)';
+        ctx.strokeStyle = isLight ? 'rgba(42,33,64, 0.34)' : 'rgba(255,255,255, 0.30)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(Math.round(zeroX) + 0.5, boxTop);
@@ -8618,7 +8618,7 @@ export function OrderflowFootprintChart({
         ctx.clip();
 
         // Single faint center zero spine only (no box, no border, no polygon fill, no net polyline, no text)
-        ctx.strokeStyle = isLight ? 'rgba(71,85,105, 0.32)' : 'rgba(148,163,184, 0.36)';
+        ctx.strokeStyle = isLight ? 'rgba(42,33,64, 0.32)' : 'rgba(169,160,196, 0.36)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(Math.round(zeroX) + 0.5, padTop);
@@ -8677,7 +8677,7 @@ export function OrderflowFootprintChart({
         ctx.clip();
 
         // Single faint center zero spine (matching GEX butterfly)
-        ctx.strokeStyle = isLight ? 'rgba(71,85,105, 0.32)' : 'rgba(148,163,184, 0.36)';
+        ctx.strokeStyle = isLight ? 'rgba(42,33,64, 0.32)' : 'rgba(169,160,196, 0.36)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(Math.round(zeroX) + 0.5, padTop);
@@ -9005,7 +9005,7 @@ export function OrderflowFootprintChart({
       ctx.save();
       ctx.fillStyle = isLight ? 'rgba(241,245,249, 0.28)' : 'rgba(6,8,13, 0.28)';
       ctx.fillRect(domLeft, padTop, domEdgeW, plotH);
-      ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.22)';
+      ctx.strokeStyle = isLight ? 'rgba(110,100,139,0.28)' : 'rgba(169,160,196,0.22)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(domRight - 0.5, padTop);
@@ -9015,8 +9015,8 @@ export function OrderflowFootprintChart({
       // Adaptive bar thickness matching customizable DOM histogram
       const baseBarH = domCfg.barHeightPx ?? 2.6;
       const barH = Math.max(1.2, Math.min(baseBarH + 1.2, plotH / Math.max(domItems.length * 1.45, 42)));
-      const domBidHex = domCfg.bidColor ?? '#2FE6B8';
-      const domAskHex = domCfg.askColor ?? '#FF5478';
+      const domBidHex = domCfg.bidColor ?? '#A78BFA';
+      const domAskHex = domCfg.askColor ?? '#C026D3';
       const domHiAlpha = domCfg.opacity ?? 0.9;
       const domLoAlpha = Math.max(0.18, domHiAlpha * 0.65);
 
@@ -9090,11 +9090,11 @@ export function OrderflowFootprintChart({
         ctx.strokeText(lbl, textX, entry.dy);
         ctx.fillStyle = entry.isBid
           ? isLight
-            ? '#128F70'
-            : '#5CF0C8'
+            ? '#8B5CF6'
+            : '#EDE9FE'
           : isLight
-            ? '#B82349'
-            : '#FF7D98';
+            ? '#7E22CE'
+            : '#C026D3';
         ctx.fillText(lbl, textX, entry.dy);
       }
 
@@ -9120,7 +9120,7 @@ export function OrderflowFootprintChart({
       const cPadT = 14;
       const cPadB = 6;
       const cInnerH = Math.max(24, cvdPaneH - cPadT - cPadB);
-      ctx.fillStyle = isLight ? '#f8fafc' : '#06080D';
+      ctx.fillStyle = isLight ? '#F8F7FC' : '#09070F';
       ctx.fillRect(0, cvdY0, width, cvdPaneH);
       ctx.strokeStyle = borderCol;
       ctx.lineWidth = 1;
@@ -9150,7 +9150,7 @@ export function OrderflowFootprintChart({
       if (cvdCfg.showZeroLine) {
         ctx.save();
         ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = isLight ? 'rgba(100,116,139,0.4)' : 'rgba(148,163,184,0.28)';
+        ctx.strokeStyle = isLight ? 'rgba(110,100,139,0.4)' : 'rgba(169,160,196,0.28)';
         ctx.beginPath();
         ctx.moveTo(candleLeft, Math.round(zeroCvdY) + 0.5);
         ctx.lineTo(priceAxisX, Math.round(zeroCvdY) + 0.5);
@@ -9256,7 +9256,7 @@ export function OrderflowFootprintChart({
       const rInnerH = Math.max(20, rsiPaneH - rPadT - rPadB);
       const rsiToY = (v: number) => rsiY0 + rPadT + ((100 - Math.max(0, Math.min(100, v))) / 100) * rInnerH;
 
-      ctx.fillStyle = isLight ? '#f8fafc' : '#06080D';
+      ctx.fillStyle = isLight ? '#F8F7FC' : '#09070F';
       ctx.fillRect(0, rsiY0, width, rsiPaneH);
       ctx.strokeStyle = borderCol;
       ctx.lineWidth = 1;
@@ -9288,7 +9288,7 @@ export function OrderflowFootprintChart({
       ctx.lineTo(priceAxisX, Math.round(yOs) + 0.5);
       ctx.stroke();
       if (rsiCfg.showMidline) {
-        ctx.strokeStyle = 'rgba(148,163,184, 0.25)';
+        ctx.strokeStyle = 'rgba(169,160,196, 0.25)';
         ctx.beginPath();
         ctx.moveTo(candleLeft, Math.round(yMid) + 0.5);
         ctx.lineTo(priceAxisX, Math.round(yMid) + 0.5);
@@ -9358,7 +9358,7 @@ export function OrderflowFootprintChart({
       const ovSpan = Math.max(maxOv - minOv, 1e-6);
       const ovToY = (v: number) => subOverlayY0 + oPadT + ((maxOv - v) / ovSpan) * oInnerH;
 
-      ctx.fillStyle = isLight ? '#f8fafc' : '#06080D';
+      ctx.fillStyle = isLight ? '#F8F7FC' : '#09070F';
       ctx.fillRect(0, subOverlayY0, width, overlaySubPaneH);
       ctx.strokeStyle = borderCol;
       ctx.lineWidth = 1;
@@ -9424,7 +9424,7 @@ export function OrderflowFootprintChart({
     ctx.fillStyle = isLight ? '#ffffff' : '#080B12';
     ctx.fillRect(0, sumY0, priceAxisX, footerH);
 
-    ctx.fillStyle = isLight ? '#e2e8f0' : '#10141E';
+    ctx.fillStyle = isLight ? '#EDE9FE' : '#181326';
     ctx.fillRect(0, sumY0, candleLeft, summaryRowsCount * summaryRowH);
     ctx.font = '600 9px ui-sans-serif, system-ui, sans-serif';
     ctx.textAlign = 'left';
@@ -9479,18 +9479,18 @@ export function OrderflowFootprintChart({
         let cellBg = isLight ? '#ffffff' : '#080B12';
         if (logicalRow === 2 && grpHasVolData) {
           const t = Math.min(Math.abs(deltaSum / Math.max(sliceGrp.length, 1)) / maxAbsDelta, 1);
-          if (deltaSum >= 0) cellBg = isLight ? (t > 0.55 ? '#17B38C' : t > 0.2 ? '#86efac' : '#dcfce7') : 'rgba(47,230,184,0.38)';
-          else cellBg = isLight ? (t > 0.55 ? '#E93A61' : t > 0.2 ? '#FFA9BB' : '#fee2e2') : 'rgba(255,84,120,0.42)';
+          if (deltaSum >= 0) cellBg = isLight ? (t > 0.55 ? '#A78BFA' : t > 0.2 ? '#EDE9FE' : '#EDE9FE') : 'rgba(167,139,250,0.38)';
+          else cellBg = isLight ? (t > 0.55 ? '#C026D3' : t > 0.2 ? '#E879F9' : '#F5D0FE') : 'rgba(192,38,211,0.42)';
         } else if (logicalRow === 5 && lastItem.hasCumData) {
           const t = Math.min(Math.abs(lastItem.cumDelta) / maxAbsCumDelta, 1);
-          if (lastItem.cumDelta >= 0) cellBg = isLight ? (t > 0.55 ? '#128F70' : t > 0.2 ? '#5CF0C8' : '#C6FCEB') : 'rgba(47,230,184,0.35)';
-          else cellBg = isLight ? (t > 0.55 ? '#E93A61' : t > 0.2 ? '#FF7D98' : '#FFD0DA') : 'rgba(255,84,120,0.35)';
+          if (lastItem.cumDelta >= 0) cellBg = isLight ? (t > 0.55 ? '#8B5CF6' : t > 0.2 ? '#EDE9FE' : '#EDE9FE') : 'rgba(167,139,250,0.35)';
+          else cellBg = isLight ? (t > 0.55 ? '#C026D3' : t > 0.2 ? '#C026D3' : '#F5D0FE') : 'rgba(192,38,211,0.35)';
         } else if (logicalRow === 6 && grpHasVolData) {
           const absP = Math.min(1, Math.abs(deltaPctVal) / 45);
-          if (deltaPctVal >= 0) cellBg = isLight ? (absP > 0.5 ? '#C6FCEB' : '#f0fdf4') : `rgba(47,230,184,${(0.12 + absP * 0.28).toFixed(2)})`;
-          else cellBg = isLight ? (absP > 0.5 ? '#FFD0DA' : '#fef2f2') : `rgba(255,84,120,${(0.12 + absP * 0.28).toFixed(2)})`;
+          if (deltaPctVal >= 0) cellBg = isLight ? (absP > 0.5 ? '#EDE9FE' : '#F8F7FC') : `rgba(167,139,250,${(0.12 + absP * 0.28).toFixed(2)})`;
+          else cellBg = isLight ? (absP > 0.5 ? '#F5D0FE' : '#F5D0FE') : `rgba(192,38,211,${(0.12 + absP * 0.28).toFixed(2)})`;
         } else if (logicalRow === 7) {
-          cellBg = isLight ? '#e2e8f0' : '#10141E';
+          cellBg = isLight ? '#EDE9FE' : '#181326';
         }
 
         ctx.fillStyle = cellBg;
@@ -9513,7 +9513,7 @@ export function OrderflowFootprintChart({
       }
     }
 
-    ctx.strokeStyle = isLight ? '#97A2BC' : '#232A3A';
+    ctx.strokeStyle = isLight ? '#A9A0C4' : '#2A2140';
     ctx.lineWidth = 1;
     for (const bx of groupBordersX) {
       const lx = Math.round(bx) + 0.5;
@@ -9524,7 +9524,7 @@ export function OrderflowFootprintChart({
     }
     ctx.restore();
 
-    ctx.strokeStyle = isLight ? '#97A2BC' : '#232A3A';
+    ctx.strokeStyle = isLight ? '#A9A0C4' : '#2A2140';
     ctx.lineWidth = 1;
     for (let r = 0; r <= summaryRowsCount; r++) {
       const ry = sumY0 + r * summaryRowH + 0.5;
@@ -9566,12 +9566,12 @@ export function OrderflowFootprintChart({
         prevIsRth = isRth;
 
         if (sessionFlip && !isLive) {
-          ctx.fillStyle = isRth ? '#B69CFF' : '#B69CFF';
+          ctx.fillStyle = isRth ? '#C4B5FD' : '#C4B5FD';
           ctx.font = "bold 8.5px 'JetBrains Mono', ui-monospace, monospace";
           ctx.fillText(isRth ? 'NY RTH' : 'GLOBEX', cx + colW * 0.5, timeStripY + TIME_STRIP_H * 0.5);
           ctx.font = "9.5px 'JetBrains Mono', ui-monospace, monospace";
         } else if (absIdx % stepEvery === 0 || isLive) {
-          ctx.fillStyle = isLive ? '#5B74F0' : textMuted;
+          ctx.fillStyle = isLive ? '#8B5CF6' : textMuted;
           ctx.fillText(
             isLive ? 'LIVE' : formatChartCandleTime(c.t, timeframe, activeTz, spansMultiDays && idx === 0),
             cx + colW * 0.5,
@@ -9583,7 +9583,7 @@ export function OrderflowFootprintChart({
         const absFutureIdx = visibleWindow.startIdx + idx;
         if (absFutureIdx % stepEvery === 0 && futOffset > 0) {
           const futTs = lastCandleT + futOffset * barStepMs;
-          ctx.fillStyle = isLight ? 'rgba(100,116,139,0.72)' : 'rgba(100,116,139,0.65)';
+          ctx.fillStyle = isLight ? 'rgba(110,100,139,0.72)' : 'rgba(110,100,139,0.65)';
           ctx.fillText(formatChartCandleTime(futTs, timeframe, activeTz, false), cx + colW * 0.5, timeStripY + TIME_STRIP_H * 0.5);
         }
       }
@@ -9673,7 +9673,7 @@ export function OrderflowFootprintChart({
       const tagBg = !replayActive && endTs === null && panBars <= 0 ? '#080B12' : '#6d28d9';
       ctx.fillStyle = tagBg;
       ctx.fillRect(priceAxisX + 2, spotY - 9, priceAxisW - 4, 18);
-      ctx.strokeStyle = '#B69CFF';
+      ctx.strokeStyle = '#C4B5FD';
       ctx.lineWidth = 1;
       ctx.strokeRect(priceAxisX + 2.5, spotY - 8.5, priceAxisW - 5, 17);
       ctx.fillStyle = '#ffffff';
@@ -9708,12 +9708,12 @@ export function OrderflowFootprintChart({
             ? `${Math.floor(mm / 60)}:${String(mm % 60).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
             : `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
           const cdY = Math.min(padTop + plotH - 15, spotY + 11);
-          chCtx.fillStyle = '#111827';
+          chCtx.fillStyle = '#181326';
           chCtx.fillRect(priceAxisX + 2, cdY, priceAxisW - 4, 13);
-          chCtx.strokeStyle = 'rgba(143,168,255, 0.45)';
+          chCtx.strokeStyle = 'rgba(139,92,246, 0.45)';
           chCtx.lineWidth = 0.8;
           chCtx.strokeRect(priceAxisX + 2.5, cdY + 0.5, priceAxisW - 5, 12);
-          chCtx.fillStyle = '#B69CFF';
+          chCtx.fillStyle = '#C4B5FD';
           chCtx.font = "bold 9px 'JetBrains Mono', ui-monospace, monospace";
           chCtx.textAlign = 'left';
           chCtx.textBaseline = 'middle';
@@ -9737,7 +9737,7 @@ export function OrderflowFootprintChart({
         const yDom = Math.round(priceToY(curDomPrice)) + 0.5;
         chCtx.save();
         chCtx.setLineDash([4, 3]);
-        chCtx.strokeStyle = '#B69CFF';
+        chCtx.strokeStyle = '#C4B5FD';
         chCtx.lineWidth = 1.25;
         chCtx.beginPath();
         chCtx.moveTo(padLeft, yDom);
@@ -9745,7 +9745,7 @@ export function OrderflowFootprintChart({
         chCtx.stroke();
         chCtx.restore();
 
-        chCtx.fillStyle = '#5B74F0';
+        chCtx.fillStyle = '#8B5CF6';
         chCtx.fillRect(priceAxisX + 2, yDom - 9, priceAxisW - 4, 18);
         chCtx.fillStyle = '#ffffff';
         chCtx.font = "bold 10px 'JetBrains Mono', ui-monospace, monospace";
@@ -9763,7 +9763,7 @@ export function OrderflowFootprintChart({
           if (sx >= padLeft && sx <= priceAxisX) {
             chCtx.save();
             chCtx.setLineDash([4, 3]);
-            chCtx.strokeStyle = 'rgba(143,168,255, 0.72)';
+            chCtx.strokeStyle = 'rgba(139,92,246, 0.72)';
             chCtx.lineWidth = 1.2;
             chCtx.beginPath();
             chCtx.moveTo(sx, padTop);
@@ -9783,7 +9783,7 @@ export function OrderflowFootprintChart({
         if (sy >= padTop && sy <= padTop + plotH) {
           chCtx.save();
           chCtx.setLineDash([4, 3]);
-          chCtx.strokeStyle = 'rgba(143,168,255, 0.68)';
+          chCtx.strokeStyle = 'rgba(139,92,246, 0.68)';
           chCtx.lineWidth = 1.1;
           chCtx.beginPath();
           chCtx.moveTo(padLeft, sy);
@@ -9798,7 +9798,7 @@ export function OrderflowFootprintChart({
       if (ptr && ptr.x >= padLeft && ptr.x <= width && ptr.y >= padTop && ptr.y <= padTop + plotH) {
         chCtx.save();
         chCtx.setLineDash([3, 3]);
-        chCtx.strokeStyle = isLight ? 'rgba(8,11,18, 0.4)' : 'rgba(148,163,184, 0.55)';
+        chCtx.strokeStyle = isLight ? 'rgba(8,11,18, 0.4)' : 'rgba(169,160,196, 0.55)';
         chCtx.beginPath();
         if (ptr.x <= priceAxisX) {
           chCtx.moveTo(ptr.x, padTop);
@@ -9812,14 +9812,14 @@ export function OrderflowFootprintChart({
         const pHover = yToPrice(ptr.y);
         if (ptr.snapped) {
           chCtx.save();
-          chCtx.strokeStyle = '#B69CFF';
+          chCtx.strokeStyle = '#C4B5FD';
           chCtx.lineWidth = 1.6;
           chCtx.beginPath();
           chCtx.arc(ptr.x, ptr.y, 4.5, 0, Math.PI * 2);
           chCtx.stroke();
           chCtx.restore();
         }
-        chCtx.fillStyle = ptr.snapped ? '#5B74F0' : '#2C3447';
+        chCtx.fillStyle = ptr.snapped ? '#8B5CF6' : '#2A2140';
         chCtx.fillRect(priceAxisX + 2, ptr.y - 9, priceAxisW - 4, 18);
         chCtx.fillStyle = '#ffffff';
         chCtx.font = "10.5px 'JetBrains Mono', ui-monospace, monospace";
@@ -10252,7 +10252,7 @@ export function OrderflowFootprintChart({
           t2,
           p2,
           p3,
-          color: activeTool === 'long_pos' ? '#2FE6B8' : '#FF5478',
+          color: activeTool === 'long_pos' ? '#A78BFA' : '#C026D3',
         };
         setDrawings((prev) => [...prev, created]);
         setSelectedObject({ kind: 'drawing', id: created.id });
@@ -11884,7 +11884,7 @@ export function OrderflowFootprintChart({
                                 enabled: true,
                                 period: 200,
                                 source: 'close',
-                                color: '#B69CFF',
+                                color: '#C4B5FD',
                                 lineWidth: 1.75,
                                 lineStyle: 'solid',
                               },
@@ -12237,7 +12237,7 @@ export function OrderflowFootprintChart({
                         <span className="block text-[10px] text-slate-400">Bid Color</span>
                         <input
                           type="color"
-                          value={domCfg.bidColor ?? '#2FE6B8'}
+                          value={domCfg.bidColor ?? '#A78BFA'}
                           onChange={(e) => setDomCfg((p) => ({ ...p, bidColor: e.target.value }))}
                           className="w-full h-6 bg-transparent border-0 cursor-pointer"
                         />
@@ -12246,7 +12246,7 @@ export function OrderflowFootprintChart({
                         <span className="block text-[10px] text-slate-400">Ask Color</span>
                         <input
                           type="color"
-                          value={domCfg.askColor ?? '#FF5478'}
+                          value={domCfg.askColor ?? '#C026D3'}
                           onChange={(e) => setDomCfg((p) => ({ ...p, askColor: e.target.value }))}
                           className="w-full h-6 bg-transparent border-0 cursor-pointer"
                         />
@@ -13703,9 +13703,9 @@ export function OrderflowFootprintChart({
           </div>
           {(() => {
             const hovCw = getColorwaySpec(candleColorway);
-                        const hovPutCol = false ? '#f8fafc' : hovCw.bullFill;
-            const hovCallCol = false ? '#e2e8f0' : hovCw.bearFill;
-            const hovNetCol = '#FFC861';
+                        const hovPutCol = false ? '#F8F7FC' : hovCw.bullFill;
+            const hovCallCol = false ? '#EDE9FE' : hovCw.bearFill;
+            const hovNetCol = '#C4B5FD';
             if (wingHover.metric === 'vp_delta') {
               const fmtContracts = (v: number) => {
                 const abs = Math.abs(v);

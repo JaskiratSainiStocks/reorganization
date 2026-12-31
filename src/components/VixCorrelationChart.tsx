@@ -148,11 +148,11 @@ export function VixCorrelationChart({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const isDark = document.documentElement.classList.contains('dark');
-    const bg = isDark ? '#06080D' : '#ffffff';
+    const bg = isDark ? '#09070F' : '#ffffff';
     const gridColor = isDark ? 'rgba(35,42,58, 0.7)' : 'rgba(203,213,225, 0.7)';
     const textMuted = isDark ? '#8b98b1' : '#66718C';
-    const priceStroke = '#8FA8FF';
-    const vixStroke = '#FFB84D';
+    const priceStroke = '#8B5CF6';
+    const vixStroke = '#C4B5FD';
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
@@ -230,8 +230,8 @@ export function VixCorrelationChart({
 
     // Asset Price area fill
     const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-    grad.addColorStop(0, 'rgba(143,168,255, 0.22)');
-    grad.addColorStop(1, 'rgba(143,168,255, 0.0)');
+    grad.addColorStop(0, 'rgba(139,92,246, 0.22)');
+    grad.addColorStop(1, 'rgba(139,92,246, 0.0)');
     ctx.beginPath();
     ctx.moveTo(xFor(0), padTop + plotH);
     for (let i = 0; i < points.length; i++) {
@@ -275,7 +275,7 @@ export function VixCorrelationChart({
     if (hoverIdx !== null) {
       ctx.save();
       ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = isDark ? 'rgba(148,163,184, 0.5)' : 'rgba(71,85,105, 0.5)';
+      ctx.strokeStyle = isDark ? 'rgba(169,160,196, 0.5)' : 'rgba(42,33,64, 0.5)';
       ctx.beginPath();
       ctx.moveTo(ax, padTop);
       ctx.lineTo(ax, padTop + plotH);

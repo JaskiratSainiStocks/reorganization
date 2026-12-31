@@ -842,14 +842,12 @@ export function GexHeatmap3D({
         // Aggregate Spot-Strike GEX across ALL active expirations at curSpot (plus slice value at SPOT_NZ)
         let spotColW = 0;
         let spotColSum = 0;
-        let spotColYWeighted = 0;
         for (const s of normSamples) {
           const dx = spotNx - s.nx;
           if (dx > cutoffX || dx < -cutoffX) continue;
           const w = Math.exp(-(dx * dx * inv2SigmaX2));
           spotColW += w;
           spotColSum += w * s.rawGex;
-          spotColYWeighted += w * s.val;
         }
         const { y: sliceY, rawGex: sliceRawGex } = sampleSmoothField(spotNx, SPOT_NZ);
         const spotAggregateRawGex = spotColW > 1e-8 ? spotColSum / spotColW : sliceRawGex;
@@ -918,7 +916,7 @@ export function GexHeatmap3D({
         forwardDotsTop.count = fwdDotCount;
         forwardDotsBottom.count = fwdDotCount;
         const fwdTopPts: THREE.Vector3[] = [new THREE.Vector3(spotX, spotYTop, spotZ)];
-        const fwdBotPts: THREE.Vector3[] = [new THREE.Vector3(spotX, spotYBot, spotZ)];
+        const fwdBotPts: THREE.Vector3[] = [new THREE.Vector3(spotX, spotYTop, spotZ)];
         let aheadGexSum = 0;
 
         for (let i = 0; i < fwdDotCount; i++) {
@@ -993,7 +991,7 @@ export function GexHeatmap3D({
         setAheadSummary(aheadInfo);
 
         sceneRefs.current.spotSurfaceGexUsd = spotAggregateRawGex;
-        sceneRefs.current.spotAnchor3D.set(spotX, (isNegSpotRegime ? spotYBot - 0.75 : spotYTop + 0.95), spotZ);
+        sceneRefs.current.spotAnchor3D.set(spotX, (isNegSpotRegime ? spotYTop - 0.75 : spotYTop + 0.95), spotZ);
         sceneRefs.current.spotAnchorVisible = true;
       } else {
         forwardDotsTop.count = 0;

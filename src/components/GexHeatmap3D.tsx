@@ -86,7 +86,7 @@ function colorForSignedGex(normSigned: number, out: THREE.Color) {
     else out.copy(terrainA.setHex(0xddd6fe)).lerp(terrainB.setHex(0xffffff), Math.min(1, (mag - 0.5) * 2));
   } else {
     if (mag < 0.5) out.copy(terrainA.setHex(0x3b0764)).lerp(terrainB.setHex(0x9333ea), mag * 2);
-    else out.copy(terrainA.setHex(0x9333ea)).lerp(terrainB.setHex(0xc026d3), Math.min(1, (mag - 0.5) * 2));
+    else out.copy(terrainA.setHex(0x9333ea)).lerp(terrainB.setHex(0xa78bfa), Math.min(1, (mag - 0.5) * 2));
   }
 }
 function fmtUsdMillions(v: number): string {
@@ -359,11 +359,11 @@ export function GexHeatmap3D({
     rimLight.position.set(-16, 10, -14);
     scene.add(rimLight);
 
-    const underLight = new THREE.DirectionalLight(0xc026d3, 1.85);
+    const underLight = new THREE.DirectionalLight(0xa78bfa, 1.85);
     underLight.position.set(6, -24, 16);
     scene.add(underLight);
 
-    const underFill = new THREE.DirectionalLight(0xc026d3, 0.9);
+    const underFill = new THREE.DirectionalLight(0xa78bfa, 0.9);
     underFill.position.set(-14, -18, -14);
     scene.add(underFill);
 
@@ -654,7 +654,7 @@ export function GexHeatmap3D({
     };
 
     const callWallLine = createWallStrip(0xa78bfa);
-    const putWallLine = createWallStrip(0xc026d3);
+    const putWallLine = createWallStrip(0xa78bfa);
     const flipLine = createWallStrip(0xf8f7fc);
 
     let rafId = 0;
@@ -856,9 +856,9 @@ export function GexHeatmap3D({
         const spotYTop = sliceY + 0.08;
         const pinHeight = 0.16;
 
-        const regimeColorHex = isNegSpotRegime ? 0xc026d3 : 0xa78bfa;
+        const regimeColorHex = isNegSpotRegime ? 0xa78bfa : 0xa78bfa;
         const regimeSphereHex = isNegSpotRegime ? 0xf5d0fe : 0xede9fe;
-        const regimeEmissiveHex = isNegSpotRegime ? 0xc026d3 : 0x6d28d9;
+        const regimeEmissiveHex = isNegSpotRegime ? 0xa78bfa : 0x6d28d9;
         spotBeaconMat.color.setHex(regimeColorHex);
         spotRingMat.color.setHex(regimeColorHex);
         spotPlane.material = spotMat;
@@ -933,7 +933,7 @@ export function GexHeatmap3D({
           fwdBotPts.push(new THREE.Vector3(x, yBot, z));
 
           if (normSigned >= 0) _color.setHex(0xa78bfa);
-          else _color.setHex(0xc026d3);
+          else _color.setHex(0xa78bfa);
 
           _dummy.rotation.set(0, 0, 0);
           const s = 0.85 + (1 - u) * 0.25;
@@ -972,7 +972,7 @@ export function GexHeatmap3D({
         const { y: endY } = sampleSmoothField(targetNx, 0.96);
         const targetX = (targetNx - 0.5) * X_WIDTH;
         const targetZ = (0.96 - 0.5) * Z_DEPTH;
-        fwdRingMat.color.setHex(aheadAvgGex >= 0 ? 0xa78bfa : 0xc026d3);
+        fwdRingMat.color.setHex(aheadAvgGex >= 0 ? 0xa78bfa : 0xa78bfa);
 
         fwdRingTop.position.set(targetX, Math.max(endY, 0) + 0.36, targetZ);
         fwdRingTop.visible = true;
@@ -1041,7 +1041,7 @@ export function GexHeatmap3D({
         const u = i / 4;
         const px = -hwAxis + u * X_WIDTH;
         const strikeVal = minStrike + u * strikeSpan;
-        const sp = createAxisLabelSprite(fmtCompactStrike(strikeVal), '#cbd5e1', 2.4, 0.62);
+        const sp = createAxisLabelSprite(fmtCompactStrike(strikeVal), '#EDE9FE', 2.4, 0.62);
         sp.position.set(px, -0.32, hdAxis + 0.85);
         axisLabelsGroup.add(sp);
       }
@@ -1058,7 +1058,7 @@ export function GexHeatmap3D({
         const nz = exps.length <= 1 ? 0.5 : expIdx / (exps.length - 1);
         const pz = (nz - 0.5) * Z_DEPTH;
         const dte = Math.max(0, Math.round((Date.parse(`${expStr}T20:00:00Z`) - nowAxisMs) / 86_400_000));
-        const sp = createAxisLabelSprite(`${dte}d · ${expStr.slice(5)}`, '#cbd5e1', 2.9, 0.6);
+        const sp = createAxisLabelSprite(`${dte}d · ${expStr.slice(5)}`, '#EDE9FE', 2.9, 0.6);
         sp.position.set(hwAxis + 1.55, -0.25, pz);
         axisLabelsGroup.add(sp);
       }
@@ -1070,7 +1070,7 @@ export function GexHeatmap3D({
       const yLabels: Array<{ y: number; txt: string; col: string }> = [
         { y: yMaxPos, txt: `+${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#EDE9FE' },
         { y: 0, txt: '0 GEX', col: '#A9A0C4' },
-        { y: yMinNeg, txt: `-${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#C026D3' },
+        { y: yMinNeg, txt: `-${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#A78BFA' },
       ];
       for (const item of yLabels) {
         const sp = createAxisLabelSprite(item.txt, item.col, 2.5, 0.62);

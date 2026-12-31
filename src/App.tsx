@@ -1048,7 +1048,7 @@ function DeepGexTerminalApp() {
       <header className="sticky top-0 z-30 border-b border-[var(--dc-border)] bg-white/95 dark:bg-[#090b0f]/95 backdrop-blur">
         <div
           className={`mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 text-xs ${
-            activeTab === 'market_feed' && marketFeedSubTab === 'charts' ? 'max-w-[1920px]' : activeTab === 'market_feed' && marketFeedSubTab === 'charts' ? 'max-w-[1920px]' : activeTab === 'live' && liveSubTab === 'multiscreen' ? 'max-w-[1760px]' : 'max-w-[1440px]'
+            activeTab === 'market_feed' && marketFeedSubTab === 'charts' ? 'max-w-[1920px]' : activeTab === 'live' && liveSubTab === 'multiscreen' ? 'max-w-[1760px]' : 'max-w-[1440px]'
           }`}
         >
           {/* Left: Brand, Market Selector, Live Price */}

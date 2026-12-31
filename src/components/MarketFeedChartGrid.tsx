@@ -21,7 +21,7 @@ interface ChartSnapshotState { bySymbol: Record<string, PublicSnapshot>; errors:
 const STORAGE_KEY = 'quantlab_market_feed_chart_grid_v1';
 const MAX_CHARTS = 10;
 const CHART_KINDS: Array<{ id: ChartKind; label: string }> = [
-  { id: 'gex_clouds', label: 'GEX / DEX Clouds' },
+  { id: 'gex_clouds', label: 'GEX Clouds' },
   { id: 'iv_walls', label: 'IV Walls' },
   { id: 'gex_heatmap', label: '3D GEX Heatmap' },
   { id: 'options_chain', label: 'Options Chain' },
@@ -245,7 +245,7 @@ function MarketFeedChartTile({
       underlyingSpot={underlyingSpot}
       symbolLabel={chart.symbol}
       feedModeBadge={active.feedBadge}
-      title={onlyIv ? 'IV Walls' : 'GEX / DEX Clouds'}
+      title={onlyIv ? 'IV Walls' : 'GEX Clouds'}
       delayedData={{
         rows: delayed.gexLevelsTop,
         surface: delayed.gexSurface,

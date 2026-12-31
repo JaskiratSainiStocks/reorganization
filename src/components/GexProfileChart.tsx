@@ -4,10 +4,15 @@ import {
   getButterflyCloudMeta,
   readSavedButterflyPair,
   writeLocalButterflyPair,
+  isButterflyCloudId,
+  DEFAULT_MARKET_FEED_BUTTERFLY_CLOUDS,
+  readLocalMarketFeedButterflyClouds,
+  writeLocalMarketFeedButterflyClouds,
+  sanitizeButterflyCloudList,
   type ButterflyCloudId,
   type ButterflyCloudPair,
 } from '../lib/butterflyCloudPrefs';
-import { ButterflyCloudInlineSetup, ButterflyCloudSelectorInline } from './ButterflyCloudPicker';
+import { ButterflyCloudInlineSetup, ButterflyCloudListManagerInline, ButterflyCloudSelectorInline } from './ButterflyCloudPicker';
 
 type ProfileHorizon = 'all' | '2' | '7' | '30' | '90';
 
@@ -35,6 +40,7 @@ interface GexProfileChartProps {
   staticData?: FeedProfileData;
   cloudPrefs?: Record<string, unknown>;
   onCloudPrefsChange?: (prefs: Record<string, unknown>) => void;
+  maxClouds?: number;
 }
 
 const PUT_COLOR = '#B69CFF'; // Purple (Put Gamma / - Delta)
@@ -615,6 +621,7 @@ export function GexProfileChart({
   staticData,
   cloudPrefs,
   onCloudPrefsChange,
+  maxClouds = 3,
 }: GexProfileChartProps) {
   const [maxRows, setMaxRows] = useState<30 | 45 | 60>(45);
   const [dteHorizon, setDteHorizon] = useState<ProfileHorizon>('all');
@@ -623,11 +630,33 @@ export function GexProfileChart({
     () => (cloudPrefs?.butterflyClouds ? readSavedButterflyPair(cloudPrefs) : localPair),
     [cloudPrefs, localPair],
   );
+  const [localMarketFeedClouds, setLocalMarketFeedClouds] = useState<ButterflyCloudId[]>(() => {
+    const saved = sanitizeButterflyCloudList(cloudPrefs?.marketFeedButterflyClouds, 10);
+    return saved ?? readLocalMarketFeedButterflyClouds() ?? DEFAULT_MARKET_FEED_BUTTERFLY_CLOUDS;
+  });
+  const activeCloudIds = maxClouds > 3
+    ? sanitizeButterflyCloudList(cloudPrefs?.marketFeedButterflyClouds, maxClouds) ?? localMarketFeedClouds.slice(0, maxClouds)
+    : (activePair || []).filter((id): id is ButterflyCloudId => id !== 'none');
 
   const handlePairChange = (next: ButterflyCloudPair) => {
     setLocalPair(next);
     writeLocalButterflyPair(next);
     onCloudPrefsChange?.({ butterflyClouds: next });
+  };
+
+  const handleCloudListChange = (next: ButterflyCloudId[]) => {
+    const limited = next.filter(isButterflyCloudId).slice(0, Math.min(10, maxClouds));
+    setLocalMarketFeedClouds(limited);
+    writeLocalMarketFeedButterflyClouds(limited);
+    onCloudPrefsChange?.({ marketFeedButterflyClouds: limited });
+  };
+
+  const handleShowIvWalls = () => {
+    if (activeCloudIds.includes('iv_walls')) return;
+    const next = activeCloudIds.length < maxClouds
+      ? [...activeCloudIds, 'iv_walls']
+      : [...activeCloudIds.slice(0, maxClouds - 1), 'iv_walls'];
+    handleCloudListChange(next);
   };
 
   const fallbackFeed = useMemo<FeedProfileData>(
@@ -656,32 +685,11 @@ export function GexProfileChart({
     return buildButterflyItems(feed, meta.metric as 'gex' | 'dex', maxRows, nqSpot, chain, underlyingSpot);
   };
 
-  const panel0Items = useMemo(() => {
-    const id = activePair?.[0];
-    if (!id || id === 'none') return [];
-    return buildSlotItems(id);
-  }, [activePair, resolvedStatic, resolvedDelayed, maxRows, nqSpot, chain, underlyingSpot]);
-
-  const panel1Items = useMemo(() => {
-    const id = activePair?.[1];
-    if (!id || id === 'none') return [];
-    return buildSlotItems(id);
-  }, [activePair, resolvedStatic, resolvedDelayed, maxRows, nqSpot, chain, underlyingSpot]);
-
-  const panel2Items = useMemo(() => {
-    const id = activePair?.[2];
-    if (!id || id === 'none') return [];
-    return buildSlotItems(id);
-  }, [activePair, resolvedStatic, resolvedDelayed, maxRows, nqSpot, chain, underlyingSpot]);
-
-  const slot0 = activePair && activePair[0] !== 'none' ? activePair[0] : null;
-  const slot1 = activePair && activePair[1] !== 'none' ? activePair[1] : null;
-  const slot2 = activePair && activePair[2] !== 'none' ? activePair[2] : null;
-  const activePanels = [
-    slot0 ? { slot: slot0, meta: getButterflyCloudMeta(slot0), items: panel0Items } : null,
-    slot1 ? { slot: slot1, meta: getButterflyCloudMeta(slot1), items: panel1Items } : null,
-    slot2 ? { slot: slot2, meta: getButterflyCloudMeta(slot2), items: panel2Items } : null,
-  ].filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const activePanels = activeCloudIds.map((slot) => ({
+    slot,
+    meta: getButterflyCloudMeta(slot),
+    items: buildSlotItems(slot),
+  }));
   const hasSurface = (delayedData?.surface?.length || staticData?.surface?.length || surface.length) > 0;
 
   return (
@@ -692,20 +700,23 @@ export function GexProfileChart({
           <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
             {title} — {symbolLabel}
           </h3>
-          <ButterflyCloudSelectorInline compact value={activePair} onChange={handlePairChange} />
-          <button
-            type="button"
-            onClick={() => {
-              const pair: ButterflyCloudPair = activePair ?? ['15m_gex', '15m_dex', 'iv_walls'];
-              const first = pair[0] === 'iv_walls' ? '15m_gex' : pair[0];
-              const second = pair[1] === 'iv_walls' ? '15m_dex' : pair[1];
-              handlePairChange([first, second, 'iv_walls']);
-            }}
-            className="rounded border border-violet-500/60 bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/20"
-            title="Show IV Walls in the third butterfly cloud"
-          >
-            IV Walls
-          </button>
+          {maxClouds > 3 ? (
+            <button
+              type="button"
+              onClick={handleShowIvWalls}
+              className="rounded border border-violet-500/60 bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/20"
+              title="Add IV Walls to the Market Feed cloud list"
+            >
+              Add IV Walls
+            </button>
+          ) : (
+            <>
+              <ButterflyCloudSelectorInline compact value={activePair} onChange={handlePairChange} />
+              <button type="button" onClick={handleShowIvWalls}
+                className="rounded border border-violet-500/60 bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/20"
+                title="Show IV Walls in the butterfly clouds">IV Walls</button>
+            </>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
@@ -756,24 +767,32 @@ export function GexProfileChart({
       </div>
 
       {/* Butterfly Clouds: all 3 selected clouds tightly grouped side-by-side */}
+      {maxClouds > 3 && (
+        <div className="border-b border-[var(--dc-border)] bg-surface-2 px-3 py-3">
+          <ButterflyCloudListManagerInline value={activeCloudIds} onChange={handleCloudListChange} max={maxClouds} />
+        </div>
+      )}
+
       <div className="p-2 bg-surface-1">
-        {!activePair ? (
+        {maxClouds <= 3 && !activePair ? (
           <div className="py-6">
             <ButterflyCloudInlineSetup onConfirm={handlePairChange} />
           </div>
         ) : activePanels.length === 0 ? (
           <div className="py-10 text-center text-xs font-mono text-slate-400">
-            No butterfly cloud selected. Pick up to 3 clouds above to display them here.
+            No butterfly cloud selected. Use Add butterfly above to choose cloud types.
           </div>
         ) : (
           <div
-            className={`grid grid-cols-1 gap-1.5 ${
-              activePanels.length >= 3
-                ? 'lg:grid-cols-3'
-                : activePanels.length === 2
-                  ? 'lg:grid-cols-2'
-                  : ''
-            }`}
+            className={maxClouds > 3
+              ? 'grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5'
+              : `grid grid-cols-1 gap-1.5 ${
+                  activePanels.length >= 3
+                    ? 'lg:grid-cols-3'
+                    : activePanels.length === 2
+                      ? 'lg:grid-cols-2'
+                      : ''
+                }`}
           >
             {activePanels.map(({ slot, meta, items }, idx) => {
               const isVp = slot === 'volume_delta' || meta.metric === 'vp_delta';

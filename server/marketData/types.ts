@@ -1,4 +1,4 @@
-export type Dataset = 'futures_bars' | 'options_bars' | 'options_chain' | 'vol_index' | 'dom_history' | 'dom_live';
+export type Dataset = 'futures_bars' | 'options_bars' | 'options_chain' | 'vol_index' | 'dom_history' | 'dom_live' | 'orderflow_footprint';
 export type Interval = '1m' | '5m' | '15m' | '30m' | '1h' | '4h' | '1d';
 export type DataLicense = 'public' | 'mit' | 'research' | 'broker' | 'restricted';
 export type SourceAvailability = 'ready' | 'manual_import' | 'blocked' | 'unverified';

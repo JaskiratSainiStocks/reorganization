@@ -702,6 +702,19 @@ export function GexProfileChart({
             {title} — {symbolLabel}
           </h3>
           <ButterflyCloudSelectorInline compact value={activePair} onChange={handlePairChange} />
+          <button
+            type="button"
+            onClick={() => {
+              const pair: ButterflyCloudPair = activePair ?? ['15m_gex', '15m_dex', 'iv_walls'];
+              const first = pair[0] === 'iv_walls' ? '15m_gex' : pair[0];
+              const second = pair[1] === 'iv_walls' ? '15m_dex' : pair[1];
+              handlePairChange([first, second, 'iv_walls']);
+            }}
+            className="rounded border border-violet-500/60 bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/20"
+            title="Show IV Walls in the third butterfly cloud"
+          >
+            IV Walls
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">

@@ -417,13 +417,13 @@ export function ButterflyCloudListManagerInline({
     <div className="w-full space-y-2">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
         {value.map((cloudId, index) => (
-          <div key={`${cloudId}-${index}`} className="flex min-w-0 items-center gap-1.5 rounded border border-[var(--dc-border)] bg-[#0b0f17] p-2">
+          <div key={`${cloudId}-${index}`} className="flex min-w-0 items-center gap-1.5 rounded border border-[var(--dc-border)] bg-surface-0 p-2">
             <span className="w-5 shrink-0 text-[9px] font-mono text-slate-500">{index + 1}</span>
             <select
               value={cloudId}
               onChange={(event) => updateCloud(index, event.target.value as ButterflyCloudId)}
               aria-label={`Butterfly cloud ${index + 1} type`}
-              className="min-w-0 flex-1 rounded border border-[#263246] bg-[#111722] px-2 py-1.5 text-[10px] font-semibold text-slate-100"
+              className="min-w-0 flex-1 rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 text-[10px] font-semibold text-slate-100"
             >
               {BUTTERFLY_CLOUD_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>{option.label}</option>

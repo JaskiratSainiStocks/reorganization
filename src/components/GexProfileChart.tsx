@@ -46,7 +46,7 @@ interface GexProfileChartProps {
 
 const PUT_COLOR = '#C4B5FD'; // Purple (Put Gamma / - Delta)
 const CALL_COLOR = '#EDE9FE'; // Warm gold/cream (Call Gamma / + Delta)
-const NET_COLOR = '#C026D3'; // Crimson/pink (Net Gamma / Net Delta)
+const NET_COLOR = '#A78BFA'; // Crimson/pink (Net Gamma / Net Delta)
 
 function formatStrikePrice(px: number): string {
   if (Math.abs(px) >= 1000) return px.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 });
@@ -266,7 +266,7 @@ function ExposureButterflyPanel({
               </div>
             )}
             <div className="flex justify-between gap-3">
-              <span style={{ color: '#C026D3' }}>{netLabel}</span>
+              <span style={{ color: '#A78BFA' }}>{netLabel}</span>
               <span className="text-slate-100 font-semibold">{cloudId === 'iv_walls' ? `${hovered.item.netVal > 0 ? '+' : ''}${hovered.item.netVal.toFixed(1)} pp` : formatSignedCompact(hovered.item.netVal)}</span>
             </div>
             <div className="flex justify-between gap-3 pt-1 mt-1 border-t border-slate-800 text-slate-400">

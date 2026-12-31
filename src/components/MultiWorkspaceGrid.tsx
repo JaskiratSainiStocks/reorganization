@@ -105,7 +105,7 @@ const PANE_TIMEFRAMES: OrderflowTimeframe[] = ['1s', '5s', '15s', '30s', '1m', '
 const MODULE_OPTIONS: Array<{ id: PaneModuleId; label: string }> = [
   { id: 'superchart', label: 'Superchart' },
   { id: 'dom', label: 'Vertical DOM' },
-  { id: 'gex_dex', label: 'GEX & DEX' },
+  { id: 'gex_dex', label: 'GEX' },
   { id: 'tape', label: 'Time & Sales' },
   { id: 'quant_calc', label: 'Saved Quant' },
 ];

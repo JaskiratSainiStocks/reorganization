@@ -1473,7 +1473,7 @@ export function runPineScriptAutoBacktest(params: {
 
   // Detect built-in series referenced by Pine rules so we can emit clean overlay/sub-pane plots
   const allRulesText = [...parsed.longConditions, ...parsed.shortConditions].join(' ').toLowerCase();
-  const customPalette = ['#8B5CF6', '#C4B5FD', '#C4B5FD', '#C026D3', '#8B5CF6', '#A78BFA'];
+  const customPalette = ['#8B5CF6', '#C4B5FD', '#C4B5FD', '#A78BFA', '#8B5CF6', '#A78BFA'];
   const customSeriesMap = new Map<string, ChartOverlaySeries>();
   parsed.customIndicators.forEach((ci, idx) => {
     customSeriesMap.set(ci.varName, {
@@ -1491,7 +1491,7 @@ export function runPineScriptAutoBacktest(params: {
     { id: 'ema21', re: /\bema_?21\b/, label: 'EMA 21', color: '#C4B5FD', pane: 'overlay' },
     { id: 'ema50', re: /\bema_?50\b/, label: 'EMA 50', color: '#C4B5FD', pane: 'overlay' },
     { id: 'sma20', re: /\bsma_?20\b/, label: 'SMA 20', color: '#A78BFA', pane: 'overlay', style: 'dashed' },
-    { id: 'sma50', re: /\bsma_?50\b/, label: 'SMA 50', color: '#C026D3', pane: 'overlay', style: 'dashed' },
+    { id: 'sma50', re: /\bsma_?50\b/, label: 'SMA 50', color: '#A78BFA', pane: 'overlay', style: 'dashed' },
     { id: 'vwap', re: /\b(?:ta\.)?vwap\b/, label: 'VWAP', color: '#EDE9FE', pane: 'overlay' },
     { id: 'rsi14', re: /\brsi(?:14|_14)?\b/, label: 'RSI 14', color: '#C4B5FD', pane: 'sub' },
     { id: 'atr14', re: /\batr(?:14|_14)?\b/, label: 'ATR 14', color: '#EDE9FE', pane: 'sub' },

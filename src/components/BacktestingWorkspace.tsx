@@ -79,7 +79,7 @@ import {
   type FixedVpRange,
 } from './OrderflowFootprintChart';
 
-const BT_RUNS_STORAGE_KEY = 'deepgex_backtest_runs_v1';
+const BT_RUNS_STORAGE_KEY = 'datacharts_backtest_runs_v1';
 const PINE_VERSIONS_STORAGE_KEY = 'deepgex_pine_versions_v1';
 const SETUP_TAGS = ['Untagged', 'Absorption', 'GEX Bounce', 'Flip Break', 'Trend', 'Imbalance'];
 
@@ -2051,7 +2051,7 @@ export function BacktestingWorkspace({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `deepgex_backtest_${run.symbol}_${run.startDate}_${run.endDate}.csv`;
+    a.download = `datacharts_backtest_${run.symbol}_${run.startDate}_${run.endDate}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -2062,7 +2062,7 @@ export function BacktestingWorkspace({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `deepgex_run_${run.symbol}_${run.startDate}_${run.endDate}.json`;
+    a.download = `datacharts_run_${run.symbol}_${run.startDate}_${run.endDate}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -2095,7 +2095,7 @@ export function BacktestingWorkspace({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `deepgex_report_${run.symbol}_${run.startDate}.html`;
+    a.download = `datacharts_report_${run.symbol}_${run.startDate}.html`;
     a.click();
     URL.revokeObjectURL(url);
   };

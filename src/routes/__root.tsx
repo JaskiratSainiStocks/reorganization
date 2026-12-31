@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "DeepGEX — NQ Quant Engine" },
+      { title: "DataCharts — NQ options, Greeks and orderflow terminal" },
       { name: "description", content: "Live options, Greeks, gamma exposure, volatility and orderflow for NQ, ES, gold and Bitcoin in one terminal." },
       { property: "og:title", content: "DeepGEX — NQ Quant Engine" },
       { property: "og:description", content: "Live options, Greeks, gamma exposure, volatility and orderflow for NQ, ES, gold and Bitcoin in one terminal." },
@@ -98,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/logo.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,

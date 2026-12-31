@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { Plus, X } from 'lucide-react';
 import {
   BUTTERFLY_CLOUD_OPTIONS,
   getButterflyCloudMeta,
@@ -382,6 +383,78 @@ export function ButterflyCloudSelectorInline({
           className="px-1.5 py-0.5 rounded border border-line bg-surface-2 text-[9.5px] font-mono text-slate-400 hover:text-sky-200 hover:border-sky-500/60 transition-colors"
         >
           3 Greeks
+        </button>
+      </div>
+    </div>
+  );
+}
+
+
+interface ButterflyCloudListManagerInlineProps {
+  value: ButterflyCloudId[];
+  onChange: (clouds: ButterflyCloudId[]) => void;
+  max?: number;
+}
+
+export function ButterflyCloudListManagerInline({
+  value,
+  onChange,
+  max = 10,
+}: ButterflyCloudListManagerInlineProps) {
+  const addCloud = () => {
+    if (value.length < max) onChange([...value, '15m_gex']);
+  };
+
+  const removeCloud = (index: number) => {
+    onChange(value.filter((_, itemIndex) => itemIndex !== index));
+  };
+
+  const updateCloud = (index: number, next: ButterflyCloudId) => {
+    onChange(value.map((item, itemIndex) => itemIndex === index ? next : item));
+  };
+
+  return (
+    <div className="w-full space-y-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
+        {value.map((cloudId, index) => (
+          <div key={`${cloudId}-${index}`} className="flex min-w-0 items-center gap-1.5 rounded border border-[var(--dc-border)] bg-[#0b0f17] p-2">
+            <span className="w-5 shrink-0 text-[9px] font-mono text-slate-500">{index + 1}</span>
+            <select
+              value={cloudId}
+              onChange={(event) => updateCloud(index, event.target.value as ButterflyCloudId)}
+              aria-label={`Butterfly cloud ${index + 1} type`}
+              className="min-w-0 flex-1 rounded border border-[#263246] bg-[#111722] px-2 py-1.5 text-[10px] font-semibold text-slate-100"
+            >
+              {BUTTERFLY_CLOUD_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>{option.label}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => removeCloud(index)}
+              title={`Remove butterfly cloud ${index + 1}`}
+              aria-label={`Remove butterfly cloud ${index + 1}`}
+              className="rounded p-1 text-rose-300 hover:bg-rose-500/10 hover:text-rose-200"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ))}
+        {value.length === 0 && (
+          <div className="flex min-h-10 items-center rounded border border-dashed border-[var(--dc-border)] px-3 text-[10px] text-slate-500">
+            No butterfly clouds selected.
+          </div>
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10px] font-mono text-slate-500">{value.length} / {max} clouds</span>
+        <button
+          type="button"
+          onClick={addCloud}
+          disabled={value.length >= max}
+          className="inline-flex items-center gap-1 rounded border border-violet-500/60 bg-violet-500/10 px-2.5 py-1 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Plus className="h-3 w-3" /> Add butterfly
         </button>
       </div>
     </div>

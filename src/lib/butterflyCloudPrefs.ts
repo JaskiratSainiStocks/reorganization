@@ -165,7 +165,7 @@ export const BUTTERFLY_CLOUD_OPTIONS: ButterflyCloudOption[] = [
 
 export const BUTTERFLY_STORAGE_KEY = 'deepgex_butterfly_pair_v1';
 export const VP_BUTTERFLY_TF_STORAGE_KEY = 'deepgex_vp_butterfly_tf_v1';
-export const DEFAULT_BUTTERFLY_PAIR: ButterflyCloudPair = ['15m_gex', '15m_dex', 'volume_delta'];
+export const DEFAULT_BUTTERFLY_PAIR: ButterflyCloudPair = ['15m_gex', '15m_dex', 'iv_walls'];
 
 export function isButterflyCloudId(val: unknown): val is ButterflyCloudId {
   return (

@@ -636,7 +636,7 @@ export function GexProfileChart({
   });
   const activeCloudIds: ButterflyCloudId[] = maxClouds > 3
     ? sanitizeButterflyCloudList(cloudPrefs?.marketFeedButterflyClouds, maxClouds) ?? localMarketFeedClouds.slice(0, maxClouds)
-    : (activePair || []).filter((id): id is ButterflyCloudId => id !== 'none');
+    : (activePair || []).filter(isButterflyCloudId);
 
   const handlePairChange = (next: ButterflyCloudPair) => {
     setLocalPair(next);

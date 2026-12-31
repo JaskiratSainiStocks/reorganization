@@ -464,10 +464,10 @@ export function TradeAnalyticsPanel({
                   const bgStyle = !hasTrades
                     ? undefined
                     : cell.pnl > 0
-                      ? { backgroundColor: `rgba(47,230,184, ${intensity.toFixed(2)})` }
+                      ? { backgroundColor: `rgba(167,139,250, ${intensity.toFixed(2)})` }
                       : cell.pnl < 0
-                        ? { backgroundColor: `rgba(255,84,120, ${intensity.toFixed(2)})` }
-                        : { backgroundColor: 'rgba(148,163,184, 0.14)' };
+                        ? { backgroundColor: `rgba(192,38,211, ${intensity.toFixed(2)})` }
+                        : { backgroundColor: 'rgba(169,160,196, 0.14)' };
                   return (
                     <button
                       type="button"

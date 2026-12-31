@@ -142,7 +142,6 @@ export function GexHeatmap3D({
   marketSymbol,
   priceTrail = [],
   netGex = null,
-  netDex = null,
   vixSpot = null,
   feedModeBadge,
   feedReason,
@@ -1421,9 +1420,6 @@ export function GexHeatmap3D({
           )}
           <span className="text-emerald-400">+GEX Peaks</span>
           <span className="text-rose-400">-GEX Valleys</span>
-          {netDex !== null && Number.isFinite(netDex) && (
-
-          )}
           {vixSpot !== null && vixSpot > 0 && (
             <span className="text-amber-400 font-semibold">VIX {vixSpot.toFixed(2)}</span>
           )}

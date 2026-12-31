@@ -102,7 +102,7 @@ function fmtCompactStrike(s: number): string {
 
 function createAxisLabelSprite(
   text: string,
-  color = '#97A2BC',
+  color = '#A9A0C4',
   scaleX = 2.6,
   scaleY = 0.66,
 ): THREE.Sprite {
@@ -1045,7 +1045,7 @@ export function GexHeatmap3D({
         sp.position.set(px, -0.32, hdAxis + 0.85);
         axisLabelsGroup.add(sp);
       }
-      const xTitle = createAxisLabelSprite('STRIKE PRICE', '#66718C', 3.0, 0.62);
+      const xTitle = createAxisLabelSprite('STRIKE PRICE', '#6E648B', 3.0, 0.62);
       xTitle.position.set(0, -0.58, hdAxis + 1.65);
       axisLabelsGroup.add(xTitle);
 
@@ -1068,9 +1068,9 @@ export function GexHeatmap3D({
       const yMaxPos = Math.max(terrainMaxY, 1.5);
       const yMinNeg = Math.min(terrainMinY, -1.5);
       const yLabels: Array<{ y: number; txt: string; col: string }> = [
-        { y: yMaxPos, txt: `+${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#5CF0C8' },
-        { y: 0, txt: '0 GEX', col: '#97A2BC' },
-        { y: yMinNeg, txt: `-${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#FF7D98' },
+        { y: yMaxPos, txt: `+${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#EDE9FE' },
+        { y: 0, txt: '0 GEX', col: '#A9A0C4' },
+        { y: yMinNeg, txt: `-${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#C026D3' },
       ];
       for (const item of yLabels) {
         const sp = createAxisLabelSprite(item.txt, item.col, 2.5, 0.62);

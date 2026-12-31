@@ -185,10 +185,10 @@ export function CrossProxyBasisChart({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const isDark = document.documentElement.classList.contains('dark');
-    const bg = isDark ? '#06080D' : '#ffffff';
-    const gridCol = isDark ? '#161d29' : '#e2e8f0';
-    const textMuted = isDark ? '#97A2BC' : '#66718C';
-    const lineCol = '#8FA8FF';
+    const bg = isDark ? '#09070F' : '#ffffff';
+    const gridCol = isDark ? '#161d29' : '#EDE9FE';
+    const textMuted = isDark ? '#A9A0C4' : '#66718C';
+    const lineCol = '#8B5CF6';
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
@@ -270,7 +270,7 @@ export function CrossProxyBasisChart({
       const zy = Math.round(yFor(0)) + 0.5;
       ctx.save();
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = isDark ? 'rgba(148,163,184, 0.45)' : 'rgba(100,116,139, 0.45)';
+      ctx.strokeStyle = isDark ? 'rgba(169,160,196, 0.45)' : 'rgba(110,100,139, 0.45)';
       ctx.beginPath();
       ctx.moveTo(padLeft, zy);
       ctx.lineTo(width - padRight, zy);
@@ -283,12 +283,12 @@ export function CrossProxyBasisChart({
     if (meanY >= padTop && meanY <= padTop + plotH) {
       ctx.save();
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = 'rgba(255,184,77, 0.72)';
+      ctx.strokeStyle = 'rgba(196,181,253, 0.72)';
       ctx.beginPath();
       ctx.moveTo(padLeft, meanY);
       ctx.lineTo(width - padRight, meanY);
       ctx.stroke();
-      ctx.fillStyle = '#FFB84D';
+      ctx.fillStyle = '#C4B5FD';
       ctx.textAlign = 'left';
       ctx.fillText(`AVG ${fmtSigned(stats.mean, 1)}`, padLeft + 6, Math.max(padTop + 11, meanY - 4));
       ctx.restore();
@@ -297,8 +297,8 @@ export function CrossProxyBasisChart({
     // Gradient area beneath basis line (anchored toward mean/bottom)
     const baseLineY = Math.min(padTop + plotH, Math.max(padTop, yFor(minY)));
     const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-    grad.addColorStop(0, 'rgba(143,168,255, 0.28)');
-    grad.addColorStop(1, 'rgba(143,168,255, 0.02)');
+    grad.addColorStop(0, 'rgba(139,92,246, 0.28)');
+    grad.addColorStop(1, 'rgba(139,92,246, 0.02)');
     ctx.beginPath();
     ctx.moveTo(xFor(0), baseLineY);
     for (let i = 0; i < points.length; i++) {
@@ -325,7 +325,7 @@ export function CrossProxyBasisChart({
     const lastIdx = points.length - 1;
     const lx = xFor(lastIdx);
     const ly = yFor(points[lastIdx].basis_pts);
-    ctx.fillStyle = '#8FA8FF';
+    ctx.fillStyle = '#8B5CF6';
     ctx.beginPath();
     ctx.arc(lx, ly, 3.5, 0, Math.PI * 2);
     ctx.fill();
@@ -333,7 +333,7 @@ export function CrossProxyBasisChart({
     const flagW = 62;
     const flagH = 16;
     const fy = Math.max(padTop + 1, Math.min(padTop + plotH - flagH - 1, ly - flagH * 0.5));
-    ctx.fillStyle = '#5B74F0';
+    ctx.fillStyle = '#8B5CF6';
     ctx.fillRect(width - padRight + 4, fy, flagW, flagH);
     ctx.fillStyle = '#ffffff';
     ctx.font = "bold 9.5px 'JetBrains Mono', ui-monospace, monospace";
@@ -353,8 +353,8 @@ export function CrossProxyBasisChart({
       ctx.stroke();
       ctx.restore();
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.strokeStyle = '#8FA8FF';
+      ctx.fillStyle = '#F8F7FC';
+      ctx.strokeStyle = '#8B5CF6';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(hx, hy, 4, 0, Math.PI * 2);

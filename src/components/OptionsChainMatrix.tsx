@@ -589,8 +589,8 @@ export function OptionsChainMatrix({
                             const alpha = 0.08 + Math.pow(norm, 0.7) * 0.64;
                             const bgColor =
                               val >= 0
-                                ? `rgba(47,230,184, ${alpha.toFixed(3)})`
-                                : `rgba(255,84,120, ${alpha.toFixed(3)})`;
+                                ? `rgba(167,139,250, ${alpha.toFixed(3)})`
+                                : `rgba(192,38,211, ${alpha.toFixed(3)})`;
                             const isHovered = hoveredCell?.exp === exp && hoveredCell?.strike === strike;
                             const isSelectedCol = exp === activeExp;
 
@@ -675,7 +675,7 @@ export function OptionsChainMatrix({
                           x2={SVG_W - PAD_R}
                           y1={y}
                           y2={y}
-                          stroke="rgba(148,163,184, 0.14)"
+                          stroke="rgba(169,160,196, 0.14)"
                           strokeWidth={1}
                         />
                         <text
@@ -697,7 +697,7 @@ export function OptionsChainMatrix({
                       x2={SVG_W - PAD_R}
                       y1={zeroLineY}
                       y2={zeroLineY}
-                      stroke="rgba(148,163,184, 0.45)"
+                      stroke="rgba(169,160,196, 0.45)"
                       strokeDasharray="3 3"
                       strokeWidth={1}
                     />
@@ -711,7 +711,7 @@ export function OptionsChainMatrix({
                         x2={mapX(atmIdxInCurve)}
                         y1={PAD_T}
                         y2={SVG_H - PAD_B}
-                        stroke="#8FA8FF"
+                        stroke="#8B5CF6"
                         strokeDasharray="4 3"
                         strokeWidth={1.5}
                       />
@@ -728,12 +728,12 @@ export function OptionsChainMatrix({
 
                   {/* Call Curve */}
                   {callPath && (
-                    <path d={callPath} fill="none" stroke="#2FE6B8" strokeWidth={2.5} strokeLinejoin="round" />
+                    <path d={callPath} fill="none" stroke="#A78BFA" strokeWidth={2.5} strokeLinejoin="round" />
                   )}
 
                   {/* Put Curve */}
                   {putPath && (
-                    <path d={putPath} fill="none" stroke="#FF5478" strokeWidth={2.5} strokeLinejoin="round" />
+                    <path d={putPath} fill="none" stroke="#C026D3" strokeWidth={2.5} strokeLinejoin="round" />
                   )}
 
                   {/* Points + X-axis strike labels + interactive hover hit targets */}
@@ -766,7 +766,7 @@ export function OptionsChainMatrix({
                             cx={cx}
                             cy={cyCall}
                             r={isFocused ? 4.5 : 2.5}
-                            fill="#2FE6B8"
+                            fill="#A78BFA"
                           />
                         )}
                         {r.put && (
@@ -774,7 +774,7 @@ export function OptionsChainMatrix({
                             cx={cx}
                             cy={cyPut}
                             r={isFocused ? 4.5 : 2.5}
-                            fill="#FF5478"
+                            fill="#C026D3"
                           />
                         )}
                         {showLabel && (

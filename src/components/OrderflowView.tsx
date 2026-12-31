@@ -846,7 +846,7 @@ export function OrderflowView({
         </div>
       )}
 
-      {/* Streamlined Real-Time Workspace Header + Key Levels Strip */}
+      {/* Streamlined Real-Time Workspace Header + Market Levels */}
       <div className="dc-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2.5">
           <button

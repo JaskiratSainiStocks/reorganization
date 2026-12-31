@@ -108,7 +108,6 @@ import {
   type ReplaySimTrade,
   type RsiIndicatorCfg,
   type SelectedChartObject,
-  type SessionLevelsCfg,
   type SimpleTpoCfg,
   type VwapIndicatorCfg,
 } from './chart/chartTypes';
@@ -137,7 +136,6 @@ import {
   computeOrbBoxes,
   computePoorHighLowZones,
   computeRsiSeries,
-  computeSessionLevels,
   computeSimpleTpoProfile,
   computeVwapSeries,
   deriveCandleSummary,
@@ -628,7 +626,7 @@ export function OrderflowFootprintChart({
     typeof savedPrefs.showGexDeltaCol === 'boolean' ? savedPrefs.showGexDeltaCol : true,
   );
   const [showDomCol, setShowDomCol] = useState<boolean>(() =>
-    typeof savedPrefs.showDomCol === 'boolean' ? savedPrefs.showDomCol : true,
+    typeof savedPrefs.showDomCol === 'boolean' ? savedPrefs.showDomCol : false,
   );
   const [domCfg, setDomCfg] = useState<DomDepthCfg>(() => {
     const raw = savedPrefs.domCfg as Partial<DomDepthCfg> | undefined;
@@ -672,8 +670,8 @@ export function OrderflowFootprintChart({
   const [emaCfg, setEmaCfg] = useState<EmaIndicatorCfg>(() => {
     const raw = savedPrefs.emaCfg as Partial<EmaIndicatorCfg> | undefined;
     const defaultLines: EmaLineCfg[] = [
-      { id: 'ema1', enabled: true, period: 9, source: 'close', color: '#B69CFF', lineWidth: 1.5, lineStyle: 'solid' },
-      { id: 'ema2', enabled: true, period: 21, source: 'close', color: '#FFC861', lineWidth: 1.5, lineStyle: 'solid' },
+      { id: 'ema1', enabled: false, period: 9, source: 'close', color: '#B69CFF', lineWidth: 1.5, lineStyle: 'solid' },
+      { id: 'ema2', enabled: false, period: 21, source: 'close', color: '#FFC861', lineWidth: 1.5, lineStyle: 'solid' },
       { id: 'ema3', enabled: false, period: 50, source: 'close', color: '#B69CFF', lineWidth: 1.75, lineStyle: 'dashed' },
     ];
     return {
@@ -816,7 +814,7 @@ export function OrderflowFootprintChart({
   const [vwapCfg, setVwapCfg] = useState<VwapIndicatorCfg>(() => {
     const raw = savedPrefs.vwapCfg as Partial<VwapIndicatorCfg> | undefined;
     return {
-      enabled: typeof raw?.enabled === 'boolean' ? raw.enabled : typeof savedPrefs.showVwap === 'boolean' ? savedPrefs.showVwap : true,
+      enabled: typeof raw?.enabled === 'boolean' ? raw.enabled : typeof savedPrefs.showVwap === 'boolean' ? savedPrefs.showVwap : false,
       visible: raw?.visible ?? true,
       anchor: raw?.anchor ?? 'daily',
       source: raw?.source ?? 'hlc3',
@@ -844,12 +842,14 @@ export function OrderflowFootprintChart({
   const [hvnCfg, setHvnCfg] = useState<HvnIndicatorCfg>(() => {
     const raw = savedPrefs.hvnCfg as Partial<HvnIndicatorCfg> | undefined;
     return {
-      enabled: typeof raw?.enabled === 'boolean' ? raw.enabled : typeof savedPrefs.showHvn === 'boolean' ? savedPrefs.showHvn : true,
+      enabled: typeof raw?.enabled === 'boolean' ? raw.enabled : typeof savedPrefs.showHvn === 'boolean' ? savedPrefs.showHvn : false,
       visible: raw?.visible ?? true,
       minImbalancePct: typeof raw?.minImbalancePct === 'number' ? raw.minImbalancePct : 55,
       volRatioThreshold: typeof raw?.volRatioThreshold === 'number' ? raw.volRatioThreshold : 1.35,
       maxZones: typeof raw?.maxZones === 'number' ? raw.maxZones : 14,
-      hideMitigated: raw?.hideMitigated ?? false,
+      hideMitigated: raw?.hideMitigated ?? true,
+      showHvn: raw?.showHvn ?? true,
+      showLvn: raw?.showLvn ?? false,
       showBadges: raw?.showBadges ?? true,
       showHistoric: raw?.showHistoric ?? true,
       historicBars: typeof raw?.historicBars === 'number' ? Math.max(40, Math.min(3000, raw.historicBars)) : 400,
@@ -859,7 +859,7 @@ export function OrderflowFootprintChart({
   const [anchoredVpCfg, setAnchoredVpCfg] = useState<AnchoredVpCfg>(() => {
     const raw = savedPrefs.anchoredVpCfg as Partial<AnchoredVpCfg> | undefined;
     return {
-      enabled: raw?.enabled ?? true,
+      enabled: raw?.enabled ?? false,
       visible: raw?.visible ?? true,
       anchor: raw?.anchor ?? 'daily',
       bars: typeof raw?.bars === 'number' ? Math.max(2, Math.min(500, raw.bars)) : 48,
@@ -1008,20 +1008,6 @@ export function OrderflowFootprintChart({
       return Math.max(0, Math.min(7300, Math.round(savedPrefs.gexHistoricDays)));
     }
     return 1095;
-  });
-
-  const [sessionLevelsCfg, setSessionLevelsCfg] = useState<SessionLevelsCfg>(() => {
-    const raw = savedPrefs.sessionLevelsCfg as Partial<SessionLevelsCfg> | undefined;
-    return {
-      enabled: raw?.enabled ?? true,
-      visible: raw?.visible ?? true,
-      showNakedPocs: raw?.showNakedPocs ?? true,
-      showDevelopingVa: raw?.showDevelopingVa ?? true,
-      showPriorDay: raw?.showPriorDay ?? true,
-      showOvernight: raw?.showOvernight ?? true,
-      showInitialBalance: raw?.showInitialBalance ?? true,
-      showHistoric: raw?.showHistoric ?? false,
-    };
   });
 
   const [internalShowFootprint, setInternalShowFootprint] = useState<boolean>(() =>
@@ -1845,7 +1831,6 @@ export function OrderflowFootprintChart({
       gexDisplayMode,
       gexLevelFilter,
       gexHistoricDays,
-      sessionLevelsCfg,
       showFootprint: effectiveShowFootprint,
       exactTicksOnly,
       showGexLevelLines,
@@ -1900,7 +1885,6 @@ export function OrderflowFootprintChart({
     gexDisplayMode,
     gexLevelFilter,
     gexHistoricDays,
-    sessionLevelsCfg,
     effectiveShowFootprint,
     exactTicksOnly,
     showGexLevelLines,
@@ -3482,11 +3466,6 @@ export function OrderflowFootprintChart({
     [indicatorSlice, visibleWindow.slice, anchoredVpCfg],
   );
 
-  // 4. Session Key Levels (#4 PDH/PDL/PDC, ONH/ONL, IBH/IBL, dPOC/dVAH/dVAL, Naked POCs)
-  const computedSessionLevels = useMemo(
-    () => computeSessionLevels(indicatorSlice, sessionLevelsCfg),
-    [indicatorSlice, sessionLevelsCfg],
-  );
 
   // 5. #12 Delta Flip, #52 Auto Swing AVWAPs, #47 Developing VA, #46 Composite Multi-Day VP, #48 Poor H/L, #51 ORB, #49 Simple TPO
   const computedDeltaFlips = useMemo(
@@ -5621,47 +5600,6 @@ export function OrderflowFootprintChart({
       ctx.restore();
     }
 
-    // 2f. #4 Key Futures Session Levels (PDH/PDL/PDC, ONH/ONL, IBH/IBL, dPOC/dVAH/dVAL, nPOC)
-    if (sessionLevelsCfg.enabled && sessionLevelsCfg.visible && computedSessionLevels.items.length > 0) {
-      ctx.save();
-      const placedLvlYs: number[] = [];
-      for (const lvl of computedSessionLevels.items) {
-        if (!Number.isFinite(lvl.price) || lvl.price < chartStats.minP || lvl.price > chartStats.maxP) continue;
-        const ly = Math.round(priceToY(lvl.price)) + 0.5;
-        if (ly < padTop + 6 || ly > padTop + plotH - 6) continue;
-        const xStart = Math.max(candleLeft, Math.min(rayRightX - 36, tsToX(lvl.startTs)));
-        const xEnd = lvl.endTs !== null ? Math.min(rayRightX, tsToX(lvl.endTs)) : rayRightX;
-        if (xEnd <= xStart + 6) continue;
-
-        ctx.save();
-        if (lvl.dashed) ctx.setLineDash([4, 3]);
-        ctx.strokeStyle = lvl.color;
-        ctx.lineWidth = lvl.kind === 'DPOC' || lvl.kind === 'NPOC' ? 1.5 : 1.15;
-        ctx.globalAlpha = lvl.mitigated ? 0.45 : 0.85;
-        ctx.beginPath();
-        ctx.moveTo(xStart, ly);
-        ctx.lineTo(xEnd, ly);
-        ctx.stroke();
-
-        if (!placedLvlYs.some((py) => Math.abs(py - ly) < 13)) {
-          placedLvlYs.push(ly);
-          const tag = `${lvl.tag} ${fmtAxisPrice(lvl.price)}`;
-          ctx.setLineDash([]);
-          ctx.font = "bold 8.5px 'JetBrains Mono', ui-monospace, monospace";
-          const tw = ctx.measureText(tag).width + 8;
-          const bx = Math.max(candleLeft + 4, Math.min(hvnRightCap - tw - 4, xStart + 4));
-          ctx.globalAlpha = 0.92;
-          ctx.fillStyle = isLight ? 'rgba(255,255,255,0.92)' : 'rgba(6,8,13,0.9)';
-          ctx.fillRect(bx, ly - 12, tw, 11);
-          ctx.fillStyle = lvl.color;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(tag, bx + 4, ly - 6.5);
-        }
-        ctx.restore();
-      }
-      ctx.restore();
-    }
 
     // Guide lines strictly reserved for GEX, DEX, DOM, and active Trade Order/Position lines
     const usedGuideYs: number[] = [];
@@ -9934,8 +9872,6 @@ export function OrderflowFootprintChart({
     showTpoCol,
     domRedrawTick,
     overlaySeries,
-    sessionLevelsCfg,
-    computedSessionLevels,
     showGexLevelLines,
     showWallLines,
     activeButterflyPair,

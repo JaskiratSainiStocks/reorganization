@@ -1,5 +1,3 @@
-import { BrandMark } from "./BrandMark";
-
 export function BootScreen() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-6" role="status">

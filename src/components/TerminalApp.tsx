@@ -153,7 +153,7 @@ class TerminalErrorBoundary extends React.Component<{ children: React.ReactNode 
   }
 
   override componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error('[DeepGEX ErrorBoundary]', error, info.componentStack);
+    console.error('[DataCharts ErrorBoundary]', error, info.componentStack);
   }
 
   override render() {
@@ -1089,7 +1089,7 @@ function DeepGexTerminalApp() {
               className="flex items-center gap-2.5 font-wordmark text-sm whitespace-nowrap text-slate-100"
             >
               <BrandMark className="h-6 w-6 lg:hidden" />
-              DeepGEX
+              <img src="/logo-wordmark.png" alt="DataCharts" className="h-7 w-auto max-w-[150px] object-contain" />
             </a>
 
             <div className="flex items-center gap-3">

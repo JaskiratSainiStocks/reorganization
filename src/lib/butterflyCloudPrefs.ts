@@ -284,3 +284,35 @@ export function readActiveButterflyPair(cloudPrefs?: Record<string, unknown>): B
 export function getButterflyCloudMeta(id: ButterflyCloudId): ButterflyCloudOption {
   return BUTTERFLY_CLOUD_OPTIONS.find((opt) => opt.id === id) || BUTTERFLY_CLOUD_OPTIONS[0];
 }
+
+
+export const MARKET_FEED_BUTTERFLY_CLOUDS_KEY = 'quantlab_market_feed_butterfly_clouds_v1';
+export const DEFAULT_MARKET_FEED_BUTTERFLY_CLOUDS: ButterflyCloudId[] = [
+  '15m_gex',
+  '15m_dex',
+  'volume_delta',
+  'iv_walls',
+];
+
+export function sanitizeButterflyCloudList(value: unknown, max = 10): ButterflyCloudId[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.filter(isButterflyCloudId).slice(0, Math.max(0, Math.min(10, max)));
+}
+
+export function readLocalMarketFeedButterflyClouds(): ButterflyCloudId[] | null {
+  try {
+    const raw = localStorage.getItem(MARKET_FEED_BUTTERFLY_CLOUDS_KEY);
+    if (raw === null) return null;
+    return sanitizeButterflyCloudList(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+export function writeLocalMarketFeedButterflyClouds(clouds: ButterflyCloudId[]): void {
+  try {
+    localStorage.setItem(MARKET_FEED_BUTTERFLY_CLOUDS_KEY, JSON.stringify(clouds.slice(0, 10)));
+  } catch {
+    // ignore storage quota errors
+  }
+}

@@ -164,7 +164,7 @@ export const MarketDataSourcesPanel: React.FC = () => {
         {sources.map((source) => {
           const probe = health?.[source.id];
           const statusText = probe ? (probe.ok ? 'Reachable' : 'Unavailable') : source.availability.replace('_', ' ');
-          const statusClass = probe ? (probe.ok ? 'text-emerald-300' : 'text-rose-300') : source.availability === 'ready' ? 'text-sky-300' : source.availability === 'manual_import' ? 'text-amber-300' : 'text-slate-400';
+          const statusClass = probe ? (probe.ok ? 'text-emerald-300' : 'text-rose-300') : source.availability === 'ready' ? 'text-sky-300' : source.availability === 'scheduled' ? 'text-emerald-300' : source.availability === 'manual_import' ? 'text-amber-300' : 'text-slate-400';
           return (
             <article key={source.id} className="rounded border border-[var(--dc-border)] bg-[#0d1118] p-3">
               <div className="flex items-start justify-between gap-2">

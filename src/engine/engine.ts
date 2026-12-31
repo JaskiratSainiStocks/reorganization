@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
 import express from './miniExpress.ts';
-import { createFlightMap, isEdgeRuntime } from './runtime.ts';
+import { createFlightMap } from './runtime.ts';
 import { checkMarketDataHealth, fetchCollectorBtcFootprint, fetchCollectorBtcHistory, fetchOptionHistory, fetchSyncsterHistory, listMarketDataSources } from './marketData/service.ts';
 import { importOptionCsv } from './marketData/store.ts';
 import {
@@ -2214,10 +2214,7 @@ async function refreshSlowPublicFeeds(symbolId = 'NQ'): Promise<void> {
     const prevCache = slowCacheByMarket.get(spec.id);
     const healthBase: PublicSnapshot['feed_health'] = {};
 
-    if (spec.hlCoin) {
-      const feedReady = feedManager.getOrStart(spec.hlCoin);
-      if (isEdgeRuntime) await feedReady;
-    }
+    if (spec.hlCoin) await feedManager.getOrStart(spec.hlCoin);
 
     const nowCheckMs = Date.now();
 
@@ -2882,25 +2879,22 @@ async function refreshSlowPublicFeeds(symbolId = 'NQ'): Promise<void> {
   }
 }
 
-function needsEdgeRefresh(symbolId: string): boolean {
-  return isEdgeRuntime && Date.now() - (slowCacheByMarket.get(symbolId)?.updatedAt ?? 0) > 20_000;
-}
-
-/** These routes change what every visitor sees, so the published site takes them only with a shared token. */
+/** Localhost clients can manage the user's local feed. Remote callers still need the configured token. */
 function isTrustedFeedCaller(req: express.Request): boolean {
-  if (!isEdgeRuntime) return true;
+  const remote = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '').toLowerCase();
+  if (remote === '127.0.0.1' || remote === '::1') return true;
   const token = (process.env.NT_BRIDGE_TOKEN || '').trim();
   return token.length > 0 && req.headers['x-bridge-token'] === token;
 }
 
 async function startServer() {
-  if (!isEdgeRuntime) migrateLegacyStateToData();
+  migrateLegacyStateToData();
   const app = express();
   const ipRateBuckets = new Map<string, number[]>();
   const vixCorrInFlight = createFlightMap<Promise<VixCorrelationData>>();
   const basisHistoryInFlight = createFlightMap<Promise<BasisHistoryResponse>>();
 
-  const rateCleanupTimer = isEdgeRuntime ? undefined : setInterval(() => {
+  const rateCleanupTimer = setInterval(() => {
     const now = Date.now();
     for (const [k, list] of ipRateBuckets.entries()) {
       const pruned = list.filter((ts) => now - ts < 120_000);
@@ -2908,7 +2902,7 @@ async function startServer() {
       else ipRateBuckets.set(k, pruned);
     }
   }, 60_000);
-  rateCleanupTimer?.unref?.();
+  rateCleanupTimer.unref?.();
 
   const enforceRateLimit = (
     req: express.Request,
@@ -2944,7 +2938,6 @@ async function startServer() {
   };
 
 
-  if (!isEdgeRuntime) {
   void feedManager.getOrStart('xyz:XYZ100');
   void feedManager.getOrStart('xyz:SP500');
   void feedManager.getOrStart('xyz:GOLD');
@@ -3028,7 +3021,6 @@ async function startServer() {
       }
     }
   }, 1000);
-  }
 
   app.get('/api/news', async (req, res) => {
     try {
@@ -3178,10 +3170,7 @@ async function startServer() {
     }
   });
 
-  app.get('/api/quotes', async (_req, res) => {
-    if (isEdgeRuntime) {
-      await Promise.allSettled(MARKET_CATALOG.map((m) => (m.hlCoin ? feedManager.getOrStart(m.hlCoin) : null)));
-    }
+  app.get('/api/quotes', (_req, res) => {
     res.json({ quotes: buildSpotsBySymbol(), ts: Date.now() });
   });
 
@@ -3190,8 +3179,7 @@ async function startServer() {
   });
 
   app.post('/api/feeds/cme-config', (req, res) => {
-    if (!isTrustedFeedCaller(req)) return res.status(401).json({ error: 'This setting needs the feed access token on the published site.' });
-    try {
+      try {
       const body = req.body || {};
       const status = cmeAdapterManager.updateConfig({
         activeAdapter: body.activeAdapter,
@@ -3390,12 +3378,12 @@ async function startServer() {
       const gexExpiry: GexExpiryFilter = rawExp === '0dte' || rawExp === 'weekly' ? rawExp : 'all';
       const force = req.query.force === '1';
       const lite = req.query.lite === '1';
-      if (!snapshotByMarket.has(spec.id) || force || needsEdgeRefresh(spec.id)) {
+      if (!snapshotByMarket.has(spec.id) || force) {
         await refreshSlowPublicFeeds(spec.id);
       }
       const snapshot =
         gexExpiry === 'all'
-          ? (isEdgeRuntime ? recomputeCachedSnapshot(spec.id, 'all') : snapshotByMarket.get(spec.id)) ?? recomputeCachedSnapshot(spec.id, 'all')
+          ? snapshotByMarket.get(spec.id) ?? recomputeCachedSnapshot(spec.id, 'all')
           : recomputeCachedSnapshot(spec.id, gexExpiry);
       if (!snapshot) {
         return res.status(503).json({ error: `Snapshot initializing for ${spec.id}` });
@@ -3458,25 +3446,7 @@ async function startServer() {
     req.on('close', cleanup);
     res.on('close', cleanup);
 
-    if (isEdgeRuntime) {
-      // No timers or sockets outlive a request here, so each stream refreshes its own data and then
-      // ends; EventSource reconnects by itself.
-      const endsAt = Date.now() + 90_000;
-      while (!cleanedUp && Date.now() < endsAt) {
-        await new Promise((resolve) => setTimeout(resolve, 4_000));
-        if (cleanedUp) break;
-        try {
-          if (needsEdgeRefresh(spec.id)) await refreshSlowPublicFeeds(spec.id);
-          else if (spec.hlCoin) await feedManager.getOrStart(spec.hlCoin);
-          const next = recomputeCachedSnapshot(spec.id);
-          if (next) res.write(`data: ${JSON.stringify(buildSsePayload(next, false, true))}\n\n`);
-        } catch {
-          // keep the stream open through a transient upstream failure
-        }
-      }
-      cleanup();
-      res.end();
-    }
+
   });
 
   app.get('/api/orderflow/candles', async (req, res) => {
@@ -4910,7 +4880,6 @@ async function startServer() {
     res.status(404).json({ error: 'API endpoint not found' });
   });
 
-  if (!isEdgeRuntime) {
     startBackgroundFreeGexWarmup(fetchDeribitHistoricalOptionGex);
     startBackgroundFreeOrderflowWarmup((coin) => feedManager.getOrStart(coin));
     // Non-blocking boot pre-warm for all 4 markets (snapshots + recent 1m candles) so cold fetches stay fast
@@ -4936,13 +4905,12 @@ async function startServer() {
         // non-blocking
       }
     }, 15_000);
-  }
   return app;
 }
 
 let engine: Awaited<ReturnType<typeof startServer>> | null = null;
 
-/** Builds the market-data engine on the first request; workers forbid timers and I/O at module scope. */
+/** Builds the local market-data engine on the first request. */
 export async function handleEngineRequest(request: Request): Promise<Response> {
   ensureDataDirs();
   engine ??= await startServer();

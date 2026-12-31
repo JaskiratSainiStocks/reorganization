@@ -1,10 +1,8 @@
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
 import zlib from 'zlib';
-import { isEdgeRuntime } from './runtime.ts';
 
-export const DATA_ROOT = process.env.QUANT_DATA_DIR || path.join(os.tmpdir(), 'nq-quant-data');
+export const DATA_ROOT = process.env.QUANT_DATA_DIR || path.resolve(process.cwd(), 'data');
 export const GEX_DIR = path.join(DATA_ROOT, 'GEX');
 export const CANDLES_DIR = path.join(DATA_ROOT, 'Candles');
 export const SPOT_DAILY_DIR = path.join(DATA_ROOT, 'Spot_Daily');
@@ -18,17 +16,6 @@ let didMigrate = false;
 let didRemoveRetiredDomSnapshots = false;
 
 export function ensureDataDirs() {
-  if (isEdgeRuntime) {
-    // Temp storage is per request here and closed while modules load; the archive code treats it as an empty cache.
-    try {
-      for (const d of [GEX_DIR, GREEKS_EXPORT_DIR, CANDLES_DIR, SPOT_DAILY_DIR, BACKTESTS_DIR, CONFIG_DIR]) {
-        fs.mkdirSync(d, { recursive: true });
-      }
-    } catch {
-      // module load
-    }
-    return;
-  }
   if (!dirsEnsured) {
     dirsEnsured = true;
     for (const d of [
@@ -51,7 +38,6 @@ export function ensureDataDirs() {
     removeRetiredDec28DomSnapshots();
   }
 }
-
 function removeRetiredDec28DomSnapshots() {
   const markets = new Set(['NQ', 'ES', 'GC', 'BTC']);
   const filePattern = /^(NQ|ES|GC|BTC)_dom_depth_2026-12-28\.(?:csv|json|json\.gz)$/i;

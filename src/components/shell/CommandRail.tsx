@@ -26,7 +26,7 @@ export function CommandRail<Id extends string>({ items, activeId, onSelect, onHo
             e.preventDefault();
             onHome();
           }}
-          aria-label="DeepGEX home"
+          aria-label="DataCharts home"
           className="hidden h-[68px] shrink-0 items-center justify-center border-b border-border lg:flex"
         >
           <BrandMark className="h-9 w-9" />

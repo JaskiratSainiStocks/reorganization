@@ -185,10 +185,10 @@ export function CrossProxyBasisChart({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const isDark = document.documentElement.classList.contains('dark');
-    const bg = isDark ? '#0b0e14' : '#ffffff';
+    const bg = isDark ? '#06080D' : '#ffffff';
     const gridCol = isDark ? '#161d29' : '#e2e8f0';
-    const textMuted = isDark ? '#94a3b8' : '#64748b';
-    const lineCol = '#38bdf8';
+    const textMuted = isDark ? '#97A2BC' : '#66718C';
+    const lineCol = '#8FA8FF';
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
@@ -202,7 +202,7 @@ export function CrossProxyBasisChart({
 
     if (points.length < 2) {
       ctx.fillStyle = textMuted;
-      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.font = "12px 'JetBrains Mono', ui-monospace, monospace";
       ctx.fillText(loading ? `Loading ${symbol} basis history (${timeframe})...` : err || 'Waiting for overlapping proxy bars...', 24, 48);
       return;
     }
@@ -228,7 +228,7 @@ export function CrossProxyBasisChart({
     // Horizontal grid + right Y-axis labels
     ctx.strokeStyle = gridCol;
     ctx.lineWidth = 1;
-    ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+    ctx.font = "10px 'JetBrains Mono', ui-monospace, monospace";
     const yTicks = 4;
     for (let i = 0; i <= yTicks; i++) {
       const frac = i / yTicks;
@@ -270,7 +270,7 @@ export function CrossProxyBasisChart({
       const zy = Math.round(yFor(0)) + 0.5;
       ctx.save();
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.45)' : 'rgba(100, 116, 139, 0.45)';
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184, 0.45)' : 'rgba(100,116,139, 0.45)';
       ctx.beginPath();
       ctx.moveTo(padLeft, zy);
       ctx.lineTo(width - padRight, zy);
@@ -283,12 +283,12 @@ export function CrossProxyBasisChart({
     if (meanY >= padTop && meanY <= padTop + plotH) {
       ctx.save();
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
+      ctx.strokeStyle = 'rgba(255,184,77, 0.72)';
       ctx.beginPath();
       ctx.moveTo(padLeft, meanY);
       ctx.lineTo(width - padRight, meanY);
       ctx.stroke();
-      ctx.fillStyle = '#f59e0b';
+      ctx.fillStyle = '#FFB84D';
       ctx.textAlign = 'left';
       ctx.fillText(`AVG ${fmtSigned(stats.mean, 1)}`, padLeft + 6, Math.max(padTop + 11, meanY - 4));
       ctx.restore();
@@ -297,8 +297,8 @@ export function CrossProxyBasisChart({
     // Gradient area beneath basis line (anchored toward mean/bottom)
     const baseLineY = Math.min(padTop + plotH, Math.max(padTop, yFor(minY)));
     const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-    grad.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
-    grad.addColorStop(1, 'rgba(56, 189, 248, 0.02)');
+    grad.addColorStop(0, 'rgba(143,168,255, 0.28)');
+    grad.addColorStop(1, 'rgba(143,168,255, 0.02)');
     ctx.beginPath();
     ctx.moveTo(xFor(0), baseLineY);
     for (let i = 0; i < points.length; i++) {
@@ -325,7 +325,7 @@ export function CrossProxyBasisChart({
     const lastIdx = points.length - 1;
     const lx = xFor(lastIdx);
     const ly = yFor(points[lastIdx].basis_pts);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = '#8FA8FF';
     ctx.beginPath();
     ctx.arc(lx, ly, 3.5, 0, Math.PI * 2);
     ctx.fill();
@@ -333,10 +333,10 @@ export function CrossProxyBasisChart({
     const flagW = 62;
     const flagH = 16;
     const fy = Math.max(padTop + 1, Math.min(padTop + plotH - flagH - 1, ly - flagH * 0.5));
-    ctx.fillStyle = '#0284c7';
+    ctx.fillStyle = '#5B74F0';
     ctx.fillRect(width - padRight + 4, fy, flagW, flagH);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 9.5px ui-monospace, SFMono-Regular, monospace';
+    ctx.font = "bold 9.5px 'JetBrains Mono', ui-monospace, monospace";
     ctx.textAlign = 'left';
     ctx.fillText(fmtSigned(points[lastIdx].basis_pts, 1), width - padRight + 7, fy + 11.5);
 
@@ -345,7 +345,7 @@ export function CrossProxyBasisChart({
       const hx = xFor(hoverIdx);
       const hy = yFor(points[hoverIdx].basis_pts);
       ctx.save();
-      ctx.strokeStyle = isDark ? 'rgba(226, 232, 240, 0.35)' : 'rgba(15, 23, 42, 0.3)';
+      ctx.strokeStyle = isDark ? 'rgba(226,232,240, 0.35)' : 'rgba(8,11,18, 0.3)';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       ctx.moveTo(hx, padTop);
@@ -354,7 +354,7 @@ export function CrossProxyBasisChart({
       ctx.restore();
 
       ctx.fillStyle = '#f8fafc';
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = '#8FA8FF';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(hx, hy, 4, 0, Math.PI * 2);
@@ -417,7 +417,7 @@ export function CrossProxyBasisChart({
                 onClick={() => setTimeframe(opt.id)}
                 className={`px-2 py-1 text-[11px] font-mono rounded transition-colors whitespace-nowrap ${
                   timeframe === opt.id
-                    ? 'bg-sky-600 text-white font-semibold'
+                    ? 'control-lit font-semibold'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -428,7 +428,7 @@ export function CrossProxyBasisChart({
         </div>
       </div>
 
-      <div ref={containerRef} className="relative border border-[var(--dc-border)] rounded bg-[#0b0e14] overflow-hidden">
+      <div ref={containerRef} className="relative border border-[var(--dc-border)] rounded bg-surface-0 overflow-hidden">
         <canvas
           ref={canvasRef}
           onMouseMove={handleMouseMove}
@@ -436,7 +436,7 @@ export function CrossProxyBasisChart({
           className="block w-full cursor-crosshair"
         />
         {activePoint && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-t border-[var(--dc-border)] bg-[#0e131c] text-[11px] font-mono tabular-nums text-slate-300">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-t border-[var(--dc-border)] bg-surface-1 text-[11px] font-mono tabular-nums text-slate-300">
             <span>
               {formatZoneStamp(activePoint.t, timezone)}
               {' · '}

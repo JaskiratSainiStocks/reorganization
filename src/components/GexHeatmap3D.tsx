@@ -75,24 +75,24 @@ function detectSoftwareGl(): boolean {
 function colorForSignedGex(normSigned: number, out: THREE.Color) {
   const mag = Math.min(Math.abs(normSigned), 1);
   if (mag < 0.015) {
-    out.setRGB(0.08, 0.09, 0.11);
+    out.setRGB(0.05, 0.075, 0.24);
     return;
   }
   if (normSigned >= 0) {
     const curved = Math.pow(mag, 0.62);
     // Neutral obsidian -> crisp emerald on +GEX peaks
     out.setRGB(
-      0.08 * (1 - curved) + 0.06 * curved,
-      0.09 * (1 - curved) + 0.86 * curved,
-      0.11 * (1 - curved) + 0.46 * curved,
+      0.05 * (1 - curved) + 0.03 * curved,
+      0.075 * (1 - curved) + 0.88 * curved,
+      0.24 * (1 - curved) + 0.62 * curved,
     );
   } else {
     const curved = Math.pow(mag, 0.54);
     // Neutral obsidian -> vivid crimson-red on -GEX valleys
     out.setRGB(
-      0.08 * (1 - curved) + 0.96 * curved,
-      0.09 * (1 - curved) + 0.12 * curved,
-      0.11 * (1 - curved) + 0.24 * curved,
+      0.05 * (1 - curved) + 1.0 * curved,
+      0.075 * (1 - curved) + 0.08 * curved,
+      0.24 * (1 - curved) + 0.26 * curved,
     );
   }
 }
@@ -110,7 +110,7 @@ function fmtCompactStrike(s: number): string {
 
 function createAxisLabelSprite(
   text: string,
-  color = '#94a3b8',
+  color = '#97A2BC',
   scaleX = 2.6,
   scaleY = 0.66,
 ): THREE.Sprite {
@@ -120,7 +120,7 @@ function createAxisLabelSprite(
   const ctx = canvas.getContext('2d');
   if (ctx) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = '600 24px ui-monospace, SFMono-Regular, monospace';
+    ctx.font = "600 24px 'JetBrains Mono', ui-monospace, monospace";
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = color;
@@ -338,11 +338,12 @@ export function GexHeatmap3D({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x090b0f);
-    scene.fog = new THREE.Fog(0x090b0f, 46, 108);
+    scene.background = new THREE.Color(0x06080d);
+    scene.fog = new THREE.Fog(0x06080d, 46, 108);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.16;
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 150);
     camera.position.set(16.0, 8.2, 21.0);
@@ -356,14 +357,14 @@ export function GexHeatmap3D({
     controls.maxPolarAngle = Math.PI * 0.86;
     controls.target.set(0, -0.35, 0);
 
-    const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x4c0519, 0.72);
+    const hemi = new THREE.HemisphereLight(0xaebcff, 0x3a0a24, 0.55);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+    const keyLight = new THREE.DirectionalLight(0xe8edff, 1.7);
     keyLight.position.set(14, 24, 14);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xcbd5e1, 0.45);
+    const rimLight = new THREE.DirectionalLight(0x8fa8ff, 1.1);
     rimLight.position.set(-16, 10, -14);
     scene.add(rimLight);
 
@@ -371,11 +372,11 @@ export function GexHeatmap3D({
     underLight.position.set(6, -24, 16);
     scene.add(underLight);
 
-    const underFill = new THREE.DirectionalLight(0xfb7185, 0.9);
+    const underFill = new THREE.DirectionalLight(0xff7d98, 0.9);
     underFill.position.set(-14, -18, -14);
     scene.add(underFill);
 
-    const grid = new THREE.GridHelper(26, 26, 0x334155, 0x162032);
+    const grid = new THREE.GridHelper(26, 26, 0x3a4a86, 0x18203c);
     grid.position.y = 0;
     const gridMats = Array.isArray(grid.material) ? grid.material : [grid.material];
     for (const m of gridMats) {
@@ -415,7 +416,7 @@ export function GexHeatmap3D({
       new THREE.Vector3(-hw, 6.2, -hd),
     ];
     const frameGeo = new THREE.BufferGeometry().setFromPoints(framePts);
-    const frameMat = new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.72 });
+    const frameMat = new THREE.LineBasicMaterial({ color: 0x4a5fb0, transparent: true, opacity: 0.6 });
     const frameLines = new THREE.LineSegments(frameGeo, frameMat);
     scene.add(frameLines);
 
@@ -470,12 +471,12 @@ export function GexHeatmap3D({
 
     const surfaceMat = new THREE.MeshPhysicalMaterial({
       vertexColors: true,
-      roughness: 0.28,
-      metalness: 0.08,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.34,
+      roughness: 0.5,
+      metalness: 0.2,
+      iridescence: 0.45,
+      iridescenceIOR: 1.35,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.88,
       side: THREE.DoubleSide,
       depthWrite: true,
     });
@@ -484,10 +485,12 @@ export function GexHeatmap3D({
     scene.add(surfaceMesh);
 
     const wireMat = new THREE.MeshBasicMaterial({
-      color: 0xe2e8f0,
+      color: 0x8fa8ff,
       wireframe: true,
       transparent: true,
-      opacity: 0.045,
+      opacity: 0.09,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
@@ -529,7 +532,7 @@ export function GexHeatmap3D({
     const fwdDotGeo = new THREE.SphereGeometry(0.11, 10, 10);
     const fwdDotMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      emissive: 0x38bdf8,
+      emissive: 0x8fa8ff,
       emissiveIntensity: 0.9,
       roughness: 0.2,
       metalness: 0.1,
@@ -547,7 +550,7 @@ export function GexHeatmap3D({
     scene.add(forwardDotsBottom);
 
     const fwdDashedMat = new THREE.LineDashedMaterial({
-      color: 0x38bdf8,
+      color: 0x8fa8ff,
       dashSize: 0.42,
       gapSize: 0.3,
       transparent: true,
@@ -563,7 +566,7 @@ export function GexHeatmap3D({
     const fwdRingGeo = new THREE.RingGeometry(0.32, 0.48, 32);
     fwdRingGeo.rotateX(-Math.PI / 2);
     const fwdRingMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
+      color: 0x8fa8ff,
       transparent: true,
       opacity: 0.92,
       side: THREE.DoubleSide,
@@ -659,9 +662,9 @@ export function GexHeatmap3D({
       return mesh;
     };
 
-    const callWallLine = createWallStrip(0x10b981);
-    const putWallLine = createWallStrip(0xf43f5e);
-    const flipLine = createWallStrip(0xf59e0b);
+    const callWallLine = createWallStrip(0x2fe6b8);
+    const putWallLine = createWallStrip(0xff5478);
+    const flipLine = createWallStrip(0xffb84d);
 
     let rafId = 0;
     let renderBusy = false;
@@ -883,7 +886,7 @@ export function GexHeatmap3D({
         const spotYBot = Math.min(sliceY, isNegSpotRegime ? effectiveSpotY : 0) - 0.45;
         const pinHeight = Math.max(spotYTop - spotYBot, 1.4);
 
-        const regimeColorHex = isNegSpotRegime ? 0xf43f5e : 0x10b981;
+        const regimeColorHex = isNegSpotRegime ? 0xff5478 : 0x2fe6b8;
         const regimeSphereHex = isNegSpotRegime ? 0xfecdd3 : 0xd1fae5;
         const regimeEmissiveHex = isNegSpotRegime ? 0xe11d48 : 0x059669;
         spotBeaconMat.color.setHex(regimeColorHex);
@@ -959,8 +962,8 @@ export function GexHeatmap3D({
           fwdTopPts.push(new THREE.Vector3(x, yTop, z));
           fwdBotPts.push(new THREE.Vector3(x, yBot, z));
 
-          if (normSigned >= 0) _color.setHex(0x10b981);
-          else _color.setHex(0xf43f5e);
+          if (normSigned >= 0) _color.setHex(0x2fe6b8);
+          else _color.setHex(0xff5478);
 
           _dummy.rotation.set(0, 0, 0);
           const s = 0.85 + (1 - u) * 0.25;
@@ -999,7 +1002,7 @@ export function GexHeatmap3D({
         const { y: endY } = sampleSmoothField(targetNx, 0.96);
         const targetX = (targetNx - 0.5) * X_WIDTH;
         const targetZ = (0.96 - 0.5) * Z_DEPTH;
-        fwdRingMat.color.setHex(aheadAvgGex >= 0 ? 0x10b981 : 0xf43f5e);
+        fwdRingMat.color.setHex(aheadAvgGex >= 0 ? 0x2fe6b8 : 0xff5478);
 
         fwdRingTop.position.set(targetX, Math.max(endY, 0) + 0.36, targetZ);
         fwdRingTop.visible = true;
@@ -1072,7 +1075,7 @@ export function GexHeatmap3D({
         sp.position.set(px, -0.32, hdAxis + 0.85);
         axisLabelsGroup.add(sp);
       }
-      const xTitle = createAxisLabelSprite('STRIKE PRICE', '#64748b', 3.0, 0.62);
+      const xTitle = createAxisLabelSprite('STRIKE PRICE', '#66718C', 3.0, 0.62);
       xTitle.position.set(0, -0.58, hdAxis + 1.65);
       axisLabelsGroup.add(xTitle);
 
@@ -1095,9 +1098,9 @@ export function GexHeatmap3D({
       const yMaxPos = Math.max(terrainMaxY, 1.5);
       const yMinNeg = Math.min(terrainMinY, -1.5);
       const yLabels: Array<{ y: number; txt: string; col: string }> = [
-        { y: yMaxPos, txt: `+${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#34d399' },
-        { y: 0, txt: '0 GEX', col: '#94a3b8' },
-        { y: yMinNeg, txt: `-${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#fb7185' },
+        { y: yMaxPos, txt: `+${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#5CF0C8' },
+        { y: 0, txt: '0 GEX', col: '#97A2BC' },
+        { y: yMinNeg, txt: `-${peakScaleM >= 10 ? peakScaleM.toFixed(0) : peakScaleM.toFixed(1)}M`, col: '#FF7D98' },
       ];
       for (const item of yLabels) {
         const sp = createAxisLabelSprite(item.txt, item.col, 2.5, 0.62);
@@ -1415,7 +1418,7 @@ export function GexHeatmap3D({
 
   return (
     <div className="dc-panel overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-[var(--dc-border)] bg-slate-100/80 dark:bg-[#10141c] flex flex-wrap items-center justify-between gap-4">
+      <div className="px-5 py-3.5 border-b border-[var(--dc-border)] bg-slate-100/80 dark:bg-surface-2 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -1479,7 +1482,7 @@ export function GexHeatmap3D({
                 type="button"
                 onClick={() => setTrailTf(opt.id)}
                 className={`px-1.5 py-0.5 rounded text-[11px] transition-colors whitespace-nowrap ${
-                  trailTf === opt.id ? 'bg-purple-600 text-white font-semibold' : 'text-slate-400 hover:text-slate-200'
+                  trailTf === opt.id ? 'control-lit font-semibold' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {opt.label}
@@ -1503,7 +1506,7 @@ export function GexHeatmap3D({
                 type="button"
                 onClick={() => setDteHorizon(opt.id)}
                 className={`px-1.5 py-0.5 rounded text-[11px] transition-colors whitespace-nowrap ${
-                  dteHorizon === opt.id ? 'bg-sky-600 text-white font-semibold' : 'text-slate-400 hover:text-slate-200'
+                  dteHorizon === opt.id ? 'control-lit font-semibold' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {opt.label}
@@ -1519,7 +1522,7 @@ export function GexHeatmap3D({
         {/* Projected 3D Current Price marker anchored to the Live Spot sphere */}
         <div
           ref={spotTagRef}
-          className={`absolute top-0 left-0 pointer-events-none bg-[#0b0e14]/95 text-[11px] font-mono font-bold px-2 py-0.5 rounded border transition-opacity duration-150 tabular-nums ${
+          className={`absolute top-0 left-0 pointer-events-none bg-surface-0/95 text-[11px] font-mono font-bold px-2 py-0.5 rounded border transition-opacity duration-150 tabular-nums ${
             (netGex ?? 0) < 0
               ? 'text-rose-200 border-rose-500/80'
               : 'text-emerald-200 border-emerald-500/80'
@@ -1531,7 +1534,7 @@ export function GexHeatmap3D({
         </div>
 
         {/* Dedicated HUD Inspection Readout */}
-        <div className="absolute top-3 left-3 pointer-events-none bg-[#0a0d14]/92 border border-[#1e2736] rounded px-3.5 py-2.5 text-xs font-mono tabular-nums text-slate-200 max-w-md">
+        <div className="absolute top-3 left-3 pointer-events-none bg-surface-0/92 border border-line rounded px-3.5 py-2.5 text-xs font-mono tabular-nums text-slate-200 max-w-md">
           {hoveredSpot ? (
             <div className="space-y-1">
               <div className={(hoveredSpot.aggregateNetGexUsd ?? hoveredSpot.surfaceGexUsd) >= 0 ? 'text-emerald-300 font-bold' : 'text-rose-300 font-bold'}>
@@ -1583,7 +1586,7 @@ export function GexHeatmap3D({
         </div>
 
         {/* Single collapsible bottom dock */}
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-[#0a0d14]/95 border border-[#1e2736] rounded px-3 py-2 flex flex-wrap items-center gap-3 text-xs">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-surface-0/95 border border-line rounded px-3 py-2 flex flex-wrap items-center gap-3 text-xs">
           {!controlsCollapsed && (
             <>
               <div className="flex items-center gap-1 bg-slate-900 rounded p-0.5">
@@ -1599,7 +1602,7 @@ export function GexHeatmap3D({
                     type="button"
                     onClick={() => applyPreset(item.id)}
                     className={`px-2.5 py-1 rounded font-medium transition-colors whitespace-nowrap ${
-                      preset === item.id ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+                      preset === item.id ? 'control-lit' : 'text-slate-300 hover:text-white'
                     }`}
                   >
                     {item.label}

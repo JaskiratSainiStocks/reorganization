@@ -283,7 +283,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
   return (
     <div className="rounded-lg border border-[var(--dc-border)] dc-subpanel overflow-hidden">
       {/* Header & Expansion Presets */}
-      <div className="px-4 py-3 border-b border-[var(--dc-border)] bg-slate-100/60 dark:bg-[#111622] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-3 border-b border-[var(--dc-border)] bg-slate-100/60 dark:bg-surface-2 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
             <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-900 dark:text-slate-100">
@@ -329,7 +329,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
                 className={`px-2.5 py-1 rounded text-[11px] font-mono transition-colors ${
                   p.primary
                     ? 'bg-sky-600 hover:bg-sky-500 text-white font-semibold'
-                    : 'border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-slate-700 dark:text-slate-200 hover:border-sky-500/50'
+                    : 'border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-slate-700 dark:text-slate-200 hover:border-sky-500/50'
                 }`}
               >
                 {p.label}
@@ -340,7 +340,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
             type="button"
             disabled={refreshingIv}
             onClick={() => void refreshFreeIvIndices()}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-[11px] text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-[11px] text-slate-700 dark:text-slate-200 hover:border-emerald-500/50 disabled:opacity-50"
             title="Refresh FRED GVZCLS (GC) & Deribit DVOL (BTC) + rolling 2y BTC options"
           >
             <RefreshCw className={`w-3 h-3 ${refreshingIv ? 'animate-spin' : ''}`} />
@@ -356,7 +356,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
             {status.coverage.map((row) => (
               <div
                 key={row.symbol}
-                className="rounded-md border border-[var(--dc-border)] bg-white/70 dark:bg-[#0b0e14] p-3 space-y-1.5"
+                className="rounded-md border border-[var(--dc-border)] bg-white/70 dark:bg-surface-0 p-3 space-y-1.5"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold font-mono text-slate-900 dark:text-slate-100">
@@ -441,7 +441,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
               <select
                 value={symbol}
                 onChange={(e) => setSymbol(e.target.value as 'NQ' | 'ES' | 'GC' | 'BTC')}
-                className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-xs font-mono text-slate-900 dark:text-slate-100"
+                className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-xs font-mono text-slate-900 dark:text-slate-100"
               >
                 <option value="NQ">NQ — Nasdaq-100</option>
                 <option value="ES">ES — S&amp;P 500</option>
@@ -458,7 +458,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-xs font-mono text-slate-900 dark:text-slate-100"
+                className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-xs font-mono text-slate-900 dark:text-slate-100"
               />
             </label>
 
@@ -470,7 +470,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-xs font-mono text-slate-900 dark:text-slate-100"
+                className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-xs font-mono text-slate-900 dark:text-slate-100"
               />
             </label>
 
@@ -482,7 +482,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
                 <select
                   value={binanceSource}
                   onChange={(e) => setBinanceSource(e.target.value as 'spot' | 'futures_um')}
-                  className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-xs font-mono text-slate-900 dark:text-slate-100"
+                  className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-xs font-mono text-slate-900 dark:text-slate-100"
                 >
                   <option value="spot">Spot (2017+)</option>
                   <option value="futures_um">Futures UM (2020+)</option>
@@ -508,7 +508,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
               type="button"
               disabled={!activeCov?.dukascopy.supported || busyProvider !== null}
               onClick={() => void runDukascopyImport()}
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] hover:border-sky-500/50 text-left disabled:opacity-40 transition-colors"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-[var(--dc-border)] bg-white dark:bg-surface-0 hover:border-sky-500/50 text-left disabled:opacity-40 transition-colors"
             >
               <div className="min-w-0">
                 <div className="text-[11.5px] font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -531,7 +531,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
               type="button"
               disabled={!activeCov?.binanceAgg.supported || busyProvider !== null}
               onClick={() => void runBinanceAggImport()}
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] hover:border-amber-500/50 text-left disabled:opacity-40 transition-colors"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-[var(--dc-border)] bg-white dark:bg-surface-0 hover:border-amber-500/50 text-left disabled:opacity-40 transition-colors"
             >
               <div className="min-w-0">
                 <div className="text-[11.5px] font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -554,7 +554,7 @@ export const OrderflowBackfillCard: React.FC<OrderflowBackfillCardProps> = ({ on
               type="button"
               disabled={!activeCov?.alpacaIex.supported || !alpacaOn || busyProvider !== null}
               onClick={() => void runAlpacaIexImport()}
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] hover:border-emerald-500/50 text-left disabled:opacity-40 transition-colors"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-[var(--dc-border)] bg-white dark:bg-surface-0 hover:border-emerald-500/50 text-left disabled:opacity-40 transition-colors"
             >
               <div className="min-w-0">
                 <div className="text-[11.5px] font-semibold text-slate-900 dark:text-slate-100 truncate">

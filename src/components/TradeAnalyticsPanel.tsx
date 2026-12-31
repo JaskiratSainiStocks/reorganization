@@ -464,10 +464,10 @@ export function TradeAnalyticsPanel({
                   const bgStyle = !hasTrades
                     ? undefined
                     : cell.pnl > 0
-                      ? { backgroundColor: `rgba(16, 185, 129, ${intensity.toFixed(2)})` }
+                      ? { backgroundColor: `rgba(47,230,184, ${intensity.toFixed(2)})` }
                       : cell.pnl < 0
-                        ? { backgroundColor: `rgba(244, 63, 94, ${intensity.toFixed(2)})` }
-                        : { backgroundColor: 'rgba(148, 163, 184, 0.14)' };
+                        ? { backgroundColor: `rgba(255,84,120, ${intensity.toFixed(2)})` }
+                        : { backgroundColor: 'rgba(148,163,184, 0.14)' };
                   return (
                     <button
                       type="button"
@@ -676,14 +676,14 @@ export function TradeAnalyticsPanel({
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.65fr] gap-3">
-                <div className="overflow-x-auto max-h-48 overflow-y-auto border border-[var(--dc-border)] rounded bg-[#090c12]">
+                <div className="overflow-x-auto max-h-48 overflow-y-auto border border-[var(--dc-border)] rounded bg-surface-0">
                   {!selectedDayRecord || selectedDayRecord.trades.length === 0 ? (
                     <div className="py-6 text-center text-xs text-slate-500">
                       No executions recorded on {selectedDayKey}.
                     </div>
                   ) : (
                     <table className="w-full text-[11px] text-left font-mono tabular-nums">
-                      <thead className="bg-[#111622] text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
+                      <thead className="bg-surface-2 text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
                         <tr>
                           <th className="py-1.5 px-2.5">Exit ({getTimezoneSuffix(timezone)})</th>
                           <th className="py-1.5 px-2.5">Side</th>
@@ -735,7 +735,7 @@ export function TradeAnalyticsPanel({
                       }))
                     }
                     placeholder="Market regime notes, emotional discipline check, GEX wall behavior..."
-                    className="w-full p-2 rounded border border-[var(--dc-border)] bg-[#090c12] text-xs text-slate-200 focus:outline-none focus:border-sky-500"
+                    className="w-full p-2 rounded border border-[var(--dc-border)] bg-surface-0 text-xs text-slate-200 focus:outline-none focus:border-sky-500"
                   />
                 </div>
               </div>

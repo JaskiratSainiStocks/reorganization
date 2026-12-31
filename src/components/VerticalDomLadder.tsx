@@ -329,7 +329,7 @@ export function VerticalDomLadder({
             value={minSize}
             onChange={(e) => setMinSize(Number(e.target.value) || 0)}
             title="Minimum resting size filter"
-            className="px-1.5 py-0.5 text-[10px] font-mono rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-slate-300"
+            className="px-1.5 py-0.5 text-[10px] font-mono rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-slate-300"
           >
             <option value={0}>Min: All</option>
             <option value={1}>≥1</option>
@@ -347,7 +347,7 @@ export function VerticalDomLadder({
                 onClick={() => setDepthCount(cnt)}
                 className={`px-1.5 py-0.5 text-[10px] font-mono rounded transition-colors whitespace-nowrap shrink-0 ${
                   depthCount === cnt
-                    ? 'bg-sky-600 text-white font-semibold'
+                    ? 'control-lit font-semibold'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
@@ -361,7 +361,7 @@ export function VerticalDomLadder({
               value={depthCount}
               onChange={(e) => setDepthCount(Math.max(10, Math.min(250, Number(e.target.value) || 100)))}
               title="Custom levels per side (10–250)"
-              className="w-11 px-1 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-[#0b0e14] border border-[var(--dc-border)] text-slate-200 text-right"
+              className="w-11 px-1 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-surface-0 border border-[var(--dc-border)] text-slate-200 text-right"
             />
           </div>
         </div>
@@ -394,7 +394,7 @@ export function VerticalDomLadder({
       )}
 
       {/* Book Imbalance Bar */}
-      <div className="px-3.5 py-2 border-b border-[var(--dc-border)] bg-slate-50/70 dark:bg-[#0c1018]">
+      <div className="px-3.5 py-2 border-b border-[var(--dc-border)] bg-slate-50/70 dark:bg-surface-1">
         <div className="flex items-center justify-between text-xs font-mono tabular-nums mb-1">
           <span className="text-emerald-500 font-semibold">Bid {bidRatioPct.toFixed(0)}%</span>
           <span className="text-slate-500 dark:text-slate-400 text-[11px]">
@@ -411,7 +411,7 @@ export function VerticalDomLadder({
       </div>
 
       {/* Column Headers */}
-      <div className="grid grid-cols-[1fr_104px_1fr] px-3 py-1.5 border-b border-[var(--dc-border)] bg-slate-100/70 dark:bg-[#131823] text-xs font-semibold text-slate-500 dark:text-slate-300">
+      <div className="grid grid-cols-[1fr_104px_1fr] px-3 py-1.5 border-b border-[var(--dc-border)] bg-slate-100/70 dark:bg-surface-2 text-xs font-semibold text-slate-500 dark:text-slate-300">
         <span>Bid {minSize === 0 ? 'Sz' : `≥${minSize}`}</span>
         <span className="text-center">Price</span>
         <span className="text-right">Ask {minSize === 0 ? 'Sz' : `≥${minSize}`}</span>
@@ -420,7 +420,7 @@ export function VerticalDomLadder({
       {/* Enlarged Vertical Price Ladder */}
       <div className={`flex-1 overflow-y-auto flex flex-col justify-between font-mono tabular-nums ${compactRows ? 'text-[11px] leading-tight' : 'text-xs leading-snug'}`}>
         {/* Top Stack: Resting Asks */}
-        <div className="divide-y divide-slate-200/30 dark:divide-[#1a2232]/60">
+        <div className="divide-y divide-slate-200/30 dark:divide-line/60">
           {askLadder.length === 0 ? (
             <div className="py-6 px-3 text-center font-sans text-xs text-slate-400">
               No resting asks {minSize > 0 ? `≥ ${minSize}` : ''} in L2 depth
@@ -468,7 +468,7 @@ export function VerticalDomLadder({
                           ? 'bg-emerald-500/18 ring-1 ring-inset ring-emerald-400/70'
                           : isBestAsk
                             ? 'bg-rose-500/12'
-                            : 'hover:bg-slate-100/60 dark:hover:bg-[#151c29]'
+                            : 'hover:bg-slate-100/60 dark:hover:bg-surface-3'
                   }`}
                 >
                   <div className="text-[11px] text-slate-400 dark:text-slate-500 truncate flex items-center gap-1">
@@ -535,7 +535,7 @@ export function VerticalDomLadder({
         </div>
 
         {/* Bottom Stack: Resting Bids (≥ 50) */}
-        <div className="divide-y divide-slate-200/30 dark:divide-[#1a2232]/60">
+        <div className="divide-y divide-slate-200/30 dark:divide-line/60">
           {bidLadder.length === 0 ? (
             <div className="py-6 px-3 text-center font-sans text-xs text-slate-400">
               No resting bids {minSize > 0 ? `≥ ${minSize}` : ''} in L2 depth
@@ -588,7 +588,7 @@ export function VerticalDomLadder({
                             ? 'bg-amber-500/18 ring-1 ring-inset ring-amber-400/70'
                             : isBestBid
                               ? 'bg-emerald-500/12'
-                              : 'hover:bg-slate-100/60 dark:hover:bg-[#151c29]'
+                              : 'hover:bg-slate-100/60 dark:hover:bg-surface-3'
                   }`}
                 >
                   <div className="relative text-left py-0.5 pl-1.5 flex items-center gap-1.5">
@@ -647,7 +647,7 @@ export function VerticalDomLadder({
       </div>
 
       {/* Footer Totals */}
-      <div className="px-3.5 py-2 border-t border-[var(--dc-border)] bg-slate-50/70 dark:bg-[#0c1018] flex items-center justify-between gap-2 text-xs font-mono tabular-nums font-semibold">
+      <div className="px-3.5 py-2 border-t border-[var(--dc-border)] bg-slate-50/70 dark:bg-surface-1 flex items-center justify-between gap-2 text-xs font-mono tabular-nums font-semibold">
         <span className="text-emerald-500">B {fmtSize(totalBidDepth)}</span>
         <span className={cvd >= 0 ? 'text-emerald-500' : 'text-rose-500'}>
           CVD {cvd >= 0 ? '+' : '-'}{fmtSize(Math.abs(cvd))}

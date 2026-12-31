@@ -1335,7 +1335,7 @@ export function BacktestingWorkspace({
         price: po.price,
         label: `${po.side} ${po.orderType} ${po.qty}`,
         subtitle: 'Pending · Drag to adjust',
-        color: po.orderType === 'LIMIT' ? '#a78bfa' : '#f59e0b',
+        color: po.orderType === 'LIMIT' ? '#B69CFF' : '#FFB84D',
         dashed: true,
         draggable: true,
         kind: po.orderType,
@@ -1347,7 +1347,7 @@ export function BacktestingWorkspace({
       price: openPosition.entryPrice,
       label: `${openPosition.side} ${openPosition.qty}`,
       subtitle: fmtSignedDollars(manualStats.unrealized),
-      color: '#38bdf8',
+      color: '#8FA8FF',
       dashed: false,
       draggable: false,
       kind: 'ENTRY',
@@ -1364,7 +1364,7 @@ export function BacktestingWorkspace({
         price: lvl.price,
         label: activeTps.length > 1 ? `TP${idx + 1} (${lvl.closePct}%)` : 'TP',
         subtitle: `+$${Math.round(tpDollars).toLocaleString()}${rrTxt}`,
-        color: isFinal ? '#10b981' : '#22d3ee',
+        color: isFinal ? '#2FE6B8' : '#8FA8FF',
         dashed: !isFinal,
         draggable: true,
         kind: 'TP',
@@ -1377,7 +1377,7 @@ export function BacktestingWorkspace({
         price: openPosition.slPrice,
         label: openPosition.beMoved ? 'SL (BE)' : 'SL',
         subtitle: `-$${Math.round(slDollars).toLocaleString()}`,
-        color: '#f43f5e',
+        color: '#FF5478',
         dashed: false,
         draggable: true,
         kind: 'SL',
@@ -2087,10 +2087,10 @@ export function BacktestingWorkspace({
     const rowsHtml = run.trades
       .map(
         (t) =>
-          `<tr><td>${t.side} x${t.qty}</td><td>${formatZoneStamp(t.entryTime, timezone)}</td><td>${formatZoneStamp(t.exitTime, timezone)}</td><td>${t.entryPrice.toFixed(2)}</td><td>${t.exitPrice.toFixed(2)}</td><td>${t.reason}</td><td style="color:${t.pnlDollars >= 0 ? '#059669' : '#e11d48'}">${fmtSignedDollars(t.pnlDollars)}</td></tr>`,
+          `<tr><td>${t.side} x${t.qty}</td><td>${formatZoneStamp(t.entryTime, timezone)}</td><td>${formatZoneStamp(t.exitTime, timezone)}</td><td>${t.entryPrice.toFixed(2)}</td><td>${t.exitPrice.toFixed(2)}</td><td>${t.reason}</td><td style="color:${t.pnlDollars >= 0 ? '#059669' : '#E93A61'}">${fmtSignedDollars(t.pnlDollars)}</td></tr>`,
       )
       .join('');
-    const html = `<!doctype html><html><head><title>${run.name} Report</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a}h1{font-size:18px;margin:0 0 4px}p{color:#475569;font-size:13px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:16px}th,td{border-bottom:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.card{border:1px solid #cbd5e1;padding:10px;border-radius:6px}</style></head><body><h1>${run.name}</h1><p>${run.symbol} (${run.timeframe}) · ${run.startDate} to ${run.endDate}</p><div class="grid"><div class="card"><b>Net PnL</b><div>${fmtSignedDollars(run.netPnl)} (${run.returnPct}%)</div></div><div class="card"><b>Win Rate / PF</b><div>${run.winRatePct}% / ${run.profitFactor}</div></div><div class="card"><b>Sharpe / Max DD</b><div>${run.sharpeRatio} / -${run.maxDrawdownPct}%</div></div><div class="card"><b>Trades</b><div>${run.totalTrades} (${run.avgTradesPerMonth}/mo)</div></div></div><table><thead><tr><th>Side</th><th>Entry ${tzLabel}</th><th>Exit ${tzLabel}</th><th>Entry</th><th>Exit</th><th>Reason</th><th>PnL</th></tr></thead><tbody>${rowsHtml}</tbody></table><script>window.print();</script></body></html>`;
+    const html = `<!doctype html><html><head><title>${run.name} Report</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#080B12}h1{font-size:18px;margin:0 0 4px}p{color:#465069;font-size:13px}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:16px}th,td{border-bottom:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.card{border:1px solid #cbd5e1;padding:10px;border-radius:6px}</style></head><body><h1>${run.name}</h1><p>${run.symbol} (${run.timeframe}) · ${run.startDate} to ${run.endDate}</p><div class="grid"><div class="card"><b>Net PnL</b><div>${fmtSignedDollars(run.netPnl)} (${run.returnPct}%)</div></div><div class="card"><b>Win Rate / PF</b><div>${run.winRatePct}% / ${run.profitFactor}</div></div><div class="card"><b>Sharpe / Max DD</b><div>${run.sharpeRatio} / -${run.maxDrawdownPct}%</div></div><div class="card"><b>Trades</b><div>${run.totalTrades} (${run.avgTradesPerMonth}/mo)</div></div></div><table><thead><tr><th>Side</th><th>Entry ${tzLabel}</th><th>Exit ${tzLabel}</th><th>Entry</th><th>Exit</th><th>Reason</th><th>PnL</th></tr></thead><tbody>${rowsHtml}</tbody></table><script>window.print();</script></body></html>`;
     const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -2120,7 +2120,7 @@ export function BacktestingWorkspace({
               onClick={() => setSubTab(t.id)}
               className={`px-3 py-1.5 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 subTab === t.id
-                  ? 'bg-sky-600 text-white shadow-sm'
+                  ? 'control-lit'
                   : 'dc-subpanel text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -2177,7 +2177,7 @@ export function BacktestingWorkspace({
                       value={timeframe}
                       onChange={(e) => void handleTimeframeChange(e.target.value as OrderflowTimeframe)}
                       disabled={sessionLoading}
-                      className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-slate-900 dark:text-slate-100"
+                      className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 text-slate-900 dark:text-slate-100"
                     >
                       {BT_TIMEFRAMES.map((tf) => (
                         <option key={tf} value={tf}>
@@ -2233,7 +2233,7 @@ export function BacktestingWorkspace({
                         value={symbol}
                         onChange={(e) => onSymbolChange?.(e.target.value)}
                         disabled={!onSymbolChange}
-                        className="px-2.5 py-2 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] font-mono font-semibold text-slate-900 dark:text-slate-100"
+                        className="px-2.5 py-2 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 font-mono font-semibold text-slate-900 dark:text-slate-100"
                       >
                         {MARKET_CATALOG.map((m) => (
                           <option key={m.id} value={m.id}>
@@ -2289,7 +2289,7 @@ export function BacktestingWorkspace({
                           max={scopedAvailableDays[scopedAvailableDays.length - 1]}
                           onChange={(e) => setStartDate(pickAvailableCandleDay(e.target.value, scopedAvailableDays, 'start'))}
                           disabled={availLoading || !scopedAvailableDays.length}
-                          className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] font-mono text-slate-900 dark:text-slate-100"
+                          className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 font-mono text-slate-900 dark:text-slate-100"
                         />
                       </label>
 
@@ -2302,7 +2302,7 @@ export function BacktestingWorkspace({
                           max={scopedAvailableDays[scopedAvailableDays.length - 1]}
                           onChange={(e) => setEndDate(pickAvailableCandleDay(e.target.value, scopedAvailableDays, 'end'))}
                           disabled={availLoading || !scopedAvailableDays.length}
-                          className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] font-mono text-slate-900 dark:text-slate-100"
+                          className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 font-mono text-slate-900 dark:text-slate-100"
                         />
                       </label>
                       <div className="sm:col-span-3 text-[10px] text-slate-500">
@@ -2315,7 +2315,7 @@ export function BacktestingWorkspace({
                           value={timeframe}
                           onChange={(e) => void handleTimeframeChange(e.target.value as OrderflowTimeframe)}
                           disabled={sessionLoading}
-                          className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] font-mono text-slate-900 dark:text-slate-100"
+                          className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 font-mono text-slate-900 dark:text-slate-100"
                         >
                           {BT_TIMEFRAMES.map((tf) => (
                             <option key={tf} value={tf}>
@@ -2532,7 +2532,7 @@ export function BacktestingWorkspace({
                           min={1}
                           value={orderQty}
                           onChange={(e) => setOrderQty(Math.max(1, Number(e.target.value) || 1))}
-                          className="w-12 px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-slate-900 dark:text-slate-100"
+                          className="w-12 px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 text-slate-900 dark:text-slate-100"
                         />
                       </label>
                       <label className="flex items-center gap-1 text-slate-400" title="Execution Stress: Slippage in ticks per side">
@@ -2543,7 +2543,7 @@ export function BacktestingWorkspace({
                           min={0}
                           value={slippageTicks}
                           onChange={(e) => setSlippageTicks(Math.max(0, Number(e.target.value) || 0))}
-                          className="w-12 px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-slate-900 dark:text-slate-100"
+                          className="w-12 px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 text-slate-900 dark:text-slate-100"
                         />
                       </label>
                       <label className="flex items-center gap-1 text-slate-400" title="Commission per side ($)">
@@ -2554,7 +2554,7 @@ export function BacktestingWorkspace({
                           min={0}
                           value={commissionPerSide}
                           onChange={(e) => setCommissionPerSide(Math.max(0, Number(e.target.value) || 0))}
-                          className="w-12 px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-slate-900 dark:text-slate-100"
+                          className="w-12 px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 text-slate-900 dark:text-slate-100"
                         />
                       </label>
                       <label className="flex items-center gap-1 text-slate-400" title="Intra-bar SL/TP tie-breaking assumption">
@@ -2562,7 +2562,7 @@ export function BacktestingWorkspace({
                         <select
                           value={fillAssumption}
                           onChange={(e) => setFillAssumption(e.target.value as FillAssumption)}
-                          className="px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-slate-900 dark:text-slate-100"
+                          className="px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 text-slate-900 dark:text-slate-100"
                         >
                           <option value="conservative">con</option>
                           <option value="polarity">pol</option>
@@ -2583,7 +2583,7 @@ export function BacktestingWorkspace({
                             if (sm === 1 && halfPhase === 1) setHalfPhase(0);
                           }}
                           className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                            stepMode === sm ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                            stepMode === sm ? 'control-lit' : 'text-slate-400 hover:text-slate-200'
                           }`}
                         >
                           {sm === 0.5 ? '½ Bar' : '1x Bar'}
@@ -2602,7 +2602,7 @@ export function BacktestingWorkspace({
                       type="button"
                       onClick={() => setIsPlaying((p) => !p)}
                       className={`inline-flex items-center gap-1 px-3 py-1.5 rounded font-semibold ${
-                        isPlaying ? 'bg-amber-600 text-white' : 'bg-sky-600 text-white'
+                        isPlaying ? 'bg-amber-600 text-white' : 'control-lit'
                       }`}
                     >
                       {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -2623,7 +2623,7 @@ export function BacktestingWorkspace({
                           type="button"
                           onClick={() => setPlaySpeed(sp)}
                           className={`px-2 py-0.5 rounded text-[11px] font-mono ${
-                            playSpeed === sp ? 'bg-sky-600 text-white' : 'text-slate-400'
+                            playSpeed === sp ? 'control-lit' : 'text-slate-400'
                           }`}
                         >
                           {sp}x
@@ -2660,7 +2660,7 @@ export function BacktestingWorkspace({
                       onClick={() => setManualSplitView((v) => !v)}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-[11px] font-medium ${
                         manualSplitView
-                          ? 'bg-sky-600 text-white border-sky-500'
+                          ? 'control-lit border-sky-500'
                           : 'dc-subpanel border-[var(--dc-border)] text-slate-300 hover:text-white'
                       }`}
                       title="Split 2-Chart Synchronized MTF View"
@@ -2672,7 +2672,7 @@ export function BacktestingWorkspace({
                       <select
                         value={manualSplitTf}
                         onChange={(e) => setManualSplitTf(e.target.value as OrderflowTimeframe)}
-                        className="px-2 py-1 rounded border border-[var(--dc-border)] bg-[#0d1118] text-[11px] font-mono text-slate-200"
+                        className="px-2 py-1 rounded border border-[var(--dc-border)] bg-surface-1 text-[11px] font-mono text-slate-200"
                       >
                         {(['15m', '30m', '1h', '4h', '1d'] as OrderflowTimeframe[]).map((tf) => (
                           <option key={tf} value={tf}>
@@ -2727,7 +2727,7 @@ export function BacktestingWorkspace({
                     <select
                       value={pendingOrderSide}
                       onChange={(e) => setPendingOrderSide(e.target.value as 'LONG' | 'SHORT')}
-                      className="px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-slate-200"
+                      className="px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-surface-1 text-slate-200"
                     >
                       <option value="LONG">BUY</option>
                       <option value="SHORT">SELL</option>
@@ -2735,7 +2735,7 @@ export function BacktestingWorkspace({
                     <select
                       value={pendingOrderType}
                       onChange={(e) => setPendingOrderType(e.target.value as 'LIMIT' | 'STOP')}
-                      className="px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-slate-200"
+                      className="px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-surface-1 text-slate-200"
                     >
                       <option value="LIMIT">LIMIT</option>
                       <option value="STOP">STOP</option>
@@ -2746,7 +2746,7 @@ export function BacktestingWorkspace({
                       value={pendingOrderPriceInput}
                       onChange={(e) => setPendingOrderPriceInput(e.target.value)}
                       placeholder={currentReplayBar.c.toFixed(2)}
-                      className="w-24 px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-slate-200"
+                      className="w-24 px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-surface-1 text-slate-200"
                     />
                     <button
                       type="button"
@@ -2891,7 +2891,7 @@ export function BacktestingWorkspace({
                                 );
                               }
                             }}
-                            className="w-20 px-1 py-0.5 rounded border border-emerald-500/35 bg-[#0d1118] text-emerald-300"
+                            className="w-20 px-1 py-0.5 rounded border border-emerald-500/35 bg-surface-1 text-emerald-300"
                           />
                           <select
                             disabled={Boolean(lvl.hit)}
@@ -2909,7 +2909,7 @@ export function BacktestingWorkspace({
                                   : p,
                               );
                             }}
-                            className="px-1 py-0.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-[10px] text-slate-300"
+                            className="px-1 py-0.5 rounded border border-[var(--dc-border)] bg-surface-1 text-[10px] text-slate-300"
                           >
                             <option value={25}>25%</option>
                             <option value={33}>33%</option>
@@ -2987,7 +2987,7 @@ export function BacktestingWorkspace({
                                   );
                                 }
                               }}
-                              className="w-24 px-1.5 py-0.5 rounded border border-rose-500/40 bg-[#0d1118] text-rose-300"
+                              className="w-24 px-1.5 py-0.5 rounded border border-rose-500/40 bg-surface-1 text-rose-300"
                             />
                             <button
                               type="button"
@@ -3188,7 +3188,7 @@ export function BacktestingWorkspace({
                 </div>
 
                 {/* Mandatory Date Range Bar (ONLY external parameter) */}
-                <div className="rounded-lg border border-[var(--dc-border)] bg-[#0b0e14] p-3 flex flex-wrap items-end justify-between gap-3">
+                <div className="rounded-lg border border-[var(--dc-border)] bg-surface-0 p-3 flex flex-wrap items-end justify-between gap-3">
                   <div className="flex flex-wrap items-end gap-3">
                     <label className="space-y-1 text-[11px]">
                       <span className="block text-slate-300 font-medium">
@@ -3204,7 +3204,7 @@ export function BacktestingWorkspace({
                         }}
                         min={availability?.candle_days?.[0] || availability?.earliest_date || undefined}
                         max={availability?.candle_days?.[availability.candle_days.length - 1] || availability?.latest_date || undefined}
-                        className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-[#111722] text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
+                        className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-surface-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
                       />
                     </label>
                     <label className="space-y-1 text-[11px]">
@@ -3221,7 +3221,7 @@ export function BacktestingWorkspace({
                         }}
                         min={autoStartDate || availability?.candle_days?.[0] || availability?.earliest_date || undefined}
                         max={availability?.candle_days?.[availability.candle_days.length - 1] || availability?.latest_date || undefined}
-                        className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-[#111722] text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
+                        className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-surface-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
                       />
                     </label>
                     {(availability?.candle_days?.length || availability?.earliest_date) && (availability?.candle_days?.length || availability?.latest_date) && (
@@ -3254,13 +3254,13 @@ export function BacktestingWorkspace({
                     value={pineName}
                     onChange={(e) => setPineName(e.target.value)}
                     placeholder="Optional run name..."
-                    className="flex-1 min-w-[200px] px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
+                    className="flex-1 min-w-[200px] px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500"
                   />
                   <select
                     value={timeframe}
                     onChange={(e) => void handleTimeframeChange(e.target.value as OrderflowTimeframe)}
                     aria-label="Chart timeframe"
-                    className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500"
+                    className="px-2.5 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500"
                   >
                     {(['1m', '5m', '15m', '30m', '1h', '4h', '1d'] as OrderflowTimeframe[]).map((tf) => (
                       <option key={tf} value={tf}>
@@ -3279,7 +3279,7 @@ export function BacktestingWorkspace({
                   }}
                   spellCheck={false}
                   placeholder={'//@version=5 (or //@version=6)\nstrategy("My Strategy", overlay=true, initial_capital=100000, default_qty_value=1, commission_value=2.0, slippage=1)\n\nfast = ta.ema(close, 9)\nslow = ta.ema(close, 21)\n\nif ta.crossover(fast, slow)\n    strategy.entry("Long", strategy.long)\nif ta.crossunder(fast, slow)\n    strategy.entry("Short", strategy.short)'}
-                  className="w-full p-3 rounded border border-[var(--dc-border)] bg-[#090c12] text-xs font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-sky-500"
+                  className="w-full p-3 rounded border border-[var(--dc-border)] bg-surface-0 text-xs font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-sky-500"
                 />
 
                 {autoError && (
@@ -3346,7 +3346,7 @@ export function BacktestingWorkspace({
                   ) : (
                     <div className="max-h-28 overflow-y-auto space-y-1">
                       {pineV5V6Meta.detectedInputs.map((inp) => (
-                        <div key={inp.name} className="flex items-center justify-between px-2 py-1 rounded bg-[#0b0e14] border border-[var(--dc-border)]">
+                        <div key={inp.name} className="flex items-center justify-between px-2 py-1 rounded bg-surface-0 border border-[var(--dc-border)]">
                           <span className="text-sky-300">{inp.name}</span>
                           <span className="text-slate-200">{String(inp.value)}</span>
                         </div>
@@ -3466,7 +3466,7 @@ export function BacktestingWorkspace({
                   <select
                     value={activeRun.id}
                     onChange={(e) => setActiveRunId(e.target.value)}
-                    className="px-3 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-xs font-mono text-slate-900 dark:text-slate-100"
+                    className="px-3 py-1.5 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 text-xs font-mono text-slate-900 dark:text-slate-100"
                   >
                     {runs.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -3660,7 +3660,7 @@ export function BacktestingWorkspace({
                         Load into PineScript editor
                       </button>
                     </div>
-                    <pre className="max-h-[420px] overflow-auto rounded border border-[var(--dc-border)] bg-[#0b1017] p-3 font-mono text-[11px] leading-relaxed text-slate-300">{activeRun.pineCode}</pre>
+                    <pre className="max-h-[420px] overflow-auto rounded border border-[var(--dc-border)] bg-surface-0 p-3 font-mono text-[11px] leading-relaxed text-slate-300">{activeRun.pineCode}</pre>
                   </div>
                 </details>
               )}
@@ -3710,8 +3710,8 @@ export function BacktestingWorkspace({
                   <div className="flex flex-wrap gap-2 text-[11px] font-mono">
                     {runs.slice(0, 8).map((r, rIdx) => {
                       const checked = compareRunIds.includes(r.id);
-                      const colors = ['#38bdf8', '#10b981', '#f59e0b', '#a78bfa'];
-                      const cColor = colors[compareRunIds.indexOf(r.id) % colors.length] || '#64748b';
+                      const colors = ['#8FA8FF', '#2FE6B8', '#FFB84D', '#B69CFF'];
+                      const cColor = colors[compareRunIds.indexOf(r.id) % colors.length] || '#66718C';
                       return (
                         <label
                           key={r.id}
@@ -3750,7 +3750,7 @@ export function BacktestingWorkspace({
                       .map((id) => runs.find((r) => r.id === id))
                       .filter((r): r is BacktestRunResult => Boolean(r));
                     if (selected.length < 2) return null;
-                    const colors = ['#38bdf8', '#10b981', '#f59e0b', '#a78bfa'];
+                    const colors = ['#8FA8FF', '#2FE6B8', '#FFB84D', '#B69CFF'];
                     const combTrades = selected.flatMap((r) => r.trades).sort((a, b) => a.exitTime - b.exitTime);
                     const combSummary = summarizeRunFromTrades({
                       id: 'combined_portfolio',
@@ -3813,7 +3813,7 @@ export function BacktestingWorkspace({
                           </div>
                         </div>
                         <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-44">
-                          <line x1={pad} y1={toY(0)} x2={W - pad} y2={toY(0)} stroke="#475569" strokeDasharray="4 4" strokeWidth="1" />
+                          <line x1={pad} y1={toY(0)} x2={W - pad} y2={toY(0)} stroke="#465069" strokeDasharray="4 4" strokeWidth="1" />
                           {selected.map((r, i) => (
                             <path key={r.id} d={toPath(r.equityCurve, r.initialCapital)} fill="none" stroke={colors[i % colors.length]} strokeWidth="1.6" strokeOpacity="0.8" />
                           ))}
@@ -3844,8 +3844,8 @@ export function BacktestingWorkspace({
                   const dPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(p.equity).toFixed(1)}`).join(' ');
                   return (
                     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-48">
-                      <line x1={pad} y1={toY(activeRun.initialCapital)} x2={W - pad} y2={toY(activeRun.initialCapital)} stroke="#475569" strokeDasharray="4 4" strokeWidth="1" />
-                      <path d={dPath} fill="none" stroke={activeRun.netPnl >= 0 ? '#10b981' : '#f43f5e'} strokeWidth="2.2" />
+                      <line x1={pad} y1={toY(activeRun.initialCapital)} x2={W - pad} y2={toY(activeRun.initialCapital)} stroke="#465069" strokeDasharray="4 4" strokeWidth="1" />
+                      <path d={dPath} fill="none" stroke={activeRun.netPnl >= 0 ? '#2FE6B8' : '#FF5478'} strokeWidth="2.2" />
                     </svg>
                   );
                 })()}
@@ -3862,7 +3862,7 @@ export function BacktestingWorkspace({
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left font-mono tabular-nums">
-                      <thead className="bg-slate-100/80 dark:bg-[#151b26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
+                      <thead className="bg-slate-100/80 dark:bg-surface-3 text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
                         <tr>
                           <th className="py-2 px-3">Session</th>
                           <th className="py-2 px-3 text-right">Trades</th>
@@ -3912,7 +3912,7 @@ export function BacktestingWorkspace({
                   {stressCurve && stressCurve.runId === activeRun.id ? (
                     <div className="overflow-x-auto border border-[var(--dc-border)] rounded">
                       <table className="w-full text-xs text-left font-mono tabular-nums">
-                        <thead className="bg-[#151b26] text-slate-400 border-b border-[var(--dc-border)]">
+                        <thead className="bg-surface-3 text-slate-400 border-b border-[var(--dc-border)]">
                           <tr>
                             <th className="py-1.5 px-3">Slip (t/side)</th>
                             <th className="py-1.5 px-3 text-right">Win %</th>
@@ -3979,7 +3979,7 @@ export function BacktestingWorkspace({
                 </div>
                 <div className="overflow-x-auto max-h-[520px] overflow-y-auto">
                   <table className="w-full text-xs text-left border-collapse font-mono tabular-nums">
-                    <thead className="bg-slate-100/80 dark:bg-[#151b26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)] sticky top-0 z-10">
+                    <thead className="bg-slate-100/80 dark:bg-surface-3 text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)] sticky top-0 z-10">
                       <tr>
                         <th className="py-2 px-3">Side / Size</th>
                         <th className="py-2 px-3">Entry {getTimezoneSuffix(timezone)}</th>
@@ -4019,7 +4019,7 @@ export function BacktestingWorkspace({
                                 <select
                                   value={t.setupTag || 'Untagged'}
                                   onChange={(e) => updateTradeJournalInActiveRun(t.id, { setupTag: e.target.value })}
-                                  className="px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-[11px] text-sky-300"
+                                  className="px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-surface-1 text-[11px] text-sky-300"
                                 >
                                   {SETUP_TAGS.map((tg) => (
                                     <option key={tg} value={tg}>
@@ -4034,7 +4034,7 @@ export function BacktestingWorkspace({
                                   value={t.note || ''}
                                   placeholder="Note..."
                                   onChange={(e) => updateTradeJournalInActiveRun(t.id, { note: e.target.value })}
-                                  className="w-28 px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-[11px] text-slate-200 focus:outline-none focus:border-sky-500"
+                                  className="w-28 px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-surface-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500"
                                 />
                               </td>
                               <td className="py-1.5 px-3 text-right">
@@ -4059,7 +4059,7 @@ export function BacktestingWorkspace({
               {/* Part 4.2: Interactive Trade Chart Replay Modal */}
               {replayModalState && (
                 <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-                  <div className="dc-panel w-full max-w-5xl max-h-[92vh] overflow-y-auto p-4 space-y-3 bg-[#0c1018]">
+                  <div className="dc-panel w-full max-w-5xl max-h-[92vh] overflow-y-auto p-4 space-y-3 bg-surface-1">
                     <div className="flex items-center justify-between border-b border-[var(--dc-border)] pb-2.5">
                       <div className="flex items-center gap-3 text-xs font-mono">
                         <span
@@ -4216,7 +4216,7 @@ export function BacktestingWorkspace({
                     <select
                       value={activeRun.id}
                       onChange={(e) => setActiveRunId(e.target.value)}
-                      className="max-w-[220px] px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118]"
+                      className="max-w-[220px] px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1"
                     >
                       {runs.map((run) => (
                         <option key={run.id} value={run.id}>{run.name} · {run.totalTrades} trades</option>
@@ -4228,7 +4228,7 @@ export function BacktestingWorkspace({
                     <select
                       value={mcIterations}
                       onChange={(e) => setMcIterations(Number(e.target.value) as 1000 | 2000 | 5000 | 10000)}
-                      className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118]"
+                      className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1"
                     >
                       <option value={1000}>1,000</option>
                       <option value={2000}>2,000</option>
@@ -4241,7 +4241,7 @@ export function BacktestingWorkspace({
                     <select
                       value={mcRuinFloorPct}
                       onChange={(e) => setMcRuinFloorPct(Number(e.target.value) as 20 | 25 | 35 | 50)}
-                      className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118]"
+                      className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1"
                     >
                       <option value={20}>-20% DD</option>
                       <option value={25}>-25% DD</option>
@@ -4308,12 +4308,12 @@ export function BacktestingWorkspace({
                     const p95Arr = bands.map((b) => b.p95);
                     return (
                       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-64">
-                        <line x1={pad} y1={toY(monteCarlo.startEquity)} x2={W - pad} y2={toY(monteCarlo.startEquity)} stroke="#475569" strokeDasharray="4 4" strokeWidth="1" />
-                        <path d={bandPath(p95Arr, p5Arr)} fill="rgba(56, 189, 248, 0.14)" />
-                        <path d={bandPath(p75Arr, p25Arr)} fill="rgba(56, 189, 248, 0.24)" />
-                        <path d={linePath(medArr)} fill="none" stroke="#38bdf8" strokeWidth="2.5" />
-                        <path d={linePath(p5Arr)} fill="none" stroke="#f43f5e" strokeWidth="1.2" strokeDasharray="4 4" />
-                        <path d={linePath(p95Arr)} fill="none" stroke="#10b981" strokeWidth="1.2" strokeDasharray="4 4" />
+                        <line x1={pad} y1={toY(monteCarlo.startEquity)} x2={W - pad} y2={toY(monteCarlo.startEquity)} stroke="#465069" strokeDasharray="4 4" strokeWidth="1" />
+                        <path d={bandPath(p95Arr, p5Arr)} fill="rgba(143,168,255, 0.14)" />
+                        <path d={bandPath(p75Arr, p25Arr)} fill="rgba(143,168,255, 0.24)" />
+                        <path d={linePath(medArr)} fill="none" stroke="#8FA8FF" strokeWidth="2.5" />
+                        <path d={linePath(p5Arr)} fill="none" stroke="#FF5478" strokeWidth="1.2" strokeDasharray="4 4" />
+                        <path d={linePath(p95Arr)} fill="none" stroke="#2FE6B8" strokeWidth="1.2" strokeDasharray="4 4" />
                       </svg>
                     );
                   })()}

@@ -368,7 +368,7 @@ export function OptionsChainMatrix({
                   onClick={() => setSelectedExp(exp)}
                   className={`px-2 py-1 text-xs font-mono rounded transition-colors whitespace-nowrap shrink-0 ${
                     isSelected
-                      ? 'bg-sky-600 text-white font-semibold'
+                      ? 'control-lit font-semibold'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
@@ -392,7 +392,7 @@ export function OptionsChainMatrix({
                 onClick={() => setViewMode(m.id)}
                 className={`px-2.5 py-1 text-xs font-mono rounded transition-colors whitespace-nowrap shrink-0 ${
                   viewMode === m.id
-                    ? 'bg-sky-600 text-white font-semibold'
+                    ? 'control-lit font-semibold'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -408,7 +408,7 @@ export function OptionsChainMatrix({
               value={strikeQuery}
               onChange={(e) => setStrikeQuery(e.target.value)}
               placeholder="Filter strike"
-              className="pl-7 pr-2.5 py-1 text-xs font-mono rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500 w-28"
+              className="pl-7 pr-2.5 py-1 text-xs font-mono rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500 w-28"
             />
           </div>
         </div>
@@ -416,7 +416,7 @@ export function OptionsChainMatrix({
 
       {/* At-a-Glance ATM Delta & Gamma Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[var(--dc-border)] border-b border-[var(--dc-border)]">
-        <div className="bg-white dark:bg-[#0f141e] px-4 py-2.5">
+        <div className="bg-white dark:bg-surface-1 px-4 py-2.5">
           <div className="flex items-center justify-between text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
             <span>Delta (Δ) — Sensitivity</span>
             <span className={`font-mono tabular-nums font-semibold ${accTextClass(summary.greekAcc.delta)}`}>
@@ -434,7 +434,7 @@ export function OptionsChainMatrix({
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#0f141e] px-4 py-2.5">
+        <div className="bg-white dark:bg-surface-1 px-4 py-2.5">
           <div className="flex items-center justify-between text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
             <span>Gamma (Γ) — Acceleration</span>
             <span className={`font-mono tabular-nums font-semibold ${accTextClass(summary.greekAcc.gamma)}`}>
@@ -465,7 +465,7 @@ export function OptionsChainMatrix({
                   onClick={() => setMetric(key)}
                   className={`px-2.5 py-1 text-xs font-mono rounded transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                     metric === key
-                      ? 'bg-sky-600 text-white font-semibold'
+                      ? 'control-lit font-semibold'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -491,7 +491,7 @@ export function OptionsChainMatrix({
                   onClick={() => setSideMode(s.id)}
                   className={`px-2.5 py-1 text-xs font-mono rounded transition-colors whitespace-nowrap shrink-0 ${
                     sideMode === s.id
-                      ? 'bg-purple-600 text-white font-semibold'
+                      ? 'control-lit font-semibold'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -510,7 +510,7 @@ export function OptionsChainMatrix({
 
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             {/* Left: Strike × Expiration Color Heatmap */}
-            <div className="xl:col-span-6 border border-[var(--dc-border)] rounded-lg overflow-hidden bg-slate-50 dark:bg-[#0c1018]">
+            <div className="xl:col-span-6 border border-[var(--dc-border)] rounded-lg overflow-hidden bg-slate-50 dark:bg-surface-1">
               <div className="px-3.5 py-2 border-b border-[var(--dc-border)] flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
                   {meta.label} Heatmap (Strike × Expiration)
@@ -523,8 +523,8 @@ export function OptionsChainMatrix({
               <div className="overflow-x-auto">
                 <table className="w-full text-[11px] font-mono tabular-nums border-collapse">
                   <thead>
-                    <tr className="bg-slate-100 dark:bg-[#141a26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
-                      <th className="py-1.5 px-2.5 text-left font-semibold sticky left-0 bg-slate-100 dark:bg-[#141a26]">
+                    <tr className="bg-slate-100 dark:bg-surface-3 text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
+                      <th className="py-1.5 px-2.5 text-left font-semibold sticky left-0 bg-slate-100 dark:bg-surface-3">
                         Strike · Acc
                       </th>
                       {expirations.map((exp) => {
@@ -557,7 +557,7 @@ export function OptionsChainMatrix({
                       return (
                         <tr
                           key={strike}
-                          className={`border-b border-slate-200/40 dark:border-[#1a2232] ${
+                          className={`border-b border-slate-200/40 dark:border-line ${
                             isAtm ? 'ring-1 ring-inset ring-sky-500/50' : ''
                           }`}
                         >
@@ -565,7 +565,7 @@ export function OptionsChainMatrix({
                             className={`py-1.5 px-2.5 font-semibold sticky left-0 whitespace-nowrap ${
                               isAtm
                                 ? 'bg-sky-600/20 text-sky-400'
-                                : 'bg-slate-50 dark:bg-[#0c1018] text-slate-800 dark:text-slate-200'
+                                : 'bg-slate-50 dark:bg-surface-1 text-slate-800 dark:text-slate-200'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -589,8 +589,8 @@ export function OptionsChainMatrix({
                             const alpha = 0.08 + Math.pow(norm, 0.7) * 0.64;
                             const bgColor =
                               val >= 0
-                                ? `rgba(16, 185, 129, ${alpha.toFixed(3)})`
-                                : `rgba(244, 63, 94, ${alpha.toFixed(3)})`;
+                                ? `rgba(47,230,184, ${alpha.toFixed(3)})`
+                                : `rgba(255,84,120, ${alpha.toFixed(3)})`;
                             const isHovered = hoveredCell?.exp === exp && hoveredCell?.strike === strike;
                             const isSelectedCol = exp === activeExp;
 
@@ -621,7 +621,7 @@ export function OptionsChainMatrix({
               </div>
 
               {/* Plain-English Cell Readout */}
-              <div className="px-3.5 py-2 border-t border-[var(--dc-border)] bg-slate-100/70 dark:bg-[#111622] text-xs font-mono tabular-nums flex flex-wrap items-center justify-between gap-2">
+              <div className="px-3.5 py-2 border-t border-[var(--dc-border)] bg-slate-100/70 dark:bg-surface-2 text-xs font-mono tabular-nums flex flex-wrap items-center justify-between gap-2">
                 {hoveredCell && hoveredPair ? (
                   <>
                     <span className="text-sky-400 font-semibold">
@@ -646,7 +646,7 @@ export function OptionsChainMatrix({
             </div>
 
             {/* Right: Interactive Strike Curve Graph for Selected Expiration */}
-            <div className="xl:col-span-6 border border-[var(--dc-border)] rounded-lg overflow-hidden bg-slate-50 dark:bg-[#0c1018]">
+            <div className="xl:col-span-6 border border-[var(--dc-border)] rounded-lg overflow-hidden bg-slate-50 dark:bg-surface-1">
               <div className="px-3.5 py-2 border-b border-[var(--dc-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
                   {meta.label} Curve by Strike ({activeExp})
@@ -675,7 +675,7 @@ export function OptionsChainMatrix({
                           x2={SVG_W - PAD_R}
                           y1={y}
                           y2={y}
-                          stroke="rgba(148, 163, 184, 0.14)"
+                          stroke="rgba(148,163,184, 0.14)"
                           strokeWidth={1}
                         />
                         <text
@@ -697,7 +697,7 @@ export function OptionsChainMatrix({
                       x2={SVG_W - PAD_R}
                       y1={zeroLineY}
                       y2={zeroLineY}
-                      stroke="rgba(148, 163, 184, 0.45)"
+                      stroke="rgba(148,163,184, 0.45)"
                       strokeDasharray="3 3"
                       strokeWidth={1}
                     />
@@ -711,7 +711,7 @@ export function OptionsChainMatrix({
                         x2={mapX(atmIdxInCurve)}
                         y1={PAD_T}
                         y2={SVG_H - PAD_B}
-                        stroke="#38bdf8"
+                        stroke="#8FA8FF"
                         strokeDasharray="4 3"
                         strokeWidth={1.5}
                       />
@@ -728,12 +728,12 @@ export function OptionsChainMatrix({
 
                   {/* Call Curve */}
                   {callPath && (
-                    <path d={callPath} fill="none" stroke="#10b981" strokeWidth={2.5} strokeLinejoin="round" />
+                    <path d={callPath} fill="none" stroke="#2FE6B8" strokeWidth={2.5} strokeLinejoin="round" />
                   )}
 
                   {/* Put Curve */}
                   {putPath && (
-                    <path d={putPath} fill="none" stroke="#f43f5e" strokeWidth={2.5} strokeLinejoin="round" />
+                    <path d={putPath} fill="none" stroke="#FF5478" strokeWidth={2.5} strokeLinejoin="round" />
                   )}
 
                   {/* Points + X-axis strike labels + interactive hover hit targets */}
@@ -757,7 +757,7 @@ export function OptionsChainMatrix({
                             x2={cx}
                             y1={PAD_T}
                             y2={SVG_H - PAD_B}
-                            stroke="rgba(192, 132, 252, 0.7)"
+                            stroke="rgba(192,132,252, 0.7)"
                             strokeWidth={1.2}
                           />
                         )}
@@ -766,7 +766,7 @@ export function OptionsChainMatrix({
                             cx={cx}
                             cy={cyCall}
                             r={isFocused ? 4.5 : 2.5}
-                            fill="#10b981"
+                            fill="#2FE6B8"
                           />
                         )}
                         {r.put && (
@@ -774,7 +774,7 @@ export function OptionsChainMatrix({
                             cx={cx}
                             cy={cyPut}
                             r={isFocused ? 4.5 : 2.5}
-                            fill="#f43f5e"
+                            fill="#FF5478"
                           />
                         )}
                         {showLabel && (
@@ -805,7 +805,7 @@ export function OptionsChainMatrix({
                     pairAccuracyPct(activeCurvePoint.call, activeCurvePoint.put, underlyingSpot) *
                     GREEK_CONFIDENCE_WEIGHT[metric];
                   return (
-                    <div className="mt-2 px-3 py-2 rounded bg-slate-100 dark:bg-[#111622] border border-[var(--dc-border)] text-xs font-mono tabular-nums flex flex-wrap items-center justify-between gap-2">
+                    <div className="mt-2 px-3 py-2 rounded bg-slate-100 dark:bg-surface-2 border border-[var(--dc-border)] text-xs font-mono tabular-nums flex flex-wrap items-center justify-between gap-2">
                       <span className="text-purple-400 font-semibold">
                         Strike {activeCurvePoint.strike} ({symbolLabel} {fmtMappedStrike(activeCurvePoint.mappedStrike)})
                       </span>
@@ -839,7 +839,7 @@ export function OptionsChainMatrix({
       {viewMode !== 'visual' && (
         <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
           <table className="w-full text-[11px] font-mono tabular-nums border-collapse">
-            <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-[#151b26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
+            <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-surface-3 text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)]">
               <tr>
                 <th
                   colSpan={viewMode === 'straddle' ? 7 : 3}
@@ -847,7 +847,7 @@ export function OptionsChainMatrix({
                 >
                   CALLS ({summary.callOi.toLocaleString()} OI)
                 </th>
-                <th className="py-1.5 px-3 text-center text-slate-900 dark:text-slate-100 font-semibold border-r border-[var(--dc-border)] bg-slate-200/70 dark:bg-[#1a2230]">
+                <th className="py-1.5 px-3 text-center text-slate-900 dark:text-slate-100 font-semibold border-r border-[var(--dc-border)] bg-slate-200/70 dark:bg-surface-4">
                   STRIKE ({underlying} / {symbolLabel})
                 </th>
                 <th
@@ -880,7 +880,7 @@ export function OptionsChainMatrix({
                   </>
                 )}
 
-                <th className="py-1.5 px-3 text-center font-semibold text-slate-900 dark:text-slate-100 border-r border-[var(--dc-border)] bg-slate-200/70 dark:bg-[#1a2230]">
+                <th className="py-1.5 px-3 text-center font-semibold text-slate-900 dark:text-slate-100 border-r border-[var(--dc-border)] bg-slate-200/70 dark:bg-surface-4">
                   Strike · Acc
                 </th>
 
@@ -902,7 +902,7 @@ export function OptionsChainMatrix({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-200/60 dark:divide-[#1e2636]">
+            <tbody className="divide-y divide-slate-200/60 dark:divide-line">
               {pairedRows.map((row) => {
                 const isAtm = row.strike === summary.atmStrike;
                 const callItm = underlyingSpot > 0 && row.strike < underlyingSpot;
@@ -922,7 +922,7 @@ export function OptionsChainMatrix({
                     : '';
 
                 return (
-                  <tr key={row.strike} className="hover:bg-slate-100/60 dark:hover:bg-[#171e2c] transition-colors">
+                  <tr key={row.strike} className="hover:bg-slate-100/60 dark:hover:bg-surface-3 transition-colors">
                     {viewMode === 'straddle' && (
                       <>
                         <td className={`py-1.5 px-2 text-right text-slate-600 dark:text-slate-300 ${callBg}`}>
@@ -962,7 +962,7 @@ export function OptionsChainMatrix({
                       className={`py-1.5 px-3 text-center font-semibold border-r border-[var(--dc-border)] whitespace-nowrap ${
                         isAtm
                           ? 'bg-sky-600/20 text-sky-500 dark:text-sky-300'
-                          : 'bg-slate-50 dark:bg-[#131822] text-slate-900 dark:text-slate-100'
+                          : 'bg-slate-50 dark:bg-surface-2 text-slate-900 dark:text-slate-100'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">

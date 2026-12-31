@@ -210,17 +210,17 @@ export function QuantWorkbench({
             <p className="mt-1 text-[11px] text-slate-500">Find a tool, choose its inputs, and reuse saved setups from one workspace.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <input value={presetName} onChange={(event) => setPresetName(event.target.value)} className="w-36 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-xs text-slate-200" aria-label="Calculation preset name" />
+            <input value={presetName} onChange={(event) => setPresetName(event.target.value)} className="w-36 rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 text-xs text-slate-200" aria-label="Calculation preset name" />
             <button type="button" onClick={savePreset} className="inline-flex items-center gap-1 rounded bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"><BookmarkPlus className="h-3.5 w-3.5" /> Save setup</button>
           </div>
         </div>
 
         <div className="grid gap-2 lg:grid-cols-[minmax(220px,0.8fr)_minmax(0,1.4fr)]">
-          <label className="flex items-center gap-2 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2.5">
+          <label className="flex items-center gap-2 rounded border border-[var(--dc-border)] bg-surface-1 px-2.5">
             <Search className="h-3.5 w-3.5 shrink-0 text-slate-500" />
             <input value={toolSearch} onChange={(event) => setToolSearch(event.target.value)} placeholder="Find a calculator or metric" aria-label="Find Quant tools" className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-100 outline-none placeholder:text-slate-600" />
           </label>
-          <div className="flex min-w-0 items-center gap-2 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2.5 py-1.5">
+          <div className="flex min-w-0 items-center gap-2 rounded border border-[var(--dc-border)] bg-surface-1 px-2.5 py-1.5">
             <span className="shrink-0 text-[10px] text-slate-500">Saved setups</span>
             <select value={selectedPresetId} onChange={(event) => { const preset = presets.find((item) => item.id === event.target.value); setSelectedPresetId(event.target.value); if (preset) loadPreset(preset); }} disabled={!presets.length} className="min-w-0 flex-1 bg-transparent text-xs text-slate-200 outline-none disabled:text-slate-600" aria-label="Load a saved Quant setup">
               <option value="">{presets.length ? 'Choose a setup…' : 'No saved setups yet'}</option>
@@ -246,7 +246,7 @@ export function QuantWorkbench({
           <span>{symbol} · {options.length} option contracts in current snapshot</span>
           <span>{runs.length} saved backtest{runs.length === 1 ? '' : 's'}</span>
           {run && <label className="ml-auto flex items-center gap-2">Active vault run
-            <select value={run.id} onChange={(event) => setRunId(event.target.value)} className="max-w-[260px] rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1 text-[10px] text-slate-200">
+            <select value={run.id} onChange={(event) => setRunId(event.target.value)} className="max-w-[260px] rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1 text-[10px] text-slate-200">
               {runs.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.symbol}</option>)}
             </select>
           </label>}
@@ -256,8 +256,8 @@ export function QuantWorkbench({
       {section === 'options' && (
         <section className="dc-panel p-4 space-y-4">
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <label className="flex items-center gap-2 text-slate-400">Contract<select value={selectedOption?.option_symbol || ''} onChange={(event) => setOptionSymbol(event.target.value)} className="max-w-[360px] rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-slate-100"><option value="">Select contract</option>{options.map((row) => <option key={row.option_symbol} value={row.option_symbol}>{row.option_symbol} · {row.right} {row.strike}</option>)}</select></label>
-            <label className="flex items-center gap-2 text-slate-400">Contracts<input type="number" min={1} value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))} className="w-20 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-slate-100" /></label>
+            <label className="flex items-center gap-2 text-slate-400">Contract<select value={selectedOption?.option_symbol || ''} onChange={(event) => setOptionSymbol(event.target.value)} className="max-w-[360px] rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 text-slate-100"><option value="">Select contract</option>{options.map((row) => <option key={row.option_symbol} value={row.option_symbol}>{row.option_symbol} · {row.right} {row.strike}</option>)}</select></label>
+            <label className="flex items-center gap-2 text-slate-400">Contracts<input type="number" min={1} value={quantity} onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))} className="w-20 rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 text-slate-100" /></label>
           </div>
           {!selectedOption || !optionMetrics ? <p className="py-8 text-center text-xs text-slate-500">No option chain snapshot is available for {symbol} yet.</p> : <>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
@@ -277,8 +277,8 @@ export function QuantWorkbench({
               <Metric label="Charm" value={optionMetrics.greeks.charm.toFixed(5)} />
             </div>
             <div className="grid gap-3 rounded border border-[var(--dc-border)] p-3 md:grid-cols-[1fr_1fr_1.2fr]">
-              <label className="text-[10px] text-slate-500">Underlying move (points)<input type="number" value={priceShock} onChange={(event) => setPriceShock(Number(event.target.value) || 0)} className="mt-1 w-full rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-xs text-slate-100" /></label>
-              <label className="text-[10px] text-slate-500">IV move (vol points)<input type="number" value={ivShock} onChange={(event) => setIvShock(Number(event.target.value) || 0)} className="mt-1 w-full rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-xs text-slate-100" /></label>
+              <label className="text-[10px] text-slate-500">Underlying move (points)<input type="number" value={priceShock} onChange={(event) => setPriceShock(Number(event.target.value) || 0)} className="mt-1 w-full rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 text-xs text-slate-100" /></label>
+              <label className="text-[10px] text-slate-500">IV move (vol points)<input type="number" value={ivShock} onChange={(event) => setIvShock(Number(event.target.value) || 0)} className="mt-1 w-full rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 text-xs text-slate-100" /></label>
               <div className="flex items-end justify-between gap-2 text-xs"><span className="text-slate-400">Approx. scenario P&amp;L × {quantity} contract{quantity === 1 ? '' : 's'}</span><strong className={optionMetrics.scenario >= 0 ? 'font-mono text-emerald-400' : 'font-mono text-rose-400'}>{money(optionMetrics.scenario)}</strong></div>
             </div>
             <div className="text-[10px] text-slate-500">Put–call parity residual at matching strike/expiry: {optionMetrics.parityResidual === null ? 'no matching pair in current chain' : money(optionMetrics.parityResidual)}. Model outputs depend on European exercise, constant volatility/rates, and chain quality.</div>
@@ -310,7 +310,7 @@ export function QuantWorkbench({
       {section === 'statistics' && (
         <section className="dc-panel p-4 space-y-4">
           <div><h3 className="text-xs font-semibold text-slate-200">Series statistics</h3><p className="mt-1 text-[10px] text-slate-500">Enter paired numeric series separated by commas. Regression estimates Y = intercept + slope × X.</p></div>
-          <div className="grid gap-3 md:grid-cols-2"><label className="text-[10px] text-slate-500">Series X<textarea value={seriesX} onChange={(event) => setSeriesX(event.target.value)} className="mt-1 min-h-24 w-full rounded border border-[var(--dc-border)] bg-[#0d1118] p-2 font-mono text-xs text-slate-200" /></label><label className="text-[10px] text-slate-500">Series Y<textarea value={seriesY} onChange={(event) => setSeriesY(event.target.value)} className="mt-1 min-h-24 w-full rounded border border-[var(--dc-border)] bg-[#0d1118] p-2 font-mono text-xs text-slate-200" /></label></div>
+          <div className="grid gap-3 md:grid-cols-2"><label className="text-[10px] text-slate-500">Series X<textarea value={seriesX} onChange={(event) => setSeriesX(event.target.value)} className="mt-1 min-h-24 w-full rounded border border-[var(--dc-border)] bg-surface-1 p-2 font-mono text-xs text-slate-200" /></label><label className="text-[10px] text-slate-500">Series Y<textarea value={seriesY} onChange={(event) => setSeriesY(event.target.value)} className="mt-1 min-h-24 w-full rounded border border-[var(--dc-border)] bg-surface-1 p-2 font-mono text-xs text-slate-200" /></label></div>
           {stats.count < 2 && <p className="rounded border border-amber-500/30 bg-amber-500/5 p-2 text-[10px] text-amber-200">Enter at least two valid values in both series to calculate paired statistics.</p>}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"><Metric label="Paired observations" value={`${stats.count}`} /><Metric label="Mean X" value={stats.count ? stats.mean.toFixed(4) : '—'} /><Metric label="Std dev X" value={stats.count > 1 ? stats.deviation.toFixed(4) : '—'} /><Metric label="Last X z-score" value={stats.count > 1 ? stats.zScore.toFixed(3) : '—'} /><Metric label="Annualized realized vol" value={stats.count > 1 ? `${stats.annualizedVol.toFixed(2)}%` : '—'} /><Metric label="Rolling 20-return vol" value={stats.count > 1 ? `${stats.rollingVol.toFixed(2)}%` : '—'} /></div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3"><Metric label="Series return" value={stats.count > 1 ? `${stats.cumulativeReturn.toFixed(2)}%` : '—'} /><Metric label="Correlation" value={stats.count > 1 ? stats.corr.toFixed(4) : '—'} /><Metric label="Observations" value={`${stats.count}`} /></div>

@@ -148,11 +148,11 @@ export function VixCorrelationChart({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const isDark = document.documentElement.classList.contains('dark');
-    const bg = isDark ? '#0b0e14' : '#ffffff';
-    const gridColor = isDark ? 'rgba(30, 38, 54, 0.7)' : 'rgba(203, 213, 225, 0.7)';
-    const textMuted = isDark ? '#8b98b1' : '#64748b';
-    const priceStroke = '#38bdf8';
-    const vixStroke = '#f59e0b';
+    const bg = isDark ? '#06080D' : '#ffffff';
+    const gridColor = isDark ? 'rgba(35,42,58, 0.7)' : 'rgba(203,213,225, 0.7)';
+    const textMuted = isDark ? '#8b98b1' : '#66718C';
+    const priceStroke = '#8FA8FF';
+    const vixStroke = '#FFB84D';
 
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
@@ -166,7 +166,7 @@ export function VixCorrelationChart({
 
     if (points.length < 2) {
       ctx.fillStyle = textMuted;
-      ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+      ctx.font = "12px 'JetBrains Mono', ui-monospace, monospace";
       ctx.fillText(loading ? `Loading ${symbol} vs VIX series...` : err || 'No overlapping series data', 24, 48);
       return;
     }
@@ -195,7 +195,7 @@ export function VixCorrelationChart({
     // Horizontal gridlines & dual axes
     ctx.strokeStyle = gridColor;
     ctx.lineWidth = 1;
-    ctx.font = '10px ui-monospace, SFMono-Regular, monospace';
+    ctx.font = "10px 'JetBrains Mono', ui-monospace, monospace";
     const ticks = 4;
     for (let i = 0; i <= ticks; i++) {
       const frac = i / ticks;
@@ -230,8 +230,8 @@ export function VixCorrelationChart({
 
     // Asset Price area fill
     const grad = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
-    grad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
-    grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+    grad.addColorStop(0, 'rgba(143,168,255, 0.22)');
+    grad.addColorStop(1, 'rgba(143,168,255, 0.0)');
     ctx.beginPath();
     ctx.moveTo(xFor(0), padTop + plotH);
     for (let i = 0; i < points.length; i++) {
@@ -275,7 +275,7 @@ export function VixCorrelationChart({
     if (hoverIdx !== null) {
       ctx.save();
       ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.5)' : 'rgba(71, 85, 105, 0.5)';
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184, 0.5)' : 'rgba(71,85,105, 0.5)';
       ctx.beginPath();
       ctx.moveTo(ax, padTop);
       ctx.lineTo(ax, padTop + plotH);
@@ -361,7 +361,7 @@ export function VixCorrelationChart({
               onClick={() => setRange(r.id)}
               className={`px-2.5 py-1 text-xs font-mono rounded transition-colors whitespace-nowrap shrink-0 ${
                 range === r.id
-                  ? 'bg-sky-600 text-white font-semibold'
+                  ? 'control-lit font-semibold'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >

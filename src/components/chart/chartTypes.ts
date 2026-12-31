@@ -338,23 +338,23 @@ export interface ColorwaySpec {
 export const CANDLE_COLORWAYS: ColorwaySpec[] = [
   {
     id: 'purple_white',
-    label: 'White & Lavender',
-    bullFill: '#F7F7FA',
-    bearFill: '#B69CFF',
-    bullBorderDark: '#F7F7FA',
-    bearBorderDark: '#B69CFF',
-    bullBorderLight: '#F7F7FA',
-    bearBorderLight: '#B69CFF',
-    bullHeatDark: ['rgba(247,247,250,0.10)', 'rgba(247,247,250,0.20)', 'rgba(247,247,250,0.34)'],
-    bearHeatDark: ['rgba(182,156,255,0.14)', 'rgba(182,156,255,0.28)', 'rgba(182,156,255,0.46)'],
-    bullHeatLight: ['rgba(247,247,250,0.10)', 'rgba(247,247,250,0.20)', 'rgba(247,247,250,0.34)'],
-    bearHeatLight: ['rgba(182,156,255,0.14)', 'rgba(182,156,255,0.28)', 'rgba(182,156,255,0.46)'],
+    label: 'Plasma',
+    bullFill: '#2FE6B8',
+    bearFill: '#FF5478',
+    bullBorderDark: '#2FE6B8',
+    bearBorderDark: '#FF5478',
+    bullBorderLight: '#2FE6B8',
+    bearBorderLight: '#FF5478',
+    bullHeatDark: ['rgba(47,230,184,0.10)', 'rgba(47,230,184,0.20)', 'rgba(47,230,184,0.34)'],
+    bearHeatDark: ['rgba(255,84,120,0.14)', 'rgba(255,84,120,0.28)', 'rgba(255,84,120,0.46)'],
+    bullHeatLight: ['rgba(47,230,184,0.10)', 'rgba(47,230,184,0.20)', 'rgba(47,230,184,0.34)'],
+    bearHeatLight: ['rgba(255,84,120,0.14)', 'rgba(255,84,120,0.28)', 'rgba(255,84,120,0.46)'],
   },
 ];
 
 export const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 export const FIB_EXTENSION_LEVELS = [1.272, 1.618, 2.0, 2.618];
 export const TPO_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-export const DRAWING_COLORS = ['#B69CFF', '#F7F7FA', '#D9B45B'];
+export const DRAWING_COLORS = ['#B69CFF', '#F2F5FF', '#FFC861', '#8FA8FF', '#2FE6B8', '#FF5478'];
 
 export type { ChartOverlaySeries, ChartTimezone };

@@ -137,7 +137,7 @@ export function NewsScanner({ defaultSymbol }: { defaultSymbol: string }) {
           className="flex flex-wrap gap-2"
           onSubmit={(event) => { event.preventDefault(); void load(); }}
         >
-          <label className="flex min-w-[220px] flex-1 items-center gap-2 rounded border border-[var(--dc-border)] bg-white px-2.5 dark:bg-[#0d1118]">
+          <label className="flex min-w-[220px] flex-1 items-center gap-2 rounded border border-[var(--dc-border)] bg-white px-2.5 dark:bg-surface-1">
             <Search className="h-3.5 w-3.5 text-slate-500" />
             <input
               value={query}

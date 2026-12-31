@@ -1557,7 +1557,7 @@ export function PapertradeWorkspace({
         id: `entry-${p.id}`,
         price: p.entryPrice,
         label: `${p.side} ×${p.qty}`,
-        color: '#38bdf8',
+        color: '#8FA8FF',
         draggable: false,
         kind: 'ENTRY',
         positionId: p.id,
@@ -1577,7 +1577,7 @@ export function PapertradeWorkspace({
           price: tp.price,
           label: `${tp.label || `TP${idx + 1}`} (${tp.closePct}%)`,
           subtitle: fmtMoneyCompact(tpDollars),
-          color: idx === 0 && activeTps.length > 1 ? '#22d3ee' : '#10b981',
+          color: idx === 0 && activeTps.length > 1 ? '#8FA8FF' : '#2FE6B8',
           dashed: true,
           draggable: true,
           kind: 'TP',
@@ -1592,7 +1592,7 @@ export function PapertradeWorkspace({
           price: p.slPrice,
           label: 'SL',
           subtitle: fmtMoneyCompact(slDollars),
-          color: '#ef4444',
+          color: '#FF5478',
           dashed: true,
           draggable: true,
           kind: 'SL',
@@ -1605,7 +1605,7 @@ export function PapertradeWorkspace({
         id: `lim-${o.id}`,
         price: o.limitPrice,
         label: `LMT ${o.side} ×${o.qty}`,
-        color: '#f59e0b',
+        color: '#FFB84D',
         dashed: true,
         draggable: true,
         kind: 'LIMIT',
@@ -1731,7 +1731,7 @@ export function PapertradeWorkspace({
                   value={draft.name}
                   onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
                   placeholder="e.g. NQ London Open Scalps"
-                  className="w-full px-3 py-2 rounded border border-[var(--dc-border)] bg-[#0b0e14] text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  className="w-full px-3 py-2 rounded border border-[var(--dc-border)] bg-surface-0 text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
                 />
               </div>
 
@@ -1740,7 +1740,7 @@ export function PapertradeWorkspace({
                 <select
                   value={draft.defaultSymbol}
                   onChange={(e) => setDraft((d) => ({ ...d, defaultSymbol: e.target.value }))}
-                  className="w-full px-3 py-2 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  className="w-full px-3 py-2 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
                 >
                   {MARKET_CATALOG.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -1766,7 +1766,7 @@ export function PapertradeWorkspace({
                       onClick={() => setDraft((d) => ({ ...d, accountMode: mode.id }))}
                       className={`py-1.5 rounded text-xs font-medium transition-colors ${
                         draft.accountMode === mode.id
-                          ? 'bg-sky-600 text-white'
+                          ? 'control-lit'
                           : 'text-slate-400 hover:text-slate-200'
                       }`}
                     >
@@ -1794,7 +1794,7 @@ export function PapertradeWorkspace({
                               onClick={() => setDraft((d) => ({ ...d, drawdownMode: dm.id }))}
                               className={`px-2 py-1 rounded text-[10px] font-medium transition-colors whitespace-nowrap ${
                                 isSelected
-                                  ? 'bg-sky-600 text-white'
+                                  ? 'control-lit'
                                   : 'text-slate-400 hover:text-slate-200'
                               }`}
                             >
@@ -1841,7 +1841,7 @@ export function PapertradeWorkspace({
                   step={1000}
                   value={draft.startingBalance}
                   onChange={(e) => setDraft((d) => ({ ...d, startingBalance: Number(e.target.value) }))}
-                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100"
+                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100"
                 />
               </div>
             </div>
@@ -1858,7 +1858,7 @@ export function PapertradeWorkspace({
                   step={500}
                   value={draft.profitTargetDollars}
                   onChange={(e) => setDraft((d) => ({ ...d, profitTargetDollars: Number(e.target.value) }))}
-                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100"
+                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100"
                 />
               </div>
               <div className="space-y-1">
@@ -1871,7 +1871,7 @@ export function PapertradeWorkspace({
                   step={250}
                   value={draft.maxDrawdownDollars}
                   onChange={(e) => setDraft((d) => ({ ...d, maxDrawdownDollars: Number(e.target.value) }))}
-                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100"
+                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100"
                 />
               </div>
               <div className="space-y-1">
@@ -1882,7 +1882,7 @@ export function PapertradeWorkspace({
                   step={0.25}
                   value={draft.commissionPerUnit}
                   onChange={(e) => setDraft((d) => ({ ...d, commissionPerUnit: Number(e.target.value) }))}
-                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100"
+                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100"
                 />
               </div>
             </div>
@@ -1907,7 +1907,7 @@ export function PapertradeWorkspace({
                   disabled={!draft.dailyKillSwitchEnabled}
                   value={draft.dailyMaxLossDollars}
                   onChange={(e) => setDraft((d) => ({ ...d, dailyMaxLossDollars: Number(e.target.value) }))}
-                  className="w-28 px-2.5 py-1 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100 disabled:opacity-40"
+                  className="w-28 px-2.5 py-1 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100 disabled:opacity-40"
                 />
               </div>
             </div>
@@ -1922,7 +1922,7 @@ export function PapertradeWorkspace({
                   step={1}
                   value={draft.defaultQty}
                   onChange={(e) => setDraft((d) => ({ ...d, defaultQty: Number(e.target.value) }))}
-                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100"
+                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100"
                 />
               </div>
               <div className="space-y-1">
@@ -1933,7 +1933,7 @@ export function PapertradeWorkspace({
                   step={0.5}
                   value={draft.defaultSlPts}
                   onChange={(e) => setDraft((d) => ({ ...d, defaultSlPts: Number(e.target.value) }))}
-                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100"
+                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100"
                 />
               </div>
               <div className="space-y-1">
@@ -1944,7 +1944,7 @@ export function PapertradeWorkspace({
                   step={0.5}
                   value={draft.defaultTpPts}
                   onChange={(e) => setDraft((d) => ({ ...d, defaultTpPts: Number(e.target.value) }))}
-                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100"
+                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100"
                 />
               </div>
               <div className="space-y-1">
@@ -1952,7 +1952,7 @@ export function PapertradeWorkspace({
                 <select
                   value={draft.defaultTimeframe}
                   onChange={(e) => setDraft((d) => ({ ...d, defaultTimeframe: e.target.value as OrderflowTimeframe }))}
-                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] font-mono text-slate-100"
+                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-0 font-mono text-slate-100"
                 >
                   {(['1m', '5m', '15m', '30m', '1h', '4h', '1d', '1w', '1M'] as OrderflowTimeframe[]).map((tf) => (
                     <option key={tf} value={tf}>
@@ -1971,12 +1971,12 @@ export function PapertradeWorkspace({
                 value={draft.notes}
                 onChange={(e) => setDraft((d) => ({ ...d, notes: e.target.value }))}
                 placeholder="Max 2 trades per morning, only fade CW/PW with 75%+ absorption..."
-                className="w-full px-3 py-2 rounded border border-[var(--dc-border)] bg-[#0b0e14] text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                className="w-full px-3 py-2 rounded border border-[var(--dc-border)] bg-surface-0 text-slate-100 focus:outline-none focus:ring-1 focus:ring-sky-500"
               />
             </div>
           </div>
 
-          <div className="px-5 py-3.5 border-t border-[var(--dc-border)] bg-[#0b0e14]/70 flex items-center justify-end gap-2.5">
+          <div className="px-5 py-3.5 border-t border-[var(--dc-border)] bg-surface-0/70 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
@@ -2033,7 +2033,7 @@ export function PapertradeWorkspace({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--dc-border)] border border-[var(--dc-border)] rounded-lg overflow-hidden bg-[#0b0e14]/50">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--dc-border)] border border-[var(--dc-border)] rounded-lg overflow-hidden bg-surface-0/50">
             <div className="px-4 py-3">
               <div className="text-[11px] text-slate-500">Saved Sessions</div>
               <div className="text-base font-semibold mt-0.5 font-mono tabular-nums text-slate-100">
@@ -2093,7 +2093,7 @@ export function PapertradeWorkspace({
               const sessClosedCount = (sess.archivedClosedCount || 0) + sess.closedTrades.length;
               const sessWins = (sess.archivedWinCount || 0) + sess.closedTrades.filter((t) => t.pnlDollars > 0).length;
               const sessWr = sessClosedCount > 0 ? (sessWins / sessClosedCount) * 100 : 0;
-              const cwSpec = { label: 'Void / Lavender', bullFill: '#F7F7FA', bearFill: '#B69CFF' };
+              const cwSpec = { label: 'Plasma', bullFill: '#2FE6B8', bearFill: '#FF5478' };
               const evalProgress =
                 sess.accountMode === 'prop_eval' && sess.profitTargetDollars > 0
                   ? Math.max(0, Math.min(100, (netPnl / sess.profitTargetDollars) * 100))
@@ -2198,7 +2198,7 @@ export function PapertradeWorkspace({
                   </div>
 
                   {/* Card Footer Actions */}
-                  <div className="px-4 py-2.5 border-t border-[var(--dc-border)] bg-[#0b0e14]/70 flex items-center justify-between gap-2">
+                  <div className="px-4 py-2.5 border-t border-[var(--dc-border)] bg-surface-0/70 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
@@ -2707,7 +2707,7 @@ export function PapertradeWorkspace({
                     }
                   }}
                   className={`py-1.5 rounded font-medium transition-colors ${
-                    orderType === t ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                    orderType === t ? 'control-lit' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   {t === 'MARKET' ? 'Market' : 'Limit Order'}
@@ -2726,7 +2726,7 @@ export function PapertradeWorkspace({
                       type="button"
                       onClick={() => setQty(q)}
                       className={`px-2 py-0.5 rounded text-[11px] ${
-                        qty === q ? 'bg-sky-600 text-white' : 'dc-subpanel text-slate-400 hover:text-slate-200'
+                        qty === q ? 'control-lit' : 'dc-subpanel text-slate-400 hover:text-slate-200'
                       }`}
                     >
                       {q}
@@ -2741,7 +2741,7 @@ export function PapertradeWorkspace({
                 value={qty}
                 onChange={(e) => setQty(Number(e.target.value))}
                 aria-label="Order quantity"
-                className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-xs font-mono text-slate-100"
+                className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-1 text-xs font-mono text-slate-100"
               />
             </div>
 
@@ -2754,7 +2754,7 @@ export function PapertradeWorkspace({
                   value={limitPriceStr}
                   onChange={(e) => setLimitPriceStr(e.target.value)}
                   placeholder={spotPrice > 0 ? spotPrice.toFixed(2) : 'Price'}
-                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-xs font-mono text-slate-100"
+                  className="w-full px-3 py-1.5 rounded border border-[var(--dc-border)] bg-surface-1 text-xs font-mono text-slate-100"
                 />
               </div>
             )}
@@ -2772,7 +2772,7 @@ export function PapertradeWorkspace({
                   step="0.5"
                   value={slPtsStr}
                   onChange={(e) => setSlPtsStr(e.target.value)}
-                  className="w-full px-2 py-1.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-xs font-mono text-slate-100"
+                  className="w-full px-2 py-1.5 rounded border border-[var(--dc-border)] bg-surface-1 text-xs font-mono text-slate-100"
                 />
               </div>
               <div className="space-y-1">
@@ -2786,7 +2786,7 @@ export function PapertradeWorkspace({
                   step="0.5"
                   value={tpPtsStr}
                   onChange={(e) => setTpPtsStr(e.target.value)}
-                  className="w-full px-2 py-1.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-xs font-mono text-slate-100"
+                  className="w-full px-2 py-1.5 rounded border border-[var(--dc-border)] bg-surface-1 text-xs font-mono text-slate-100"
                 />
               </div>
               <div className="space-y-1">
@@ -2798,7 +2798,7 @@ export function PapertradeWorkspace({
                   value={tp2PtsStr}
                   onChange={(e) => setTp2PtsStr(e.target.value)}
                   placeholder="Off"
-                  className="w-full px-2 py-1.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-xs font-mono text-slate-100"
+                  className="w-full px-2 py-1.5 rounded border border-[var(--dc-border)] bg-surface-1 text-xs font-mono text-slate-100"
                 />
               </div>
             </div>
@@ -2903,7 +2903,7 @@ export function PapertradeWorkspace({
                             const v = Number(e.target.value);
                             updatePositionBracket(pos.id, 'slPrice', e.target.value === '' || !Number.isFinite(v) ? null : v);
                           }}
-                          className="w-full px-2 py-1 rounded border border-rose-500/30 bg-[#0b0e14] text-rose-300"
+                          className="w-full px-2 py-1 rounded border border-rose-500/30 bg-surface-0 text-rose-300"
                         />
                       </div>
 
@@ -2933,7 +2933,7 @@ export function PapertradeWorkspace({
                                 const v = Number(e.target.value);
                                 if (Number.isFinite(v) && v > 0) updatePositionTpLevel(pos.id, tp.id, { price: v });
                               }}
-                              className="w-full px-1.5 py-0.5 rounded border border-emerald-500/30 bg-[#0b0e14] text-emerald-300 disabled:opacity-40"
+                              className="w-full px-1.5 py-0.5 rounded border border-emerald-500/30 bg-surface-0 text-emerald-300 disabled:opacity-40"
                             />
                             <input
                               type="number"
@@ -2947,7 +2947,7 @@ export function PapertradeWorkspace({
                                 updatePositionTpLevel(pos.id, tp.id, { closePct: v });
                               }}
                               title="% of position to close at this TP"
-                              className="w-full px-1 py-0.5 rounded border border-[var(--dc-border)] bg-[#0b0e14] text-slate-300 text-center disabled:opacity-40"
+                              className="w-full px-1 py-0.5 rounded border border-[var(--dc-border)] bg-surface-0 text-slate-300 text-center disabled:opacity-40"
                             />
                             <button
                               type="button"
@@ -3015,7 +3015,7 @@ export function PapertradeWorkspace({
               type="button"
               onClick={() => setBottomTab('open')}
               className={`px-3 py-1 rounded font-medium transition-colors ${
-                bottomTab === 'open' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                bottomTab === 'open' ? 'control-lit' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               Open &amp; Pending ({activeSession.positions.length + activeSession.pendingOrders.length})
@@ -3024,7 +3024,7 @@ export function PapertradeWorkspace({
               type="button"
               onClick={() => setBottomTab('ledger')}
               className={`px-3 py-1 rounded font-medium transition-colors ${
-                bottomTab === 'ledger' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-slate-200'
+                bottomTab === 'ledger' ? 'control-lit' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               Executed Trade Log ({activeSession.closedTrades.length})
@@ -3035,7 +3035,7 @@ export function PapertradeWorkspace({
         {bottomTab === 'open' ? (
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-[#111622] text-slate-400 border-b border-[var(--dc-border)]">
+              <thead className="bg-surface-2 text-slate-400 border-b border-[var(--dc-border)]">
                 <tr>
                   <th className="py-2 px-4 font-medium">Type</th>
                   <th className="py-2 px-4 font-medium">Market</th>
@@ -3125,7 +3125,7 @@ export function PapertradeWorkspace({
               const avgPnl = trades.length ? realizedPnl / trades.length : 0;
               const totComm = trades.reduce((s, t) => s + (t.commission || 0), 0);
               return (
-                <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--dc-border)] border-b border-[var(--dc-border)] bg-[#0b0e14]/50 text-xs font-mono tabular-nums">
+                <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--dc-border)] border-b border-[var(--dc-border)] bg-surface-0/50 text-xs font-mono tabular-nums">
                   <div className="px-4 py-2">
                     <span className="text-[10px] text-slate-400 font-sans block">Session Profit Factor</span>
                     <span className="font-semibold text-sky-400">{pf}</span>
@@ -3152,7 +3152,7 @@ export function PapertradeWorkspace({
             })()}
             <div className="overflow-x-auto max-h-72 overflow-y-auto">
               <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-[#111622] text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
+                <thead className="bg-surface-2 text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
                   <tr>
                     <th className="py-2 px-4 font-medium">Exit Time ({getTimezoneSuffix(timezone)})</th>
                     <th className="py-2 px-4 font-medium">Market</th>
@@ -3196,7 +3196,7 @@ export function PapertradeWorkspace({
                           <select
                             value={tr.setupTag || 'Untagged'}
                             onChange={(e) => updateClosedTradeJournal(tr.id, { setupTag: e.target.value })}
-                            className="px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-[11px] text-sky-300"
+                            className="px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-surface-1 text-[11px] text-sky-300"
                           >
                             {PAPER_SETUP_TAGS.map((tg) => (
                               <option key={tg} value={tg}>
@@ -3211,7 +3211,7 @@ export function PapertradeWorkspace({
                             value={tr.note || ''}
                             placeholder="Note..."
                             onChange={(e) => updateClosedTradeJournal(tr.id, { note: e.target.value })}
-                            className="w-28 px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-[#0d1118] text-[11px] text-slate-200 focus:outline-none focus:border-sky-500"
+                            className="w-28 px-1.5 py-0.5 rounded border border-[var(--dc-border)] bg-surface-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500"
                           />
                         </td>
                       </tr>

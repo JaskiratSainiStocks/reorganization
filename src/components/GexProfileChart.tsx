@@ -4,15 +4,10 @@ import {
   getButterflyCloudMeta,
   readSavedButterflyPair,
   writeLocalButterflyPair,
-  isButterflyCloudId,
-  DEFAULT_MARKET_FEED_BUTTERFLY_CLOUDS,
-  readLocalMarketFeedButterflyClouds,
-  writeLocalMarketFeedButterflyClouds,
-  sanitizeButterflyCloudList,
   type ButterflyCloudId,
   type ButterflyCloudPair,
 } from '../lib/butterflyCloudPrefs';
-import { ButterflyCloudInlineSetup, ButterflyCloudListManagerInline, ButterflyCloudSelectorInline } from './ButterflyCloudPicker';
+import { ButterflyCloudInlineSetup, ButterflyCloudSelectorInline } from './ButterflyCloudPicker';
 
 type ProfileHorizon = 'all' | '2' | '7' | '30' | '90';
 
@@ -40,12 +35,11 @@ interface GexProfileChartProps {
   staticData?: FeedProfileData;
   cloudPrefs?: Record<string, unknown>;
   onCloudPrefsChange?: (prefs: Record<string, unknown>) => void;
-  maxClouds?: number;
 }
 
-const PUT_COLOR = '#a855f7'; // Purple (Put Gamma / - Delta)
-const CALL_COLOR = '#fcd34d'; // Warm gold/cream (Call Gamma / + Delta)
-const NET_COLOR = '#e11d48'; // Crimson/pink (Net Gamma / Net Delta)
+const PUT_COLOR = '#B69CFF'; // Purple (Put Gamma / - Delta)
+const CALL_COLOR = '#FFDC8F'; // Warm gold/cream (Call Gamma / + Delta)
+const NET_COLOR = '#E93A61'; // Crimson/pink (Net Gamma / Net Delta)
 
 function formatStrikePrice(px: number): string {
   if (Math.abs(px) >= 1000) return px.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 });
@@ -127,9 +121,9 @@ function ExposureButterflyPanel({
   };
 
   return (
-    <div className="relative rounded-lg border border-[#1f2937] bg-[#131823] text-slate-100 overflow-hidden">
+    <div className="relative rounded-lg border border-line bg-surface-2 text-slate-100 overflow-hidden">
       {/* Minimal clean header (no numbers or clutter on bars) */}
-      <div className="px-2.5 pt-2 pb-1 flex flex-wrap items-center justify-between gap-1.5 border-b border-[#1c2534]">
+      <div className="px-2.5 pt-2 pb-1 flex flex-wrap items-center justify-between gap-1.5 border-b border-line">
         <span className="text-[11px] font-semibold tracking-tight text-slate-100 truncate">
           {meta.label} — {symbolLabel}
         </span>
@@ -234,7 +228,7 @@ function ExposureButterflyPanel({
       {/* Hover-only floating tooltip (all numbers/letters appear strictly on hover!) */}
       {hovered && (
         <div
-          className="fixed z-[130] pointer-events-none rounded-lg border border-slate-600/80 bg-[#0b0f17]/95 backdrop-blur-sm px-3 py-2 text-[10.5px] font-mono tabular-nums shadow-2xl min-w-[205px]"
+          className="fixed z-[130] pointer-events-none rounded-lg border border-slate-600/80 bg-surface-0/95 backdrop-blur-sm px-3 py-2 text-[10.5px] font-mono tabular-nums shadow-2xl min-w-[205px]"
           style={{
             left: Math.min(typeof window !== 'undefined' ? window.innerWidth - 230 : hovered.x + 14, hovered.x + 14),
             top: Math.max(12, Math.min(typeof window !== 'undefined' ? window.innerHeight - 140 : hovered.y - 24, hovered.y - 24)),
@@ -254,18 +248,18 @@ function ExposureButterflyPanel({
             {hovered.item.isSpot && <div className="text-[9.5px] text-sky-400 font-semibold">Nearest to Spot</div>}
             {hovered.item.putVal !== null && (
               <div className="flex justify-between gap-3">
-                <span style={{ color: '#c084fc' }}>{putLabel}</span>
+                <span style={{ color: '#C9B6FF' }}>{putLabel}</span>
                 <span className="text-slate-100">{cloudId === 'iv_walls' ? `${Math.abs(hovered.item.putVal).toFixed(1)}%` : formatSignedCompact(hovered.item.putVal)}</span>
               </div>
             )}
             {hovered.item.callVal !== null && (
               <div className="flex justify-between gap-3">
-                <span style={{ color: '#fcd34d' }}>{callLabel}</span>
+                <span style={{ color: '#FFDC8F' }}>{callLabel}</span>
                 <span className="text-slate-100">{cloudId === 'iv_walls' ? `${hovered.item.callVal.toFixed(1)}%` : formatSignedCompact(hovered.item.callVal)}</span>
               </div>
             )}
             <div className="flex justify-between gap-3">
-              <span style={{ color: '#fb7185' }}>{netLabel}</span>
+              <span style={{ color: '#FF7D98' }}>{netLabel}</span>
               <span className="text-slate-100 font-semibold">{cloudId === 'iv_walls' ? `${hovered.item.netVal > 0 ? '+' : ''}${hovered.item.netVal.toFixed(1)} pp` : formatSignedCompact(hovered.item.netVal)}</span>
             </div>
             <div className="flex justify-between gap-3 pt-1 mt-1 border-t border-slate-800 text-slate-400">
@@ -621,7 +615,6 @@ export function GexProfileChart({
   staticData,
   cloudPrefs,
   onCloudPrefsChange,
-  maxClouds = 3,
 }: GexProfileChartProps) {
   const [maxRows, setMaxRows] = useState<30 | 45 | 60>(45);
   const [dteHorizon, setDteHorizon] = useState<ProfileHorizon>('all');
@@ -630,41 +623,11 @@ export function GexProfileChart({
     () => (cloudPrefs?.butterflyClouds ? readSavedButterflyPair(cloudPrefs) : localPair),
     [cloudPrefs, localPair],
   );
-  const [localMarketFeedClouds, setLocalMarketFeedClouds] = useState<ButterflyCloudId[]>(() => {
-    const saved = sanitizeButterflyCloudList(cloudPrefs?.marketFeedButterflyClouds, 10);
-    return saved ?? readLocalMarketFeedButterflyClouds() ?? DEFAULT_MARKET_FEED_BUTTERFLY_CLOUDS;
-  });
-  const activeCloudIds = maxClouds > 3
-    ? sanitizeButterflyCloudList(cloudPrefs?.marketFeedButterflyClouds, maxClouds) ?? localMarketFeedClouds.slice(0, maxClouds)
-    : (activePair || []).filter((id): id is ButterflyCloudId => id !== 'none');
-
 
   const handlePairChange = (next: ButterflyCloudPair) => {
     setLocalPair(next);
     writeLocalButterflyPair(next);
     onCloudPrefsChange?.({ butterflyClouds: next });
-  };
-
-  const handleCloudListChange = (next: ButterflyCloudId[]) => {
-    const limited = next.filter(isButterflyCloudId).slice(0, Math.max(1, Math.min(10, maxClouds)));
-    setLocalMarketFeedClouds(limited);
-    writeLocalMarketFeedButterflyClouds(limited);
-    onCloudPrefsChange?.({ marketFeedButterflyClouds: limited });
-  };
-
-  const handleShowIvWalls = () => {
-    if (maxClouds > 3) {
-      if (activeCloudIds.includes('iv_walls')) return;
-      const next = activeCloudIds.length < maxClouds
-        ? [...activeCloudIds, 'iv_walls']
-        : [...activeCloudIds.slice(0, maxClouds - 1), 'iv_walls'];
-      handleCloudListChange(next);
-      return;
-    }
-    const pair: ButterflyCloudPair = activePair ?? ['15m_gex', '15m_dex', 'iv_walls'];
-    const first = pair[0] === 'iv_walls' ? '15m_gex' : pair[0];
-    const second = pair[1] === 'iv_walls' ? '15m_dex' : pair[1];
-    handlePairChange([first, second, 'iv_walls']);
   };
 
   const fallbackFeed = useMemo<FeedProfileData>(
@@ -693,43 +656,56 @@ export function GexProfileChart({
     return buildButterflyItems(feed, meta.metric as 'gex' | 'dex', maxRows, nqSpot, chain, underlyingSpot);
   };
 
-  const activePanels = activeCloudIds.map((slot) => ({
-    slot,
-    meta: getButterflyCloudMeta(slot),
-    items: buildSlotItems(slot),
-  }));
+  const panel0Items = useMemo(() => {
+    const id = activePair?.[0];
+    if (!id || id === 'none') return [];
+    return buildSlotItems(id);
+  }, [activePair, resolvedStatic, resolvedDelayed, maxRows, nqSpot, chain, underlyingSpot]);
+
+  const panel1Items = useMemo(() => {
+    const id = activePair?.[1];
+    if (!id || id === 'none') return [];
+    return buildSlotItems(id);
+  }, [activePair, resolvedStatic, resolvedDelayed, maxRows, nqSpot, chain, underlyingSpot]);
+
+  const panel2Items = useMemo(() => {
+    const id = activePair?.[2];
+    if (!id || id === 'none') return [];
+    return buildSlotItems(id);
+  }, [activePair, resolvedStatic, resolvedDelayed, maxRows, nqSpot, chain, underlyingSpot]);
+
+  const slot0 = activePair && activePair[0] !== 'none' ? activePair[0] : null;
+  const slot1 = activePair && activePair[1] !== 'none' ? activePair[1] : null;
+  const slot2 = activePair && activePair[2] !== 'none' ? activePair[2] : null;
+  const activePanels = [
+    slot0 ? { slot: slot0, meta: getButterflyCloudMeta(slot0), items: panel0Items } : null,
+    slot1 ? { slot: slot1, meta: getButterflyCloudMeta(slot1), items: panel1Items } : null,
+    slot2 ? { slot: slot2, meta: getButterflyCloudMeta(slot2), items: panel2Items } : null,
+  ].filter((x): x is NonNullable<typeof x> => Boolean(x));
   const hasSurface = (delayedData?.surface?.length || staticData?.surface?.length || surface.length) > 0;
 
   return (
     <div className="dc-panel overflow-hidden">
       {/* Top Toolbar: always displays all 3 user-selected butterfly clouds */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--dc-border)] bg-slate-50/70 dark:bg-[#10141c]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--dc-border)] bg-slate-50/70 dark:bg-surface-2">
         <div className="flex flex-wrap items-center gap-2.5">
           <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
             {title} — {symbolLabel}
           </h3>
-          {maxClouds > 3 ? (
-            <button
-              type="button"
-              onClick={handleShowIvWalls}
-              className="rounded border border-violet-500/60 bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/20"
-              title="Add IV Walls to the Market Feed cloud list"
-            >
-              Add IV Walls
-            </button>
-          ) : (
-            <>
-              <ButterflyCloudSelectorInline compact value={activePair} onChange={handlePairChange} />
-              <button
-                type="button"
-                onClick={handleShowIvWalls}
-                className="rounded border border-violet-500/60 bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/20"
-                title="Show IV Walls in the third butterfly cloud"
-              >
-                IV Walls
-              </button>
-            </>
-          )}
+          <ButterflyCloudSelectorInline compact value={activePair} onChange={handlePairChange} />
+          <button
+            type="button"
+            onClick={() => {
+              const pair: ButterflyCloudPair = activePair ?? ['15m_gex', '15m_dex', 'iv_walls'];
+              const first = pair[0] === 'iv_walls' ? '15m_gex' : pair[0];
+              const second = pair[1] === 'iv_walls' ? '15m_dex' : pair[1];
+              handlePairChange([first, second, 'iv_walls']);
+            }}
+            className="rounded border border-violet-500/60 bg-violet-500/10 px-2 py-1 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/20"
+            title="Show IV Walls in the third butterfly cloud"
+          >
+            IV Walls
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
@@ -750,7 +726,7 @@ export function GexProfileChart({
                   onClick={() => setDteHorizon(opt.id)}
                   className={`px-1.5 py-0.5 rounded font-mono transition-colors ${
                     dteHorizon === opt.id
-                      ? 'bg-sky-600 text-white font-semibold'
+                      ? 'control-lit font-semibold'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
@@ -779,32 +755,25 @@ export function GexProfileChart({
         </div>
       </div>
 
-      {maxClouds > 3 && (
-        <div className="border-b border-[var(--dc-border)] bg-[#10141c] px-3 py-3">
-          <ButterflyCloudListManagerInline value={activeCloudIds} onChange={handleCloudListChange} max={maxClouds} />
-        </div>
-      )}
-
-      <div className="p-2 bg-[#0c1018]">
-        {maxClouds <= 3 && !activePair ? (
+      {/* Butterfly Clouds: all 3 selected clouds tightly grouped side-by-side */}
+      <div className="p-2 bg-surface-1">
+        {!activePair ? (
           <div className="py-6">
             <ButterflyCloudInlineSetup onConfirm={handlePairChange} />
           </div>
         ) : activePanels.length === 0 ? (
           <div className="py-10 text-center text-xs font-mono text-slate-400">
-            No butterfly cloud selected. Use Add butterfly above to choose cloud types.
+            No butterfly cloud selected. Pick up to 3 clouds above to display them here.
           </div>
         ) : (
           <div
-            className={maxClouds > 3
-              ? 'grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5'
-              : `grid grid-cols-1 gap-1.5 ${
-                  activePanels.length >= 3
-                    ? 'lg:grid-cols-3'
-                    : activePanels.length === 2
-                      ? 'lg:grid-cols-2'
-                      : ''
-                }`}
+            className={`grid grid-cols-1 gap-1.5 ${
+              activePanels.length >= 3
+                ? 'lg:grid-cols-3'
+                : activePanels.length === 2
+                  ? 'lg:grid-cols-2'
+                  : ''
+            }`}
           >
             {activePanels.map(({ slot, meta, items }, idx) => {
               const isVp = slot === 'volume_delta' || meta.metric === 'vp_delta';

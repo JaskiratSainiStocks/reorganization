@@ -855,7 +855,7 @@ export function OrderflowView({
             title="Toggle Footprint clusters inside candles (off shows OHLC candlesticks only)"
             className={`px-3 py-1 rounded text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
               showFootprint
-                ? 'bg-sky-600 text-white hover:bg-sky-500'
+                ? 'control-lit hover:bg-sky-500'
                 : 'border border-[var(--dc-border)] dc-subpanel text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
@@ -879,7 +879,7 @@ export function OrderflowView({
                 value={splitTimeframe}
                 onChange={(e) => setSplitTimeframe(e.target.value as OrderflowTimeframe)}
                 aria-label="Split view reference timeframe"
-                className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0d1118] text-[11px] font-mono text-cyan-300"
+                className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-1 text-[11px] font-mono text-cyan-300"
               >
                 {(['5m', '15m', '30m', '1h', '4h', '1d'] as OrderflowTimeframe[]).map((tf) => (
                   <option key={tf} value={tf}>
@@ -1129,7 +1129,7 @@ export function OrderflowView({
                 onClick={() => setShow3dGex((v) => !v)}
                 className={`px-2.5 py-1.5 text-xs font-mono rounded border transition-colors whitespace-nowrap shrink-0 ${
                   show3dGex
-                    ? 'border-sky-500 bg-sky-600 text-white font-semibold'
+                    ? 'border-sky-500 control-lit font-semibold'
                     : 'border-[var(--dc-border)] dc-subpanel text-slate-600 dark:text-slate-300 hover:text-white'
                 }`}
               >
@@ -1167,7 +1167,7 @@ export function OrderflowView({
           </div>
           <div className="overflow-x-auto max-h-80 overflow-y-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-slate-100/80 dark:bg-[#151b26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
+              <thead className="bg-slate-100/80 dark:bg-surface-3 text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
                 <tr>
                   <th className="py-2 px-3 font-medium">Time ({timezone})</th>
                   <th className="py-2 px-3 font-medium">Aggressor</th>
@@ -1228,7 +1228,7 @@ export function OrderflowView({
             ) : (
               <div className="space-y-1 text-xs font-mono tabular-nums max-h-32 overflow-y-auto">
                 {imbalances.slice(0, 8).map((imb, i) => (
-                  <div key={i} className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-[#1e2636]">
+                  <div key={i} className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-line">
                     <span className={imb.type.includes('BUY') ? 'text-emerald-500' : 'text-rose-500'}>{imb.type}</span>
                     <span>@ {fmtDynamicPrice(imb.price)}</span>
                     <span className="text-slate-400">{imb.ratio}x</span>

@@ -1473,7 +1473,7 @@ export function runPineScriptAutoBacktest(params: {
 
   // Detect built-in series referenced by Pine rules so we can emit clean overlay/sub-pane plots
   const allRulesText = [...parsed.longConditions, ...parsed.shortConditions].join(' ').toLowerCase();
-  const customPalette = ['#38bdf8', '#f59e0b', '#a855f7', '#ec4899', '#22d3ee', '#fb923c'];
+  const customPalette = ['#8FA8FF', '#FFB84D', '#B69CFF', '#ec4899', '#8FA8FF', '#FFAE70'];
   const customSeriesMap = new Map<string, ChartOverlaySeries>();
   parsed.customIndicators.forEach((ci, idx) => {
     customSeriesMap.set(ci.varName, {
@@ -1487,14 +1487,14 @@ export function runPineScriptAutoBacktest(params: {
   });
 
   const builtinSpecs: Array<{ id: string; re: RegExp; label: string; color: string; pane: 'overlay' | 'sub'; style?: 'solid' | 'dashed' }> = [
-    { id: 'ema9', re: /\bema_?9\b/, label: 'EMA 9', color: '#38bdf8', pane: 'overlay' },
-    { id: 'ema21', re: /\bema_?21\b/, label: 'EMA 21', color: '#f59e0b', pane: 'overlay' },
-    { id: 'ema50', re: /\bema_?50\b/, label: 'EMA 50', color: '#c084fc', pane: 'overlay' },
-    { id: 'sma20', re: /\bsma_?20\b/, label: 'SMA 20', color: '#2dd4bf', pane: 'overlay', style: 'dashed' },
-    { id: 'sma50', re: /\bsma_?50\b/, label: 'SMA 50', color: '#fb7185', pane: 'overlay', style: 'dashed' },
-    { id: 'vwap', re: /\b(?:ta\.)?vwap\b/, label: 'VWAP', color: '#facc15', pane: 'overlay' },
-    { id: 'rsi14', re: /\brsi(?:14|_14)?\b/, label: 'RSI 14', color: '#a78bfa', pane: 'sub' },
-    { id: 'atr14', re: /\batr(?:14|_14)?\b/, label: 'ATR 14', color: '#34d399', pane: 'sub' },
+    { id: 'ema9', re: /\bema_?9\b/, label: 'EMA 9', color: '#8FA8FF', pane: 'overlay' },
+    { id: 'ema21', re: /\bema_?21\b/, label: 'EMA 21', color: '#FFB84D', pane: 'overlay' },
+    { id: 'ema50', re: /\bema_?50\b/, label: 'EMA 50', color: '#C9B6FF', pane: 'overlay' },
+    { id: 'sma20', re: /\bsma_?20\b/, label: 'SMA 20', color: '#2FE6B8', pane: 'overlay', style: 'dashed' },
+    { id: 'sma50', re: /\bsma_?50\b/, label: 'SMA 50', color: '#FF7D98', pane: 'overlay', style: 'dashed' },
+    { id: 'vwap', re: /\b(?:ta\.)?vwap\b/, label: 'VWAP', color: '#FFD166', pane: 'overlay' },
+    { id: 'rsi14', re: /\brsi(?:14|_14)?\b/, label: 'RSI 14', color: '#B69CFF', pane: 'sub' },
+    { id: 'atr14', re: /\batr(?:14|_14)?\b/, label: 'ATR 14', color: '#5CF0C8', pane: 'sub' },
   ];
   const builtinSeriesMap = new Map<string, ChartOverlaySeries>();
   for (const spec of builtinSpecs) {

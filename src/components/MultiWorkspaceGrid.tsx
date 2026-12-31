@@ -742,7 +742,7 @@ export function MultiWorkspaceGrid({
                 onClick={() => setLayout(preset)}
                 className={`px-2 py-1 rounded transition-colors whitespace-nowrap shrink-0 ${
                   layout === preset
-                    ? 'bg-sky-600 text-white'
+                    ? 'control-lit'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
@@ -812,7 +812,7 @@ export function MultiWorkspaceGrid({
               value={templateName}
               onChange={(e) => setTemplateName(e.target.value)}
               placeholder="Save layout name..."
-              className="w-28 px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-slate-800 dark:text-slate-200 text-[11px]"
+              className="w-28 px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-slate-800 dark:text-slate-200 text-[11px]"
             />
             <button
               type="button"
@@ -894,7 +894,7 @@ export function MultiWorkspaceGrid({
               }`}
             >
               {/* Per-Pane Customizable Toolbar */}
-              <div className="px-2.5 py-2 border-b border-[var(--dc-border)] bg-slate-100/70 dark:bg-[#10141c] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="px-2.5 py-2 border-b border-[var(--dc-border)] bg-slate-100/70 dark:bg-surface-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                   <span
                     className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-200 p-0.5"
@@ -908,7 +908,7 @@ export function MultiWorkspaceGrid({
                     value={pane.symbol}
                     onChange={(e) => handleUpdatePane(pane.id, { symbol: e.target.value, bucketStep: 0 })}
                     aria-label={`Screen ${idx + 1} Market`}
-                    className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-slate-900 dark:text-slate-100 font-mono font-semibold text-[11px]"
+                    className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-slate-900 dark:text-slate-100 font-mono font-semibold text-[11px]"
                   >
                     {MARKET_CATALOG.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -922,7 +922,7 @@ export function MultiWorkspaceGrid({
                     value={pane.module}
                     onChange={(e) => handleUpdatePane(pane.id, { module: e.target.value as PaneModuleId })}
                     aria-label={`Screen ${idx + 1} Module`}
-                    className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-slate-800 dark:text-slate-200 text-[11px] font-medium"
+                    className="px-2 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-slate-800 dark:text-slate-200 text-[11px] font-medium"
                   >
                     {MODULE_OPTIONS.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -939,7 +939,7 @@ export function MultiWorkspaceGrid({
                         handleUpdatePane(pane.id, { timeframe: e.target.value as OrderflowTimeframe })
                       }
                       aria-label={`Screen ${idx + 1} Timeframe`}
-                      className="px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-sky-400 font-mono text-[11px]"
+                      className="px-1.5 py-1 rounded border border-[var(--dc-border)] bg-white dark:bg-surface-0 text-sky-400 font-mono text-[11px]"
                     >
                       {PANE_TIMEFRAMES.map((tf) => (
                         <option key={tf} value={tf}>
@@ -961,7 +961,7 @@ export function MultiWorkspaceGrid({
                         ? 'border-amber-500/60 bg-amber-500/15 text-amber-300'
                         : pane.syncGroup === 'B'
                           ? 'border-cyan-500/60 bg-cyan-500/15 text-cyan-300'
-                          : 'border-[var(--dc-border)] bg-white dark:bg-[#0b0e14] text-slate-500 dark:text-slate-400'
+                          : 'border-[var(--dc-border)] bg-white dark:bg-surface-0 text-slate-500 dark:text-slate-400'
                     }`}
                   >
                     <option value="none">Sync: Off</option>
@@ -1008,7 +1008,7 @@ export function MultiWorkspaceGrid({
                             onClick={() => handleUpdatePane(pane.id, { colSpan: s })}
                             className={`px-1.5 py-0.5 ${
                               effectiveSpan === s
-                                ? 'bg-sky-600 text-white'
+                                ? 'control-lit'
                                 : 'text-slate-500 hover:text-slate-200'
                             }`}
                             title={`Span ${s} column${s > 1 ? 's' : ''}`}
@@ -1263,7 +1263,7 @@ export function MultiWorkspaceGrid({
 
                   return (
                     <div className="flex flex-col" style={{ maxHeight: canvasHeightPx + 90 }}>
-                      <div className="px-2.5 py-1.5 border-b border-[var(--dc-border)] bg-slate-100/50 dark:bg-[#0d121a] flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+                      <div className="px-2.5 py-1.5 border-b border-[var(--dc-border)] bg-slate-100/50 dark:bg-surface-1 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
                         <div className="flex items-center gap-1">
                           {(['ALL', 'BUY', 'SELL'] as const).map((side) => (
                             <button
@@ -1317,7 +1317,7 @@ export function MultiWorkspaceGrid({
 
                       <div className="overflow-x-auto overflow-y-auto flex-1">
                         <table className="w-full text-xs text-left border-collapse">
-                          <thead className="bg-slate-100/80 dark:bg-[#151b26] text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
+                          <thead className="bg-slate-100/80 dark:bg-surface-3 text-slate-500 dark:text-slate-400 border-b border-[var(--dc-border)] sticky top-0">
                             <tr>
                               <th className="py-1.5 px-3 font-medium">Time ({getTimezoneSuffix(timezone)})</th>
                               <th className="py-1.5 px-3 font-medium">Side</th>

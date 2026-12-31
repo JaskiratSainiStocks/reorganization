@@ -200,7 +200,7 @@ export const OptionalApisModal: React.FC<OptionalApisModalProps> = ({ open, onCl
               </p>
 
               {/* Environment variable names (never paste keys in client UI) */}
-              <div className="rounded border border-[var(--dc-border)] bg-slate-100/70 dark:bg-[#0b0e14] px-3 py-2 flex items-center justify-between gap-2">
+              <div className="rounded border border-[var(--dc-border)] bg-slate-100/70 dark:bg-surface-0 px-3 py-2 flex items-center justify-between gap-2">
                 <div className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px] text-slate-700 dark:text-slate-300">
                   {api.envVars.map((v) => (
                     <span key={v}>{v}</span>
@@ -270,8 +270,8 @@ export const OptionalApisModal: React.FC<OptionalApisModalProps> = ({ open, onCl
                 <li>Open the provider link above and generate your free API key.</li>
                 <li>Click <span className="font-medium text-slate-800 dark:text-slate-100">Copy names</span> on the card above.</li>
                 <li>
-                  In <span className="font-medium text-slate-800 dark:text-slate-100">AI Studio</span>, open the{' '}
-                  <span className="font-medium text-slate-800 dark:text-slate-100">Secrets / Environment Variables</span> panel
+                  In <span className="font-medium text-slate-800 dark:text-slate-100">Lovable</span>, open the{' '}
+                  <span className="font-medium text-slate-800 dark:text-slate-100">Project Settings → Secrets</span> panel
                   (or open your local <span className="font-mono">.env</span> file) and paste each variable name with your key.
                 </li>
                 <li>Restart the app, then click the refresh icon above to confirm it shows <span className="text-emerald-400 font-medium">Connected</span>.</li>

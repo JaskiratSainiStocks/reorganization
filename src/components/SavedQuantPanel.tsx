@@ -41,7 +41,7 @@ export function SavedQuantPanel({ symbol, snapshot, paneId }: { symbol: string; 
     <div className="flex min-h-[180px] flex-col gap-3 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Saved Quant Calculation</span>
-        <select value={preset.id} onChange={(event) => selectPreset(event.target.value)} className="max-w-[180px] rounded border border-[var(--dc-border)] bg-[#0b0e14] px-1.5 py-1 text-[10px] text-slate-200">
+        <select value={preset.id} onChange={(event) => selectPreset(event.target.value)} className="max-w-[180px] rounded border border-[var(--dc-border)] bg-surface-0 px-1.5 py-1 text-[10px] text-slate-200">
           {presets.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       </div>

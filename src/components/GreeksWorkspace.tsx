@@ -220,7 +220,7 @@ export function GreeksWorkspace({
                     onClick={() => onGexFeedModeChange(opt.id)}
                     className={`px-2 py-1 text-[11px] font-mono rounded transition-colors ${
                       gexFeedMode === opt.id
-                        ? 'bg-sky-600 text-white font-semibold'
+                        ? 'control-lit font-semibold'
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
@@ -257,7 +257,7 @@ export function GreeksWorkspace({
         </div>
 
         {/* Second-Order Greeks Ribbon */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 border border-[var(--dc-border)] rounded overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[var(--dc-border)] bg-[#0b0e14]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 border border-[var(--dc-border)] rounded overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-[var(--dc-border)] bg-surface-0">
           {[
             { label: 'Net Gamma (GEX)', val: fmtCompactMoney(hasMarketExposure ? activeNetGex : null), tone: (activeNetGex ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400' },
             { label: 'Net Delta (DEX)', val: fmtCompactMoney(hasMarketExposure ? activeNetDex : null), tone: (activeNetDex ?? 0) >= 0 ? 'text-sky-400' : 'text-amber-400' },
@@ -277,7 +277,7 @@ export function GreeksWorkspace({
 
         {/* Dealer Hedging Pressure Gauge (#33) & View Selector */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center pt-1">
-          <div className="lg:col-span-5 p-3 rounded border border-[var(--dc-border)] bg-[#0b0e14] space-y-1.5">
+          <div className="lg:col-span-5 p-3 rounded border border-[var(--dc-border)] bg-surface-0 space-y-1.5">
             <div className="flex items-center justify-between text-[11px] font-mono">
               <span className="text-slate-400">Dealer Hedging Pressure Gauge</span>
               <span
@@ -292,7 +292,7 @@ export function GreeksWorkspace({
                 {pressure === null ? '— · Waiting for Greek feed' : `${pressureClamped >= 0 ? '+' : ''}${pressureClamped.toFixed(1)} · ${gp?.dealer_hedging_regime || 'Balanced Regime'}`}
               </span>
             </div>
-            <div className="relative h-2.5 rounded bg-[#141a25] overflow-hidden border border-[#1e2736]">
+            <div className="relative h-2.5 rounded bg-surface-3 overflow-hidden border border-line">
               <div
                 className="absolute inset-y-0 left-0 bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500 opacity-30 w-full"
               />
@@ -325,7 +325,7 @@ export function GreeksWorkspace({
                   className={`px-2.5 py-1 rounded border text-[11px] font-mono transition-colors ${
                     m.active
                       ? 'border-sky-500/60 bg-sky-500/15 text-sky-300'
-                      : 'border-[var(--dc-border)] bg-[#0b0e14] text-slate-400 hover:text-slate-200'
+                      : 'border-[var(--dc-border)] bg-surface-0 text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   {m.label}
@@ -402,7 +402,6 @@ export function GreeksWorkspace({
           }
           cloudPrefs={cloudPrefs}
           onCloudPrefsChange={onCloudPrefsChange}
-          maxClouds={10}
         />
       )}
 

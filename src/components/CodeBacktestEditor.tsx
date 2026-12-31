@@ -92,7 +92,7 @@ export function CodeBacktestEditor({ language }: { language: CodeLanguage }) {
             value={name}
             onChange={(event) => setName(event.target.value)}
             aria-label="Strategy name"
-            className="min-w-[220px] flex-1 rounded border border-[var(--dc-border)] bg-white px-2.5 py-2 text-xs text-slate-900 dark:bg-[#0d1118] dark:text-slate-100"
+            className="min-w-[220px] flex-1 rounded border border-[var(--dc-border)] bg-white px-2.5 py-2 text-xs text-slate-900 dark:bg-surface-1 dark:text-slate-100"
           />
           <input
             ref={fileRef}
@@ -117,7 +117,7 @@ export function CodeBacktestEditor({ language }: { language: CodeLanguage }) {
           spellCheck={false}
           aria-label={`${isPython ? 'Python' : 'C++'} strategy code`}
           placeholder={isPython ? '# Write a Python strategy draft here.\n# Execution will be added after sandboxing.' : '// Write a C++ strategy draft here.\n// Execution will be added after sandboxing.'}
-          className="min-h-[360px] w-full resize-y rounded border border-[var(--dc-border)] bg-[#0b1017] p-3 font-mono text-xs leading-relaxed text-slate-200 outline-none focus:border-sky-500"
+          className="min-h-[360px] w-full resize-y rounded border border-[var(--dc-border)] bg-surface-0 p-3 font-mono text-xs leading-relaxed text-slate-200 outline-none focus:border-sky-500"
         />
         <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
           <span>{notice || 'Drafts are stored locally in this browser until exported.'}</span>

@@ -354,14 +354,14 @@ export function QuantEquations() {
     <section className="dc-panel space-y-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h2 className="text-sm font-semibold text-slate-100">Quant Equations</h2><p className="mt-1 text-[11px] text-slate-500">Browse {EQUATIONS.length} established finance and quant formulas by name or use, enter the symbols and save results to your browser vault.</p></div>
-        <div className="flex gap-1 rounded border border-[var(--dc-border)] bg-[#0d1118] p-1">
+        <div className="flex gap-1 rounded border border-[var(--dc-border)] bg-surface-1 p-1">
           <button type="button" onClick={() => setView('calculator')} className={`rounded px-2.5 py-1.5 text-[10px] ${view === 'calculator' ? 'bg-violet-500/20 text-violet-200' : 'text-slate-400 hover:text-slate-200'}`}><Calculator className="mr-1 inline h-3 w-3" />Equation Calculator</button>
           <button type="button" onClick={() => setView('vault')} className={`rounded px-2.5 py-1.5 text-[10px] ${view === 'vault' ? 'bg-violet-500/20 text-violet-200' : 'text-slate-400 hover:text-slate-200'}`}><LibraryBig className="mr-1 inline h-3 w-3" />Results Vault ({vault.length})</button>
         </div>
       </div>
       {view === 'vault' ? <div className="space-y-2">
         {!vault.length && <div className="rounded border border-dashed border-[var(--dc-border)] p-6 text-center text-xs text-slate-500">No saved results yet. Calculate an equation, then choose Save result.</div>}
-        {vault.map((entry) => <article key={entry.id} className="rounded border border-[var(--dc-border)] bg-[#0d1118] p-3">
+        {vault.map((entry) => <article key={entry.id} className="rounded border border-[var(--dc-border)] bg-surface-1 p-3">
           <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-xs font-semibold text-slate-100">{entry.name}</h3><p className="text-[10px] text-slate-500">{entry.category} · {new Date(entry.createdAt).toLocaleString()}</p></div><button type="button" onClick={() => deleteResult(entry.id)} aria-label={`Delete saved ${entry.name} result`} className="inline-flex items-center gap-1 rounded px-2 py-1 text-[10px] text-rose-300 hover:bg-rose-500/10"><Trash2 className="h-3 w-3" />Delete</button></div>
           <div className="mt-2 overflow-x-auto rounded bg-black/20 px-2 py-1.5 font-mono text-[10px] text-violet-200">{entry.formula}</div>
           <div className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">{entry.inputs.map((input) => <div key={input.label} className="text-[10px] text-slate-400">{input.label}: <span className="font-mono text-slate-200">{input.value}{input.unit ? ` ${input.unit}` : ''}</span></div>)}</div>
@@ -369,14 +369,14 @@ export function QuantEquations() {
         </article>)}
       </div> : <>
         <div className="flex min-w-[260px] flex-1 flex-wrap gap-2 sm:max-w-xl">
-          <label className="flex min-w-[160px] flex-1 items-center gap-2 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2.5"><Search className="h-3.5 w-3.5 text-slate-500" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or use…" aria-label="Search quant equations by name or purpose" className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-100 outline-none placeholder:text-slate-600" /></label>
-          <select value={filtered.some((item) => item.id === equationId) ? equationId : ''} onChange={(event) => event.target.value && selectEquation(event.target.value)} aria-label="Select a quant equation" className="min-w-[170px] flex-1 rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-2 text-xs text-slate-100">
+          <label className="flex min-w-[160px] flex-1 items-center gap-2 rounded border border-[var(--dc-border)] bg-surface-1 px-2.5"><Search className="h-3.5 w-3.5 text-slate-500" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or use…" aria-label="Search quant equations by name or purpose" className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-100 outline-none placeholder:text-slate-600" /></label>
+          <select value={filtered.some((item) => item.id === equationId) ? equationId : ''} onChange={(event) => event.target.value && selectEquation(event.target.value)} aria-label="Select a quant equation" className="min-w-[170px] flex-1 rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-2 text-xs text-slate-100">
             <option value="" disabled>{filtered.length ? 'Select an equation…' : 'No matching equations'}</option>
             {filtered.map((item) => <option key={item.id} value={item.id}>{item.category} · {item.name}</option>)}
           </select>
         </div>
 
-      <div className="rounded border border-[var(--dc-border)] bg-[#0d1118] p-3">
+      <div className="rounded border border-[var(--dc-border)] bg-surface-1 p-3">
         <div className="flex items-center gap-2"><Calculator className="h-4 w-4 text-violet-300" /><div><h3 className="text-xs font-semibold text-slate-100">{selected.name}</h3><p className="text-[10px] text-slate-500">{selected.category}</p></div></div>
         <div className="mt-2 overflow-x-auto rounded bg-black/20 px-2.5 py-2 font-mono text-[11px] text-violet-200">{selected.formula}</div>
         <p className="mt-2 text-[10px] leading-relaxed text-slate-400">{selected.description}</p>
@@ -384,18 +384,18 @@ export function QuantEquations() {
         {selected.source && <a href={selected.source.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] text-violet-300 underline decoration-violet-300/40 underline-offset-2">Reference: {selected.source.label}</a>}
       </div>
 
-      <details className="rounded border border-[var(--dc-border)] bg-[#0d1118] px-3 py-2"><summary className="cursor-pointer text-[11px] font-medium text-slate-200">Symbols and variables ({selected.fields.length})</summary><div className="mt-2 grid gap-1 sm:grid-cols-2">{selected.fields.map((item) => <p key={item.key} className="text-[10px] leading-relaxed text-slate-400"><span className="font-medium text-violet-200">{item.label}</span> — {item.definition}{item.unit ? ` Unit: ${item.unit}.` : ''}</p>)}</div></details>
+      <details className="rounded border border-[var(--dc-border)] bg-surface-1 px-3 py-2"><summary className="cursor-pointer text-[11px] font-medium text-slate-200">Symbols and variables ({selected.fields.length})</summary><div className="mt-2 grid gap-1 sm:grid-cols-2">{selected.fields.map((item) => <p key={item.key} className="text-[10px] leading-relaxed text-slate-400"><span className="font-medium text-violet-200">{item.label}</span> — {item.definition}{item.unit ? ` Unit: ${item.unit}.` : ''}</p>)}</div></details>
 
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {selected.fields.map((item) => (
-          <label key={item.key} className="min-w-0 rounded border border-[var(--dc-border)] bg-[#19191f] p-2.5">
+          <label key={item.key} className="min-w-0 rounded border border-[var(--dc-border)] bg-surface-2 p-2.5">
             <span className="block text-[11px] font-medium text-slate-200">{item.label}</span>
             {item.kind === 'choice' ? (
-              <select value={selectedValues[item.key]} onChange={(event) => updateValue(item.key,event.target.value)} className="mt-1.5 w-full rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-xs text-slate-100">{(item.choices || [{value:'C',label:'Call'},{value:'P',label:'Put'}]).map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}</select>
+              <select value={selectedValues[item.key]} onChange={(event) => updateValue(item.key,event.target.value)} className="mt-1.5 w-full rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 text-xs text-slate-100">{(item.choices || [{value:'C',label:'Call'},{value:'P',label:'Put'}]).map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}</select>
             ) : item.kind === 'series' ? (
-              <textarea value={selectedValues[item.key]} onChange={(event) => updateValue(item.key,event.target.value)} rows={2} className="mt-1.5 w-full resize-y rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 font-mono text-xs text-slate-100" />
+              <textarea value={selectedValues[item.key]} onChange={(event) => updateValue(item.key,event.target.value)} rows={2} className="mt-1.5 w-full resize-y rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 font-mono text-xs text-slate-100" />
             ) : (
-              <input type="number" step={item.step || 'any'} value={selectedValues[item.key]} onChange={(event) => updateValue(item.key,event.target.value)} className="mt-1.5 w-full rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 font-mono text-xs text-slate-100" />
+              <input type="number" step={item.step || 'any'} value={selectedValues[item.key]} onChange={(event) => updateValue(item.key,event.target.value)} className="mt-1.5 w-full rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 font-mono text-xs text-slate-100" />
             )}
             <span className="mt-1.5 block text-[9px] leading-relaxed text-slate-500">{item.definition}{item.unit ? ` Unit: ${item.unit}.` : ''}</span>
           </label>

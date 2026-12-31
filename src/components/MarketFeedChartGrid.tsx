@@ -102,7 +102,7 @@ export function MarketFeedChartGrid({
         const bySymbol = { ...previous.bySymbol };
         const errors = { ...previous.errors };
         for (const result of results) {
-          if ('snapshot' in result) {
+          if (result.snapshot) {
             bySymbol[result.symbol] = result.snapshot;
             delete errors[result.symbol];
           } else if (result.error !== 'aborted') {
@@ -166,7 +166,7 @@ export function MarketFeedChartGrid({
                       type="button"
                       onClick={addChart}
                       disabled={charts.length >= MAX_CHARTS}
-                      className="flex h-[500px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[var(--dc-border)] bg-[#0d1118]/60 text-xs text-slate-500 hover:border-violet-500/50 hover:text-violet-200 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-[500px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[var(--dc-border)] bg-surface-1/60 text-xs text-slate-500 hover:border-violet-500/50 hover:text-violet-200 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Plus className="h-5 w-5" /> Add chart
                     </button>
@@ -316,14 +316,14 @@ function MarketFeedChartTile({
     );
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-lg border border-[var(--dc-border)] bg-[#0b0f17]">
-      <header className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[var(--dc-border)] bg-[#111722] px-2 py-2">
+    <article className="min-w-0 overflow-hidden rounded-lg border border-[var(--dc-border)] bg-surface-0">
+      <header className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[var(--dc-border)] bg-surface-2 px-2 py-2">
         <div className="flex min-w-0 items-center gap-1">
           <select
             value={chart.symbol}
             onChange={(event) => onSymbolChange(event.target.value)}
             aria-label="Chart market"
-            className="max-w-[100px] rounded border border-[var(--dc-border)] bg-[#0b0f17] px-1.5 py-1 text-[10px] font-semibold text-slate-100"
+            className="max-w-[100px] rounded border border-[var(--dc-border)] bg-surface-0 px-1.5 py-1 text-[10px] font-semibold text-slate-100"
           >
             {MARKET_CATALOG.map((market) => <option key={market.id} value={market.id}>{market.id}</option>)}
           </select>
@@ -331,7 +331,7 @@ function MarketFeedChartTile({
             value={chart.kind}
             onChange={(event) => onKindChange(event.target.value as ChartKind)}
             aria-label="Chart type"
-            className="min-w-0 flex-1 rounded border border-[var(--dc-border)] bg-[#0b0f17] px-1.5 py-1 text-[10px] text-slate-100"
+            className="min-w-0 flex-1 rounded border border-[var(--dc-border)] bg-surface-0 px-1.5 py-1 text-[10px] text-slate-100"
           >
             {CHART_KINDS.map((kind) => <option key={kind.id} value={kind.id}>{kind.label}</option>)}
           </select>

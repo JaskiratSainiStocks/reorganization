@@ -831,9 +831,9 @@ export function computeSessionLevels(
     const pdc = prevGroup.candles[prevGroup.candles.length - 1].c;
     const anchorT = curGroup.candles[0].t;
     items.push(
-      { id: `pdh:${prevGroup.key}`, tag: 'PDH', price: pdh, kind: 'PDH', startTs: anchorT, endTs: null, mitigated: false, color: '#38bdf8', dashed: true },
-      { id: `pdl:${prevGroup.key}`, tag: 'PDL', price: pdl, kind: 'PDL', startTs: anchorT, endTs: null, mitigated: false, color: '#f43f5e', dashed: true },
-      { id: `pdc:${prevGroup.key}`, tag: 'PDC', price: pdc, kind: 'PDC', startTs: anchorT, endTs: null, mitigated: false, color: '#94a3b8', dashed: true },
+      { id: `pdh:${prevGroup.key}`, tag: 'PDH', price: pdh, kind: 'PDH', startTs: anchorT, endTs: null, mitigated: false, color: '#8FA8FF', dashed: true },
+      { id: `pdl:${prevGroup.key}`, tag: 'PDL', price: pdl, kind: 'PDL', startTs: anchorT, endTs: null, mitigated: false, color: '#FF5478', dashed: true },
+      { id: `pdc:${prevGroup.key}`, tag: 'PDC', price: pdc, kind: 'PDC', startTs: anchorT, endTs: null, mitigated: false, color: '#97A2BC', dashed: true },
     );
   }
 
@@ -853,8 +853,8 @@ export function computeSessionLevels(
     }
     if (onStartTs > 0 && Number.isFinite(onh) && Number.isFinite(onl)) {
       items.push(
-        { id: `onh:${curGroup.key}`, tag: 'ONH', price: onh, kind: 'ONH', startTs: onStartTs, endTs: null, mitigated: false, color: '#a78bfa', dashed: true },
-        { id: `onl:${curGroup.key}`, tag: 'ONL', price: onl, kind: 'ONL', startTs: onStartTs, endTs: null, mitigated: false, color: '#a78bfa', dashed: true },
+        { id: `onh:${curGroup.key}`, tag: 'ONH', price: onh, kind: 'ONH', startTs: onStartTs, endTs: null, mitigated: false, color: '#B69CFF', dashed: true },
+        { id: `onl:${curGroup.key}`, tag: 'ONL', price: onl, kind: 'ONL', startTs: onStartTs, endTs: null, mitigated: false, color: '#B69CFF', dashed: true },
       );
     }
   }
@@ -874,8 +874,8 @@ export function computeSessionLevels(
     }
     if (ibStartTs > 0 && Number.isFinite(ibh) && Number.isFinite(ibl)) {
       items.push(
-        { id: `ibh:${curGroup.key}`, tag: 'IBH', price: ibh, kind: 'IBH', startTs: ibStartTs, endTs: null, mitigated: false, color: '#22c55e', dashed: false },
-        { id: `ibl:${curGroup.key}`, tag: 'IBL', price: ibl, kind: 'IBL', startTs: ibStartTs, endTs: null, mitigated: false, color: '#fb7185', dashed: false },
+        { id: `ibh:${curGroup.key}`, tag: 'IBH', price: ibh, kind: 'IBH', startTs: ibStartTs, endTs: null, mitigated: false, color: '#2FE6B8', dashed: false },
+        { id: `ibl:${curGroup.key}`, tag: 'IBL', price: ibl, kind: 'IBL', startTs: ibStartTs, endTs: null, mitigated: false, color: '#FF7D98', dashed: false },
       );
     }
   }
@@ -885,9 +885,9 @@ export function computeSessionLevels(
     const devProf = buildProfileForGroup(curGroup.key, curGroup.candles, 64, 0.7);
     const dStart = curGroup.candles[0].t;
     items.push(
-      { id: `dpoc:${curGroup.key}`, tag: 'dPOC', price: devProf.pocPrice, kind: 'DPOC', startTs: dStart, endTs: null, mitigated: false, color: '#f59e0b', dashed: false },
-      { id: `dvah:${curGroup.key}`, tag: 'dVAH', price: devProf.vahPrice, kind: 'DVAH', startTs: dStart, endTs: null, mitigated: false, color: '#0ea5e9', dashed: true },
-      { id: `dval:${curGroup.key}`, tag: 'dVAL', price: devProf.valPrice, kind: 'DVAL', startTs: dStart, endTs: null, mitigated: false, color: '#0ea5e9', dashed: true },
+      { id: `dpoc:${curGroup.key}`, tag: 'dPOC', price: devProf.pocPrice, kind: 'DPOC', startTs: dStart, endTs: null, mitigated: false, color: '#FFB84D', dashed: false },
+      { id: `dvah:${curGroup.key}`, tag: 'dVAH', price: devProf.vahPrice, kind: 'DVAH', startTs: dStart, endTs: null, mitigated: false, color: '#6F8BFF', dashed: true },
+      { id: `dval:${curGroup.key}`, tag: 'dVAL', price: devProf.valPrice, kind: 'DVAL', startTs: dStart, endTs: null, mitigated: false, color: '#6F8BFF', dashed: true },
     );
   }
 
@@ -920,7 +920,7 @@ export function computeSessionLevels(
           startTs: pg.candles[pg.candles.length - 1].t,
           endTs: null,
           mitigated: false,
-          color: '#facc15',
+          color: '#FFD166',
           dashed: true,
         });
       } else if (cfg.showHistoric && touchTs !== null) {
@@ -932,7 +932,7 @@ export function computeSessionLevels(
           startTs: pg.candles[pg.candles.length - 1].t,
           endTs: touchTs,
           mitigated: true,
-          color: '#eab308',
+          color: '#FFC861',
           dashed: true,
         });
       }
@@ -959,9 +959,9 @@ export function computeSessionLevels(
           }
           const pdc = prevPg.candles[prevPg.candles.length - 1].c;
           items.push(
-            { id: `hist_pdh:${pg.key}`, tag: 'hPDH', price: pdh, kind: 'PDH', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#38bdf8', dashed: true },
-            { id: `hist_pdl:${pg.key}`, tag: 'hPDL', price: pdl, kind: 'PDL', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#f43f5e', dashed: true },
-            { id: `hist_pdc:${pg.key}`, tag: 'hPDC', price: pdc, kind: 'PDC', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#94a3b8', dashed: true },
+            { id: `hist_pdh:${pg.key}`, tag: 'hPDH', price: pdh, kind: 'PDH', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#8FA8FF', dashed: true },
+            { id: `hist_pdl:${pg.key}`, tag: 'hPDL', price: pdl, kind: 'PDL', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#FF5478', dashed: true },
+            { id: `hist_pdc:${pg.key}`, tag: 'hPDC', price: pdc, kind: 'PDC', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#97A2BC', dashed: true },
           );
         }
       }
@@ -980,8 +980,8 @@ export function computeSessionLevels(
         }
         if (onStartTs > 0 && Number.isFinite(onh) && Number.isFinite(onl)) {
           items.push(
-            { id: `hist_onh:${pg.key}`, tag: 'hONH', price: onh, kind: 'ONH', startTs: onStartTs, endTs: pgEndTs, mitigated: true, color: '#a78bfa', dashed: true },
-            { id: `hist_onl:${pg.key}`, tag: 'hONL', price: onl, kind: 'ONL', startTs: onStartTs, endTs: pgEndTs, mitigated: true, color: '#a78bfa', dashed: true },
+            { id: `hist_onh:${pg.key}`, tag: 'hONH', price: onh, kind: 'ONH', startTs: onStartTs, endTs: pgEndTs, mitigated: true, color: '#B69CFF', dashed: true },
+            { id: `hist_onl:${pg.key}`, tag: 'hONL', price: onl, kind: 'ONL', startTs: onStartTs, endTs: pgEndTs, mitigated: true, color: '#B69CFF', dashed: true },
           );
         }
       }
@@ -1000,8 +1000,8 @@ export function computeSessionLevels(
         }
         if (ibStartTs > 0 && Number.isFinite(ibh) && Number.isFinite(ibl)) {
           items.push(
-            { id: `hist_ibh:${pg.key}`, tag: 'hIBH', price: ibh, kind: 'IBH', startTs: ibStartTs, endTs: pgEndTs, mitigated: true, color: '#22c55e', dashed: false },
-            { id: `hist_ibl:${pg.key}`, tag: 'hIBL', price: ibl, kind: 'IBL', startTs: ibStartTs, endTs: pgEndTs, mitigated: true, color: '#fb7185', dashed: false },
+            { id: `hist_ibh:${pg.key}`, tag: 'hIBH', price: ibh, kind: 'IBH', startTs: ibStartTs, endTs: pgEndTs, mitigated: true, color: '#2FE6B8', dashed: false },
+            { id: `hist_ibl:${pg.key}`, tag: 'hIBL', price: ibl, kind: 'IBL', startTs: ibStartTs, endTs: pgEndTs, mitigated: true, color: '#FF7D98', dashed: false },
           );
         }
       }
@@ -1009,9 +1009,9 @@ export function computeSessionLevels(
       if (cfg.showDevelopingVa && pg.candles.length >= 3) {
         const histProf = buildProfileForGroup(pg.key, pg.candles, 64, 0.7);
         items.push(
-          { id: `hist_dpoc:${pg.key}`, tag: `POC ${pg.key.slice(5)}`, price: histProf.pocPrice, kind: 'DPOC', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#f59e0b', dashed: false },
-          { id: `hist_dvah:${pg.key}`, tag: 'hVAH', price: histProf.vahPrice, kind: 'DVAH', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#0ea5e9', dashed: true },
-          { id: `hist_dval:${pg.key}`, tag: 'hVAL', price: histProf.valPrice, kind: 'DVAL', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#0ea5e9', dashed: true },
+          { id: `hist_dpoc:${pg.key}`, tag: `POC ${pg.key.slice(5)}`, price: histProf.pocPrice, kind: 'DPOC', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#FFB84D', dashed: false },
+          { id: `hist_dvah:${pg.key}`, tag: 'hVAH', price: histProf.vahPrice, kind: 'DVAH', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#6F8BFF', dashed: true },
+          { id: `hist_dval:${pg.key}`, tag: 'hVAL', price: histProf.valPrice, kind: 'DVAL', startTs: pgStartTs, endTs: pgEndTs, mitigated: true, color: '#6F8BFF', dashed: true },
         );
       }
     }
@@ -1133,7 +1133,7 @@ export function computeAutoSwingAvwaps(
       }
       if (isPivot) bestHighIdx = i;
     }
-    traceAvwap(bestHighIdx, 'HIGH', '#f43f5e');
+    traceAvwap(bestHighIdx, 'HIGH', '#FF5478');
   }
 
   if (cfg.autoSwingLow) {
@@ -1149,7 +1149,7 @@ export function computeAutoSwingAvwaps(
       }
       if (isPivot) bestLowIdx = i;
     }
-    traceAvwap(bestLowIdx, 'LOW', '#10b981');
+    traceAvwap(bestLowIdx, 'LOW', '#2FE6B8');
   }
 
   return out;

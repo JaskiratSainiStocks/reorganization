@@ -73,7 +73,7 @@ export function RiskEngineWorkspace({ cloudRuns = [] }: { cloudRuns?: BacktestRu
           </div>
           <label className="flex items-center gap-2 text-[11px] text-slate-400">
             Vault run
-            <select value={run.id} onChange={(event) => setRunId(event.target.value)} className="max-w-[320px] rounded border border-[var(--dc-border)] bg-[#0d1118] px-2 py-1.5 text-xs text-slate-100">
+            <select value={run.id} onChange={(event) => setRunId(event.target.value)} className="max-w-[320px] rounded border border-[var(--dc-border)] bg-surface-1 px-2 py-1.5 text-xs text-slate-100">
               {runs.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.symbol} · {item.totalTrades} trades</option>)}
             </select>
           </label>
@@ -102,11 +102,11 @@ export function RiskEngineWorkspace({ cloudRuns = [] }: { cloudRuns?: BacktestRu
         <section className="dc-panel p-4 space-y-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-200"><Activity className="h-4 w-4 text-sky-400" /> Trade P&amp;L exposure (latest 80)</div>
           <svg viewBox="0 0 820 190" className="h-48 w-full" role="img" aria-label="Latest trade profit and loss bars">
-            <line x1="10" y1="95" x2="810" y2="95" stroke="#64748b" strokeDasharray="4 4" />
+            <line x1="10" y1="95" x2="810" y2="95" stroke="#66718C" strokeDasharray="4 4" />
             {chartTrades.map((trade, index) => {
               const slot = 800 / Math.max(chartTrades.length, 1);
               const height = Math.max(1, Math.abs(trade.pnlDollars) / maxBar * 78);
-              return <rect key={trade.id} x={10 + index * slot} y={trade.pnlDollars >= 0 ? 95 - height : 95} width={Math.max(2, slot - 2)} height={height} rx="1" fill={trade.pnlDollars >= 0 ? '#10b981' : '#f43f5e'} opacity="0.82" />;
+              return <rect key={trade.id} x={10 + index * slot} y={trade.pnlDollars >= 0 ? 95 - height : 95} width={Math.max(2, slot - 2)} height={height} rx="1" fill={trade.pnlDollars >= 0 ? '#2FE6B8' : '#FF5478'} opacity="0.82" />;
             })}
           </svg>
           <p className="text-[10px] text-slate-500">Green bars are winning trades; red bars are losing trades. Historical sample, not a forecast.</p>

@@ -12,6 +12,7 @@ import type {
   HvnIndicatorCfg,
   OrbCfg,
   PoorHighLowCfg,
+  SessionLevelsCfg,
   SimpleTpoCfg,
   VwapIndicatorCfg,
 } from './chartTypes';
@@ -795,6 +796,363 @@ function buildProfileForGroup(
  * - Developing POC / VAH / VAL (dPOC, dVAH, dVAL) for active session (zero lookahead!)
  * - Naked POCs (nPOC) from completed prior daily sessions not yet touched by subsequent candles
  */
+export function computeDeltaFlipSignals(
+  candles: OrderflowCandle[],
+  cfg: DeltaFlipCfg,
+): DeltaFlipSignalOut[] {
+  if (!cfg.enabled || candles.length < 3) return [];
+  const signals: DeltaFlipSignalOut[] = [];
+  for (let i = 1; i < candles.length; i++) {
+    const prev = candles[i - 1];
+    const cur = candles[i];
+    const divP = getUnitDivisor(prev);
+    const divC = getUnitDivisor(cur);
+    const dPrev = prev.delta / divP;
+    const dCur = cur.delta / divC;
+    const magChange = Math.abs(dCur - dPrev);
+    if (magChange < Math.max(1, cfg.minDeltaMag)) continue;
+    if (dPrev < 0 && dCur > 0 && cur.c >= cur.o) {
+      signals.push({
+        index: i,
+        ts: cur.t,
+        price: cur.l,
+        side: 'BULL_FLIP',
+        deltaChange: magChange,
+      });
+    } else if (dPrev > 0 && dCur < 0 && cur.c <= cur.o) {
+      signals.push({
+        index: i,
+        ts: cur.t,
+        price: cur.h,
+        side: 'BEAR_FLIP',
+        deltaChange: magChange,
+      });
+    }
+  }
+  return signals;
+}
+
+// #52 Auto Swing High / Swing Low Anchored VWAPs
+export interface AutoSwingAvwapLine {
+  kind: 'HIGH' | 'LOW';
+  anchorTs: number;
+  anchorPrice: number;
+  color: string;
+  points: { ts: number; vwap: number }[];
+}
+
+export function computeAutoSwingAvwaps(
+  candles: OrderflowCandle[],
+  cfg: VwapIndicatorCfg,
+): AutoSwingAvwapLine[] {
+  if (!cfg.enabled || (!cfg.autoSwingHigh && !cfg.autoSwingLow) || candles.length < 12) return [];
+  const lookback = Math.max(4, Math.min(40, Math.round(cfg.swingLookback || 12)));
+  const out: AutoSwingAvwapLine[] = [];
+
+  const traceAvwap = (startIdx: number, kind: 'HIGH' | 'LOW', color: string) => {
+    let cumV = 0;
+    let cumPV = 0;
+    const pts: { ts: number; vwap: number }[] = [];
+    for (let i = startIdx; i < candles.length; i++) {
+      const c = candles[i];
+      const src =
+        cfg.source === 'close'
+          ? c.c
+          : cfg.source === 'hl2'
+            ? (c.h + c.l) * 0.5
+            : cfg.source === 'ohlc4'
+              ? (c.o + c.h + c.l + c.c) * 0.25
+              : (c.h + c.l + c.c) / 3;
+      const vol = Math.max(c.v, 1);
+      cumV += vol;
+      cumPV += src * vol;
+      pts.push({ ts: c.t, vwap: cumPV / cumV });
+    }
+    if (pts.length >= 2) {
+      out.push({
+        kind,
+        anchorTs: candles[startIdx].t,
+        anchorPrice: kind === 'HIGH' ? candles[startIdx].h : candles[startIdx].l,
+        color,
+        points: pts,
+      });
+    }
+  };
+
+  if (cfg.autoSwingHigh) {
+    let bestHighIdx = Math.max(0, candles.length - 120);
+    for (let i = Math.max(lookback, candles.length - 240); i < candles.length - 2; i++) {
+      const h = candles[i].h;
+      let isPivot = true;
+      for (let k = Math.max(0, i - lookback); k <= Math.min(candles.length - 1, i + Math.min(lookback, 4)); k++) {
+        if (candles[k].h > h) {
+          isPivot = false;
+          break;
+        }
+      }
+      if (isPivot) bestHighIdx = i;
+    }
+    traceAvwap(bestHighIdx, 'HIGH', '#FF5478');
+  }
+
+  if (cfg.autoSwingLow) {
+    let bestLowIdx = Math.max(0, candles.length - 120);
+    for (let i = Math.max(lookback, candles.length - 240); i < candles.length - 2; i++) {
+      const l = candles[i].l;
+      let isPivot = true;
+      for (let k = Math.max(0, i - lookback); k <= Math.min(candles.length - 1, i + Math.min(lookback, 4)); k++) {
+        if (candles[k].l < l) {
+          isPivot = false;
+          break;
+        }
+      }
+      if (isPivot) bestLowIdx = i;
+    }
+    traceAvwap(bestLowIdx, 'LOW', '#2FE6B8');
+  }
+
+  return out;
+}
+
+// #47 Developing Value Area Curve (live intraday POC/VAH/VAL path inside VP)
+export interface DevelopingVaPoint {
+  ts: number;
+  dpoc: number;
+  dvah: number;
+  dval: number;
+}
+
+export function computeDevelopingVaCurves(
+  candles: OrderflowCandle[],
+  vaPct = 70,
+): DevelopingVaPoint[] {
+  if (candles.length < 4) return [];
+  const curKey = getFuturesSessionDayKey(candles[candles.length - 1].t);
+  let startIdx = candles.length - 1;
+  while (startIdx > 0 && getFuturesSessionDayKey(candles[startIdx - 1].t) === curKey) {
+    startIdx--;
+  }
+  const sessCandles = candles.slice(startIdx);
+  if (sessCandles.length < 2) return [];
+
+  let minP = Infinity;
+  let maxP = -Infinity;
+  for (const c of sessCandles) {
+    if (c.l < minP) minP = c.l;
+    if (c.h > maxP) maxP = c.h;
+  }
+  const rows = 48;
+  const binStep = Math.max((maxP - minP) / rows, 1e-6);
+  const totVol = new Float64Array(rows);
+  let sumVol = 0;
+  const targetRatio = Math.max(0.5, Math.min(0.95, vaPct / 100));
+  const out: DevelopingVaPoint[] = [];
+
+  for (let i = 0; i < sessCandles.length; i++) {
+    const c = sessCandles[i];
+    const div = getUnitDivisor(c);
+    const lo = Math.max(0, Math.floor((c.l - minP) / binStep));
+    const hi = Math.min(rows - 1, Math.floor((c.h - minP) / binStep));
+    const perRow = Math.max(c.v / div, 1) / Math.max(1, hi - lo + 1);
+    for (let bi = lo; bi <= hi; bi++) {
+      totVol[bi] += perRow;
+      sumVol += perRow;
+    }
+    let pocIdx = 0;
+    for (let ri = 1; ri < rows; ri++) {
+      if (totVol[ri] > totVol[pocIdx]) pocIdx = ri;
+    }
+    const targetVa = sumVol * targetRatio;
+    let vaLo = pocIdx;
+    let vaHi = pocIdx;
+    let acc = totVol[pocIdx];
+    while (acc < targetVa && (vaLo > 0 || vaHi < rows - 1)) {
+      const loV = vaLo > 0 ? totVol[vaLo - 1] : -1;
+      const hiV = vaHi < rows - 1 ? totVol[vaHi + 1] : -1;
+      if (hiV >= loV && vaHi < rows - 1) {
+        vaHi++;
+        acc += totVol[vaHi];
+      } else if (vaLo > 0) {
+        vaLo--;
+        acc += totVol[vaLo];
+      } else break;
+    }
+    out.push({
+      ts: c.t,
+      dpoc: minP + (pocIdx + 0.5) * binStep,
+      dvah: minP + (vaHi + 1) * binStep,
+      dval: minP + vaLo * binStep,
+    });
+  }
+  return out;
+}
+
+// #46 Composite Multi-Day Volume Profile
+export function computeCompositeMultiDayVp(
+  candles: OrderflowCandle[],
+  cfg: CompositeVpCfg,
+): AnchoredVpSessionOut | null {
+  if (!cfg.enabled || candles.length === 0) return null;
+  const lookbackDays = Math.max(2, Math.min(30, Math.round(cfg.lookbackDays || 5)));
+  const dayKeys: string[] = [];
+  const seenDays = new Set<string>();
+  for (let i = candles.length - 1; i >= 0; i--) {
+    const k = getFuturesSessionDayKey(candles[i].t);
+    if (!seenDays.has(k)) {
+      seenDays.add(k);
+      dayKeys.push(k);
+      if (dayKeys.length >= lookbackDays) break;
+    }
+  }
+  const keepSet = new Set(dayKeys);
+  const subset = candles.filter((c) => keepSet.has(getFuturesSessionDayKey(c.t)));
+  if (!subset.length) return null;
+  return buildProfileForGroup(
+    `COMP_${dayKeys.length}D`,
+    subset,
+    72,
+    Math.max(0.5, Math.min(0.95, (cfg.vaPct || 70) / 100)),
+  );
+}
+
+// #48 Poor High / Poor Low Detector (flat extremes / unauctioned double tops & bottoms)
+export interface PoorExtremeZoneOut {
+  kind: 'POOR_HIGH' | 'POOR_LOW';
+  price: number;
+  startTs: number;
+  endTs: number | null;
+  mitigated: boolean;
+  touches: number;
+}
+
+export function computePoorHighLowZones(
+  candles: OrderflowCandle[],
+  cfg: PoorHighLowCfg,
+  tickStep: number,
+): PoorExtremeZoneOut[] {
+  if (!cfg.enabled || candles.length < 8) return [];
+  const tol = Math.max(tickStep * Math.max(1, cfg.toleranceTicks), (candles[candles.length - 1]?.c || 100) * 0.00012);
+  const lookStart = Math.max(0, candles.length - 260);
+  const out: PoorExtremeZoneOut[] = [];
+
+  for (let i = lookStart + 1; i < candles.length - 1; i++) {
+    const a = candles[i - 1];
+    const b = candles[i];
+    // Flat matching highs with minimal upper wick
+    if (Math.abs(a.h - b.h) <= tol) {
+      const highP = Math.max(a.h, b.h);
+      const upperWickB = highP - Math.max(b.o, b.c);
+      if (upperWickB <= tol * 1.6) {
+        let mitTs: number | null = null;
+        for (let k = i + 1; k < candles.length; k++) {
+          if (candles[k].h > highP + tol * 0.5) {
+            mitTs = candles[k].t;
+            break;
+          }
+        }
+        if (!(cfg.hideMitigated && mitTs !== null)) {
+          if (!out.some((x) => x.kind === 'POOR_HIGH' && Math.abs(x.price - highP) <= tol * 2)) {
+            out.push({ kind: 'POOR_HIGH', price: highP, startTs: a.t, endTs: mitTs, mitigated: mitTs !== null, touches: 2 });
+          }
+        }
+      }
+    }
+    // Flat matching lows with minimal lower wick
+    if (Math.abs(a.l - b.l) <= tol) {
+      const lowP = Math.min(a.l, b.l);
+      const lowerWickB = Math.min(b.o, b.c) - lowP;
+      if (lowerWickB <= tol * 1.6) {
+        let mitTs: number | null = null;
+        for (let k = i + 1; k < candles.length; k++) {
+          if (candles[k].l < lowP - tol * 0.5) {
+            mitTs = candles[k].t;
+            break;
+          }
+        }
+        if (!(cfg.hideMitigated && mitTs !== null)) {
+          if (!out.some((x) => x.kind === 'POOR_LOW' && Math.abs(x.price - lowP) <= tol * 2)) {
+            out.push({ kind: 'POOR_LOW', price: lowP, startTs: a.t, endTs: mitTs, mitigated: mitTs !== null, touches: 2 });
+          }
+        }
+      }
+    }
+  }
+  return out.slice(-16);
+}
+
+// #51 Opening Range Breakout (ORB) Boxes (09:30 ET + durationMins)
+export interface OrbBoxOut {
+  dayKey: string;
+  startTs: number;
+  orbEndTs: number;
+  sessionEndTs: number;
+  high: number;
+  low: number;
+  mid: number;
+  range: number;
+}
+
+export function computeOrbBoxes(candles: OrderflowCandle[], cfg: OrbCfg): OrbBoxOut[] {
+  if (!cfg.enabled || candles.length < 2) return [];
+  const dur = Math.max(5, Math.min(60, cfg.durationMins || 15));
+  const byDay = new Map<string, OrderflowCandle[]>();
+  for (const c of candles) {
+    const k = getFuturesSessionDayKey(c.t);
+    const list = byDay.get(k);
+    if (list) list.push(c);
+    else byDay.set(k, [c]);
+  }
+  const dayList = Array.from(byDay.entries());
+  const targetDays = cfg.showHistoric ? dayList.slice(-8) : dayList.slice(-1);
+  const boxes: OrbBoxOut[] = [];
+  for (const [dayKey, list] of targetDays) {
+    const orbBars: OrderflowCandle[] = [];
+    for (const c of list) {
+      const m = getZoneParts(c.t, 'ET').minutesFromMidnight;
+      if (m >= 9 * 60 + 30 && m < 9 * 60 + 30 + dur) {
+        orbBars.push(c);
+      }
+    }
+    if (!orbBars.length) continue;
+    let hi = -Infinity;
+    let lo = Infinity;
+    for (const b of orbBars) {
+      if (b.h > hi) hi = b.h;
+      if (b.l < lo) lo = b.l;
+    }
+    if (!Number.isFinite(hi) || !Number.isFinite(lo)) continue;
+    boxes.push({
+      dayKey,
+      startTs: orbBars[0].t,
+      orbEndTs: orbBars[orbBars.length - 1].T || orbBars[orbBars.length - 1].t,
+      sessionEndTs: list[list.length - 1].T || list[list.length - 1].t,
+      high: hi,
+      low: lo,
+      mid: 0.5 * (hi + lo),
+      range: Math.max(hi - lo, 0),
+    });
+  }
+  return boxes;
+}
+
+// #49 Simple Market Profile (TPO Letters / Blocks per session, clean and minimal)
+export interface SimpleTpoSessionOut {
+  key: string;
+  startTs: number;
+  endTs: number;
+  minP: number;
+  binStep: number;
+  rows: number;
+  bins: string[][];
+  maxCount: number;
+  pocIdx: number;
+  vaLo: number;
+  vaHi: number;
+  pocPrice: number;
+  vahPrice: number;
+  valPrice: number;
+}
+
 export function computeSimpleTpoProfile(
   candles: OrderflowCandle[],
   cfg: SimpleTpoCfg,

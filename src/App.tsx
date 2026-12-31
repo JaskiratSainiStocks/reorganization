@@ -36,6 +36,7 @@ import { OrderflowView } from './components/OrderflowView';
 import type { BacktestAvailabilityResponse } from './lib/quantMath';
 import { HistoricalGexPanel } from './components/HistoricalGexPanel';
 import { GreeksWorkspace } from './components/GreeksWorkspace';
+import { MarketFeedChartGrid } from './components/MarketFeedChartGrid';
 import { BacktestingWorkspace } from './components/BacktestingWorkspace';
 import { PapertradeWorkspace, type PaperSession } from './components/PapertradeWorkspace';
 import { MultiWorkspaceGrid, type SavedWorkspaceTemplate } from './components/MultiWorkspaceGrid';
@@ -118,7 +119,7 @@ const PINNED_GAMMA_STORAGE_KEY = 'deepgex_pinned_gamma_strikes_v1';
 
 type MainTabId = 'live' | 'backtest' | 'papertrade' | 'market_feed' | 'monte_carlo' | 'risk_engine' | 'quant' | 'settings';
 type LiveSubTab = 'superchart' | 'gex_greeks' | 'multiscreen';
-type MarketFeedSubTab = 'greeks' | 'news';
+type MarketFeedSubTab = 'greeks' | 'charts' | 'news';
 type SettingsSubTab = 'health' | 'files' | 'memory';
 
 interface ErrorBoundaryState {
@@ -1047,7 +1048,7 @@ function DeepGexTerminalApp() {
       <header className="sticky top-0 z-30 border-b border-[var(--dc-border)] bg-white/95 dark:bg-[#090b0f]/95 backdrop-blur">
         <div
           className={`mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 text-xs ${
-            activeTab === 'live' && liveSubTab === 'multiscreen' ? 'max-w-[1760px]' : 'max-w-[1440px]'
+            activeTab === 'market_feed' && marketFeedSubTab === 'charts' ? 'max-w-[1920px]' : activeTab === 'market_feed' && marketFeedSubTab === 'charts' ? 'max-w-[1920px]' : activeTab === 'live' && liveSubTab === 'multiscreen' ? 'max-w-[1760px]' : 'max-w-[1440px]'
           }`}
         >
           {/* Left: Brand, Market Selector, Live Price */}
@@ -1139,6 +1140,7 @@ function DeepGexTerminalApp() {
               <div className="flex items-center gap-0.5 p-0.5 rounded border border-[var(--dc-border)] dc-subpanel">
                 {([
                   { id: 'greeks', label: 'Greeks' },
+                  { id: 'charts', label: 'Charts' },
                   { id: 'news', label: 'News Scanner' },
                 ] as const).map((sub) => (
                   <button
@@ -1404,7 +1406,7 @@ function DeepGexTerminalApp() {
       {/* Main Viewport */}
       <main
         className={`flex-1 w-full mx-auto px-4 py-4 space-y-4 ${
-          activeTab === 'live' && liveSubTab === 'multiscreen' ? 'max-w-[1760px]' : 'max-w-[1440px]'
+          activeTab === 'market_feed' && marketFeedSubTab === 'charts' ? 'max-w-[1920px]' : activeTab === 'live' && liveSubTab === 'multiscreen' ? 'max-w-[1760px]' : 'max-w-[1440px]'
         }`}
       >
         {errorMsg && (
@@ -1806,6 +1808,16 @@ function DeepGexTerminalApp() {
             refreshing={manualLoading}
             cloudPrefs={cloudPrefs}
             onCloudPrefsChange={handleCloudPrefsChange}
+          />
+        )}
+
+        {activeTab === 'market_feed' && marketFeedSubTab === 'charts' && (
+          <MarketFeedChartGrid
+            defaultSymbol={selectedSymbol}
+            snapshot={snapshot}
+            timezone={timezone}
+            gexFeedMode={gexFeedMode}
+            gexExpiry={gexExpiry}
           />
         )}
 

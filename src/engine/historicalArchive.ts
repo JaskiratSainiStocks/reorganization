@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { createFlightMap, isEdgeRuntime } from './runtime.ts';
+import { createFlightMap } from './runtime.ts';
 import zlib from 'zlib';
 import {
   computeBsmGreeks,
@@ -796,7 +796,7 @@ export async function getCboeHistoricalVolSeries(): Promise<CboeDailyVolMap> {
     }
   }
 
-  if (cboeVolInFlight && !isEdgeRuntime) return cboeVolInFlight;
+  if (cboeVolInFlight) return cboeVolInFlight;
 
   cboeVolInFlight = (async (): Promise<CboeDailyVolMap> => {
     const fetchCsv = async (url: string) => {

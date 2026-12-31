@@ -43,9 +43,9 @@ interface GexProfileChartProps {
   maxClouds?: number;
 }
 
-const PUT_COLOR = '#B69CFF'; // Purple (Put Gamma / - Delta)
-const CALL_COLOR = '#FFDC8F'; // Warm gold/cream (Call Gamma / + Delta)
-const NET_COLOR = '#E93A61'; // Crimson/pink (Net Gamma / Net Delta)
+const PUT_COLOR = '#C4B5FD'; // Purple (Put Gamma / - Delta)
+const CALL_COLOR = '#EDE9FE'; // Warm gold/cream (Call Gamma / + Delta)
+const NET_COLOR = '#C026D3'; // Crimson/pink (Net Gamma / Net Delta)
 
 function formatStrikePrice(px: number): string {
   if (Math.abs(px) >= 1000) return px.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 });
@@ -254,18 +254,18 @@ function ExposureButterflyPanel({
             {hovered.item.isSpot && <div className="text-[9.5px] text-sky-400 font-semibold">Nearest to Spot</div>}
             {hovered.item.putVal !== null && (
               <div className="flex justify-between gap-3">
-                <span style={{ color: '#C9B6FF' }}>{putLabel}</span>
+                <span style={{ color: '#C4B5FD' }}>{putLabel}</span>
                 <span className="text-slate-100">{cloudId === 'iv_walls' ? `${Math.abs(hovered.item.putVal).toFixed(1)}%` : formatSignedCompact(hovered.item.putVal)}</span>
               </div>
             )}
             {hovered.item.callVal !== null && (
               <div className="flex justify-between gap-3">
-                <span style={{ color: '#FFDC8F' }}>{callLabel}</span>
+                <span style={{ color: '#EDE9FE' }}>{callLabel}</span>
                 <span className="text-slate-100">{cloudId === 'iv_walls' ? `${hovered.item.callVal.toFixed(1)}%` : formatSignedCompact(hovered.item.callVal)}</span>
               </div>
             )}
             <div className="flex justify-between gap-3">
-              <span style={{ color: '#FF7D98' }}>{netLabel}</span>
+              <span style={{ color: '#C026D3' }}>{netLabel}</span>
               <span className="text-slate-100 font-semibold">{cloudId === 'iv_walls' ? `${hovered.item.netVal > 0 ? '+' : ''}${hovered.item.netVal.toFixed(1)} pp` : formatSignedCompact(hovered.item.netVal)}</span>
             </div>
             <div className="flex justify-between gap-3 pt-1 mt-1 border-t border-slate-800 text-slate-400">

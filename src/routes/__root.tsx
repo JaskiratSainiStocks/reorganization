@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "DataCharts — NQ options, Greeks and orderflow terminal" },
       { name: "description", content: "Live options, Greeks, gamma exposure, volatility and orderflow for NQ, ES, gold and Bitcoin in one terminal." },
-      { property: "og:title", content: "DeepGEX — NQ Quant Engine" },
+      { property: "og:title", content: "DataCharts — NQ options, Greeks and orderflow terminal" },
       { property: "og:description", content: "Live options, Greeks, gamma exposure, volatility and orderflow for NQ, ES, gold and Bitcoin in one terminal." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

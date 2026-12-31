@@ -2,6 +2,7 @@ import { useMemo, useState, type MouseEvent } from 'react';
 import { computeStrikeGexAndDexAccuracyPct, type GexStrikeRow, type GexSurfacePoint, type OptionRow } from '../lib/quantMath';
 import {
   getButterflyCloudMeta,
+  getActiveCloudIds,
   readSavedButterflyPair,
   writeLocalButterflyPair,
   isButterflyCloudId,
@@ -636,7 +637,7 @@ export function GexProfileChart({
   });
   const activeCloudIds: ButterflyCloudId[] = maxClouds > 3
     ? sanitizeButterflyCloudList(cloudPrefs?.marketFeedButterflyClouds, maxClouds) ?? localMarketFeedClouds.slice(0, maxClouds)
-    : (activePair || []).filter(isButterflyCloudId);
+    : getActiveCloudIds(activePair);
 
   const handlePairChange = (next: ButterflyCloudPair) => {
     setLocalPair(next);

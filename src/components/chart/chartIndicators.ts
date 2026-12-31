@@ -645,10 +645,12 @@ export function computeHvnZones(candles: OrderflowCandle[], cfg: HvnIndicatorCfg
 
   const minSep = Math.max(medianStep * 1.65, refClose * 0.00038);
   const spaced: HvnZoneOut[] = [];
+  const counts: Record<'HVN' | 'LVN', number> = { HVN: 0, LVN: 0 };
   for (const z of rawZones) {
+    if (counts[z.kind] >= cfg.maxZones) continue;
     if (spaced.some((s) => s.kind === z.kind && Math.abs(s.price - z.price) < minSep)) continue;
     spaced.push(z);
-    if (spaced.length >= cfg.maxZones) break;
+    counts[z.kind] += 1;
   }
   return spaced;
 }

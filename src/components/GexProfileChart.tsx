@@ -158,7 +158,13 @@ function ExposureButterflyPanel({
             className="absolute top-0 bottom-0 w-px bg-slate-500/45 pointer-events-none z-10"
             style={{ left: '50%' }}
           />
-          {items.map((it) => {
+          {items.length === 0 ? (
+            <div className="flex min-h-28 items-center justify-center px-4 text-center text-[11px] text-slate-400">
+              {cloudId === 'iv_walls'
+                ? 'No option-chain IV rows are available for this market and snapshot. IV Walls needs option-chain data with implied volatility.'
+                : 'No data is available for this butterfly cloud in the selected snapshot.'}
+            </div>
+          ) : items.map((it) => {
             const isHov = hovered?.item.key === it.key;
             const minDrawVal = maxAbs * 0.001;
             const putW = it.putVal !== null && it.putVal < -minDrawVal ? toPct(it.putVal) : 0;
@@ -243,7 +249,7 @@ function ExposureButterflyPanel({
             {hovered.item.putVal !== null && (
               <div className="flex justify-between gap-3">
                 <span style={{ color: '#c084fc' }}>{putLabel}</span>
-                <span className="text-slate-100">{cloudId === 'iv_walls' ? `${hovered.item.putVal.toFixed(1)}%` : formatSignedCompact(hovered.item.putVal)}</span>
+                <span className="text-slate-100">{cloudId === 'iv_walls' ? `${Math.abs(hovered.item.putVal).toFixed(1)}%` : formatSignedCompact(hovered.item.putVal)}</span>
               </div>
             )}
             {hovered.item.callVal !== null && (
